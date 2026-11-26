@@ -8,4 +8,4 @@ disable-model-invocation: true
 2. Copy `${CLAUDE_PLUGIN_ROOT}/templates/` into the repo: `docs/{product.md,STATUS.md}`, `docs/{epics,tickets,decisions,site}/.gitkeep`, `features/.gitkeep`, `.claude/verify-harness.yaml`, `.claude/verify-harness.local.yaml`, and `CLAUDE.md` (only if absent).
 3. Append `.claude/verify-harness.local.yaml` to `.gitignore`.
 4. Ask (one at a time) for: product vision/users/constraints -> fill `docs/product.md`; stack run/test/lint commands -> fill `CLAUDE.md` and the harness `verbs`.
-5. Commit: `chore: init workflow scaffolding`. Next: `/plan` (Opus session).
+5. Commit: `chore: init workflow scaffolding`. Next: superpowers:brainstorming, then `/ticket` (Opus session).

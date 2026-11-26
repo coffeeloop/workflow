@@ -1,10 +1,10 @@
 ---
-name: plan
-description: Plan phase (run on Opus). Turns an epic or idea into a verifiable ticket (VT/2) in docs/tickets/, has base validation write and commit the tests, then plays them back for approval. Use for /plan.
+name: ticket
+description: Ticket phase (run on Opus). Turns a brainstormed idea or epic into a verifiable ticket (VT/2) in docs/tickets/, has base validation write and commit the tests, then plays them back for approval. Use for /ticket.
 model: opus
 disable-model-invocation: true
 ---
-# /plan
+# /ticket
 
 Context to read: `docs/product.md`, the target epic in `docs/epics/`, relevant `docs/decisions/`. Nothing else.
 

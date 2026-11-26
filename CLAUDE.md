@@ -9,7 +9,7 @@
 - New repo without `docs/`? Suggest /init-project.
 
 ## Phases (one per session; the ticket is the only handoff)
-- /plan (Opus): write ticket, base validation writes and commits tests, Opus reviews tests at playback.
+- Brainstorm with superpowers:brainstorming, then /ticket (Opus): write ticket, base validation writes and commits tests, Opus reviews tests at playback.
 - /build (Sonnet): fresh session, read only the ticket and the files it names. Never edit `features/`.
 - /verify (Sonnet, fresh context): run tests, check `features/` unchanged since the base SHA, report per scenario.
 - Ambiguous or conflicting scenario: stop and add [CLARIFICATION NEEDED] to the ticket. Never force a pass.
