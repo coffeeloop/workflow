@@ -3,7 +3,7 @@
 
 ## Project memory
 - Start every session from `docs/STATUS.md`. Don't re-explore the repo to rebuild context.
-- Source of truth: `docs/tickets/*.md` (VT/2 format), `docs/epics/*.md`, `features/*.feature`.
+- Source of truth: `docs/tickets/*.md` , `docs/epics/*.md`, `features/*.feature`.
   Planner context: `docs/product.md` and `docs/decisions/`.
 - Never edit STATUS.md or `docs/site/` by hand; /handoff and render_status.py own them.
 - New repo without `docs/`? Suggest /init-project.

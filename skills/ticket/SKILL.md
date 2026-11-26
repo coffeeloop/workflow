@@ -1,21 +1,26 @@
 ---
 name: ticket
-description: Ticket phase (run on Opus). Turns a brainstormed idea or epic into a verifiable ticket (VT/2) in docs/tickets/, has base validation write and commit the tests, then plays them back for approval. Use for /ticket.
+description: Write a ticket whose acceptance tests prove it is complete. Interviews, writes docs/tickets/T<nnn>-*.md, has the base-validator commit failing tests, then reviews them (run on Opus). Use for /ticket.
 model: opus
 disable-model-invocation: true
 ---
 # /ticket
 
-Context to read: `docs/product.md`, the target epic in `docs/epics/`, relevant `docs/decisions/`. Nothing else.
+Read only `docs/product.md`, the target epic in `docs/epics/`, relevant `docs/decisions/`. The idea usually arrives from superpowers:brainstorming.
 
-Format, hard rules, verb vocabulary, DELEGATEs, splitting rules: see [vt2.md](vt2.md). Follow it exactly.
+**Rule: a ticket is not ready until its acceptance tests exist, fail on base for the right reason, and a human has approved them. A ticket is done only when every scenario passes.**
 
-## Workflow
-1. **Interview** (one question at a time). Resolve conflicts with existing scenarios/decisions before writing.
-2. **Write ticket** `docs/tickets/T<nnn>-<slug>.md`: frontmatter (`id, epic, status: draft, depends_on: []`) then the VT/2 block. `PARENT:` is the epic ID. Tag scenarios to epic scenarios (`@E01-S2`); never copy them.
-3. **Base validation**: spawn the `base-validator` subagent with only the ticket path and `.claude/verify-harness.yaml`. It writes real tests under `features/`, commits them, appends `## Base validation` (test SHA + BASE results) to the ticket.
-4. **Playback** (you, Opus): read ticket + generated tests. Check each test fails exactly on its `FAILS IF`, steps use the closed vocabulary, tests assert contract not construction. Fix via the validator or ask the user.
-5. Approved -> set `status: ready`. Tell the user: start a fresh session, run `/build T<nnn>`.
+## Steps
+1. **Interview**, one question at a time, until each outcome can be checked by a test. Check for conflicts with existing scenarios and decisions.
+2. **Write** `docs/tickets/T<nnn>-<slug>.md`:
+   - Frontmatter: `id, epic, status: draft, depends_on: []`
+   - `## Goal` (1-3 lines), `## Out of scope`
+   - `## Scenarios`: one block per outcome, each starting `Scenario: S<n> <title>` with Given/When/Then written as observable behavior (what a user or caller sees), never implementation, and a `Fails if:` line naming the exact wrong behavior the test must catch.
+   - Tag scenarios that serve an epic journey: `@E01-S2` (reference, don't copy).
+   - Too many scenarios (>~8) or independent outcomes: split into more tickets.
+3. **Base validation**: spawn `base-validator` with the ticket path and `.claude/verify-harness.yaml`. It writes real automated tests under `features/`, runs them on the current commit, commits them, and appends `## Base validation` (test SHA + per-scenario result).
+4. **Review** (you): each test must fail on base *exactly* on its `Fails if:`, assert behavior not construction, and cover every scenario. Reject tests that pass on base or fail for another reason.
+5. User approves -> `status: ready`. Next: fresh session, `/build T<nnn>`.
 
-Missing harness: validator writes `BASE <SHA>: NOT RUN (dry run)`.
-Conflicts/ambiguity found later arrive as `[CLARIFICATION NEEDED]` sections in the ticket; resolve them here.
+No harness yet: tests still get written; record `BASE <SHA>: NOT RUN (dry run)`.
+`[CLARIFICATION NEEDED]` sections left by /build or /verify are resolved here.

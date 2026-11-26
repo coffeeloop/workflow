@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render docs/site/*.html and the STATUS.md board from tickets/epics. No model, stdlib only.
 
-Ticket: docs/tickets/T*.md, frontmatter (id, epic, status, depends_on) + VT/2 body.
+Ticket: docs/tickets/T*.md, frontmatter (id, epic, status, depends_on) + body (Goal, Scenarios, appended sections).
 Scenarios:  lines `Scenario: <ID> ...` or `SCENARIO <ID>`   (epics: same, e.g. E01-S2)
 Results:    lines `RESULT <ID>: pass|fail|not run` (last one per ID wins)
 """
