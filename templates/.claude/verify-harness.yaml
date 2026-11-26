@@ -1,0 +1,4 @@
+# Maps closed-vocabulary verbs to commands. Fill per repo.
+verbs: {}
+fixtures: {}
+cleanup: []

@@ -1,0 +1,6 @@
+{
+  "name": "curt-workflow",
+  "version": "0.1.0",
+  "description": "Token-efficient plan/build/verify workflow with file handoffs, status page, and context hooks.",
+  "author": { "name": "Curt Hopmann" }
+}
