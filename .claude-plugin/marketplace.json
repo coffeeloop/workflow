@@ -1,0 +1,11 @@
+{
+  "name": "coffeeloop",
+  "owner": { "name": "Curt Hopmann" },
+  "plugins": [
+    {
+      "name": "workflow",
+      "source": "./",
+      "description": "Token-efficient ticket/build/verify workflow with file handoffs, status page, and context hooks."
+    }
+  ]
+}
