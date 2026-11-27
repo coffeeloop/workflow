@@ -24,17 +24,21 @@ It also detects test changes, unsafe actions, missing dependencies, and repeated
 ## Map
 
 Each phase runs in its own session.
-The ticket file is the only handoff between sessions.
+`docs/backlog.md` hands work from `/roadmap` to `/ticket`.
+After that, the ticket file is the only handoff between sessions.
 Hooks run under every session.
 
 ```mermaid
 flowchart LR
-    B["brainstorming<br/><i>Opus</i>"] -->|idea| T["/ticket<br/><i>Opus</i><br/>draft → ready"]
+    B["brainstorming<br/><i>Opus</i>"] -->|design doc| R["/roadmap<br/><i>Opus</i><br/>backlog + epics"]
+    R -->|writes| BL[("docs/backlog.md<br/>ordered tickets")]
+    BL -->|next planned row| T["/ticket<br/><i>Opus</i><br/>draft → ready"]
     T -->|ticket| BU["/build<br/><i>Sonnet, fresh session</i><br/>ready → building → verifying"]
     BU -->|commits| V["/verify<br/><i>Sonnet, fresh session</i><br/>verifying → uat"]
     V -->|verdict| U["/uat<br/><i>Sonnet, with you</i><br/>uat → done"]
     U -->|approved| S["/ship<br/>checks, PR, merge, pull main"]
 
+    T -.->|split adds a row| BL
     T -.spawns.-> EX(["explore · Haiku<br/>finds reuse candidates"])
     T -.spawns.-> BV(["base-validator · Sonnet<br/>commits failing tests"])
     V -.spawns.-> BR(["breaker · Sonnet<br/>edge-case probes"])
@@ -131,6 +135,9 @@ CLAUDE.md
 .gitignore
 ```
 
+The command does not create `docs/backlog.md`.
+`/roadmap` creates it.
+
 The command skips files that already exist.
 It does not overwrite existing project content.
 You must provide this information:
@@ -154,15 +161,46 @@ The workflow uses one ticket for one change.
 Each ticket must have observable acceptance scenarios.
 The ticket controls the build scope.
 
-### Phase 1: Create a Ticket
+### Phase 1: Plan the Roadmap
 
 Start with a brainstorming session.
+Approve its design doc.
 Then run:
+
+```text
+/roadmap
+```
+
+The command does these actions:
+
+1. Reads the design doc, product, architecture, and decisions.
+2. Sizes the vision.
+3. Proposes an ordered ticket list.
+4. Writes `docs/backlog.md` after your approval.
+5. For a large vision, also writes one `docs/epics/E<nn>-<slug>.md` for each journey group.
+6. Commits the roadmap.
+
+A small vision has one user journey and about six tickets or fewer.
+It gets only `docs/backlog.md`.
+A large vision has several independent journeys or more tickets.
+It gets epics, and `docs/backlog.md` also indexes them.
+
+Each backlog row has an id, slug, one-line goal, epic, dependencies, line estimate, layers, and status.
+The roadmap does not contain scenarios, assumptions, or tests.
+`/ticket` writes those.
+Run `/roadmap` again to revise the backlog.
+It appends new rows and never renumbers existing rows.
+
+### Phase 2: Create a Ticket
+
+Run:
 
 ```text
 /ticket
 ```
 
+Without an argument, the command takes the first `planned` backlog row with completed dependencies.
+Run `/ticket T003` to choose a row.
 The command does these actions:
 
 1. Interviews you for testable outcomes.
@@ -172,6 +210,10 @@ The command does these actions:
 5. Runs the tests on the base commit.
 6. Commits the acceptance tests.
 7. Records the test SHA and test paths.
+8. Sets the backlog row to `ticketed`.
+
+If a ticket exceeds its line budget, the command splits it.
+It adds the new row to `docs/backlog.md`.
 
 The user must approve every unchecked assumption.
 The ticket status changes to `ready` only after approval.
@@ -184,7 +226,7 @@ To revise an existing ticket, run:
 Use this command to answer `[CLARIFICATION NEEDED]` items.
 Use this command to revise a ticket after `[BLOCKED]`.
 
-### Phase 2: Build
+### Phase 3: Build
 
 Start a fresh Claude Code session.
 Run:
@@ -213,7 +255,7 @@ If the same test failure occurs three times, the build stops.
 It appends `[BLOCKED]` to the ticket.
 It requires `/ticket T001` before a new implementation attempt.
 
-### Phase 3: Verify
+### Phase 4: Verify
 
 Start a fresh Claude Code session.
 Run:
@@ -243,7 +285,7 @@ The build phase can correct the implementation.
 If a requirement is wrong, verification adds `[CLARIFICATION NEEDED]`.
 The ticket then returns to `/ticket T001`.
 
-### Phase 4: Accept
+### Phase 5: Accept
 
 Start a fresh Claude Code session.
 Run:
@@ -283,7 +325,7 @@ If the user rejects the change:
 2. Set the ticket status to `building`.
 3. Run `/build T001`.
 
-### Phase 5: Ship
+### Phase 6: Ship
 
 Run:
 
@@ -542,7 +584,7 @@ The repository has these main components:
 | `tools/guard_diff.py` | Diff and test-theater guard |
 | `tools/render_status.py` | Status board and HTML renderer |
 | `tools/wflib.py` | Ticket parser and shared hook functions |
-| `templates/` | Project and ticket templates |
+| `templates/` | Project, ticket, backlog, and epic templates |
 | `tests/` | Plugin unit tests |
 
 The Python tools use the standard library.

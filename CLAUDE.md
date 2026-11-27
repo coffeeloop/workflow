@@ -3,13 +3,14 @@
 
 ## Project memory
 - Start every session from `docs/STATUS.md`. Don't re-explore the repo to rebuild context.
-- Source of truth: `docs/tickets/*.md` , `docs/epics/*.md`, `features/*.feature`.
+- Source of truth: `docs/backlog.md`, `docs/tickets/*.md`, `docs/epics/*.md`, `features/*.feature`.
   Planner context: `docs/product.md` and `docs/decisions/`.
 - Never edit STATUS.md or `docs/site/` by hand; /handoff and render_status.py own them.
 - New repo without `docs/`? Suggest /init-project.
 
 ## Phases (one per session; the ticket is the only handoff)
-- Brainstorm with superpowers:brainstorming, then /ticket (Opus): ticket with approved assumptions; base-validator commits failing tests.
+- Brainstorm with superpowers:brainstorming, then /roadmap (Opus): design -> `docs/backlog.md` (+ epics if large).
+- /ticket (Opus): next backlog row -> ticket with approved assumptions; base-validator commits failing tests.
 - /build (Sonnet): fresh session, ticket + its `## Files` only. Reuse before writing new code. Acceptance tests are hook-locked.
 - /verify (Sonnet, fresh): guard_diff, tests, optional scanners, breaker agent. /uat (Sonnet, with the user): review packet, then done.
 - Ambiguous or conflicting scenario: stop and add [CLARIFICATION NEEDED] to the ticket. Never force a pass.
