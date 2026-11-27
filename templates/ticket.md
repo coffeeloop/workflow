@@ -1,0 +1,50 @@
+---
+id: T000
+epic: E00
+status: draft
+depends_on: []
+risk: []          # any of: auth, input, io, serialization, crypto, migration. Non-empty -> security checklist in /build
+---
+## Goal
+1-3 lines: the outcome, from the user's or caller's side.
+
+## Out of scope
+- 
+
+## Assumptions
+Every gap you filled. The user ticks each box; `ready` is refused while any `- [ ]` remains.
+- [ ] A1 
+
+## Edge cases
+Each one becomes a scenario or is ruled out with a reason.
+- empty input -> S3
+- concurrent edit -> out of scope: single-user app
+
+## Files
+Expected to change. Edits elsewhere are reported by /verify.
+budget: 400
+- src/...
+
+## Reuse
+Existing code checked before writing new code (from the explore agent). /build uses it or says why not.
+- src/util/dates.py:12 `parse_iso()` -> use
+- none found (searched: <terms>)
+
+## Dependencies
+none
+<!-- or: - <pkg>: <why existing deps don't cover it>. The install hook refuses packages not listed here. -->
+
+## Scenarios
+Scenario: S1 <title>
+  Given ...
+  When ...
+  Then ...      (observable behavior, never implementation)
+  Fails if: <the exact wrong behavior the test must catch>
+
+<!-- Appended by later phases; do not write these in /ticket:
+  Base validation : TEST SHA, TESTS, RESULT lines        (base-validator)
+  Build notes     : least sure about, off-plan edits     (/build)
+  Verify <date>   : RESULT lines, guard findings         (/verify)
+  UAT <date>      : verdict                              (/uat)
+  Blocked         : fingerprint lines + summary          (loop-detect hook)
+-->

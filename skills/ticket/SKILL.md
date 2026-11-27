@@ -1,26 +1,32 @@
 ---
 name: ticket
-description: Write a ticket whose acceptance tests prove it is complete. Interviews, writes docs/tickets/T<nnn>-*.md, has the base-validator commit failing tests, then reviews them (run on Opus). Use for /ticket.
+description: Write a ticket whose acceptance tests prove it is complete. Interviews, writes docs/tickets/T<nnn>-*.md, has the base-validator commit failing tests, then reviews them (run on Opus). Also resolves [CLARIFICATION NEEDED] and [BLOCKED]. Use for /ticket.
 model: opus
 disable-model-invocation: true
+argument-hint: "[ticket id to revise]"
 ---
-# /ticket
+# /ticket $ARGUMENTS
 
-Read only `docs/product.md`, the target epic in `docs/epics/`, relevant `docs/decisions/`. The idea usually arrives from superpowers:brainstorming.
+Read only `docs/product.md`, `docs/architecture.md`, the target epic in `docs/epics/`, relevant `docs/decisions/`. The idea usually arrives from superpowers:brainstorming.
 
-**Rule: a ticket is not ready until its acceptance tests exist, fail on base for the right reason, and a human has approved them. A ticket is done only when every scenario passes.**
+**Rule: a ticket is not ready until its assumptions are approved, its acceptance tests exist and fail on base for the right reason, and the user has approved them. Done = every scenario passes.**
 
-## Steps
-1. **Interview**, one question at a time, until each outcome can be checked by a test. Check for conflicts with existing scenarios and decisions.
-2. **Write** `docs/tickets/T<nnn>-<slug>.md`:
-   - Frontmatter: `id, epic, status: draft, depends_on: []`
-   - `## Goal` (1-3 lines), `## Out of scope`
-   - `## Scenarios`: one block per outcome, each starting `Scenario: S<n> <title>` with Given/When/Then written as observable behavior (what a user or caller sees), never implementation, and a `Fails if:` line naming the exact wrong behavior the test must catch.
-   - Tag scenarios that serve an epic journey: `@E01-S2` (reference, don't copy).
-   - Too many scenarios (>~8) or independent outcomes: split into more tickets.
-3. **Base validation**: spawn `base-validator` with the ticket path and `.claude/verify-harness.yaml`. It writes real automated tests under `features/`, runs them on the current commit, commits them, and appends `## Base validation` (test SHA + per-scenario result).
-4. **Review** (you): each test must fail on base *exactly* on its `Fails if:`, assert behavior not construction, and cover every scenario. Reject tests that pass on base or fail for another reason.
-5. User approves -> `status: ready`. Next: fresh session, `/build T<nnn>`.
+## New ticket
+1. **Interview**, one question at a time, until each outcome is testable. Check for conflicts with existing scenarios, `docs/architecture.md` invariants, and decisions.
+2. **Reuse search**: spawn `explore` with the nouns/verbs of the goal ("find existing helpers for X, Y"). Record what it found in `## Reuse`.
+3. **Write** `docs/tickets/T<nnn>-<slug>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`. Fill every section:
+   - `## Assumptions`: every gap you filled, as `- [ ]`. Ask the user to tick or correct each one.
+   - `## Edge cases`: list the failure modes (empty, boundary, duplicate, concurrent, unauthorized, malformed). Each one maps to a scenario or is ruled out with a reason.
+   - `## Files` + `budget:`: files you expect to change and a line budget (default 400). Too big? Split the ticket.
+   - `risk:` frontmatter for auth, input handling, file/network I/O, serialization, crypto, migrations.
+   - `## Scenarios`: `Scenario: S<n> <title>`, Given/When/Then as observable behavior, plus a `Fails if:` line. Tag epic journeys `@E01-S2` (reference, don't copy). More than ~8 scenarios, or independent outcomes: split.
+4. **Base validation**: spawn `base-validator` with the ticket path and `.claude/verify-harness.yaml`.
+5. **Review** its tests: each fails on base *exactly* on its `Fails if:`, asserts behavior not construction, covers every scenario. Reject tests that pass on base or fail for another reason.
+6. User approves assumptions and tests -> `status: ready`. (A hook resets it to draft if any `- [ ]` remains or `## Base validation` lacks `TEST SHA:`/`TESTS:`.) Next: fresh session, `/build T<nnn>`.
+
+## Revising (`/ticket T<nnn>`)
+- `[CLARIFICATION NEEDED]`: answer it with the user, update scenarios/assumptions, re-run base validation if tests change.
+- `[BLOCKED] fp=...`: read the `## Blocked` summary. Change the approach (scenario, assumption, files, or split), not just the wording; the same failure after this fix sets the ticket `stuck` and stops the loop.
+- `status: stuck`: only the user can clear it. Present the two blocked attempts and ask what to do.
 
 No harness yet: tests still get written; record `BASE <SHA>: NOT RUN (dry run)`.
-`[CLARIFICATION NEEDED]` sections left by /build or /verify are resolved here.

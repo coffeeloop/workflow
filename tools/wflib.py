@@ -1,0 +1,211 @@
+"""Shared ticket parsing, state, and hook I/O for the workflow plugin. Stdlib only.
+
+Ticket: docs/tickets/T*.md = frontmatter (id, epic, status, depends_on, risk) + `## Section` body.
+The section layout lives in templates/ticket.md; this module is the only parser of it.
+"""
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+STATUSES = ["draft", "ready", "building", "verifying", "uat", "done", "stuck"]
+LOCKED = {"building", "verifying", "uat", "stuck"}  # acceptance tests are read-only in these
+FM = re.compile(r"\A---\n(.*?)\n---\n?", re.DOTALL)
+SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+([A-Za-z0-9_.@-]+)[:\s]*(.*)$")
+RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.IGNORECASE)
+TESTS = re.compile(r"^\s*TESTS?:\s*(.+)$", re.MULTILINE)
+TEST_SHA = re.compile(r"^\s*TEST SHA:\s*([0-9a-f]{7,40})", re.MULTILINE | re.IGNORECASE)
+BLOCKED = re.compile(r"\[BLOCKED\]\s+fp=([0-9a-f]+)")
+MARKERS = ("[CLARIFICATION NEEDED]", "[BLOCKED]")
+
+
+# ---------- tickets
+def read(path):
+    """-> (meta, body). Lists like `[a, b]` become python lists."""
+    text = Path(path).read_text()
+    meta, body = {}, text
+    if m := FM.match(text):
+        body = text[m.end():]
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                v = v.strip()
+                if v.startswith("["):
+                    v = [x.strip() for x in v.strip("[]").split(",") if x.strip()]
+                meta[k.strip()] = v
+    return meta, body
+
+
+def sections(body):
+    """`## Name ...` -> {"name": text}. Name is the heading's first words, lowercased, before any date."""
+    out, cur = {}, None
+    for line in body.splitlines():
+        if line.startswith("## "):
+            cur = re.sub(r"\s+\d{4}-\d\d-\d\d.*$", "", line[3:]).strip().lower()
+            out.setdefault(cur, "")
+        elif cur:
+            out[cur] += line + "\n"
+    return out
+
+
+def set_field(path, key, value):
+    p = Path(path)
+    text = p.read_text()
+    m = FM.match(text)
+    if not m:
+        p.write_text(f"---\n{key}: {value}\n---\n{text}")
+        return
+    fm = m.group(1)
+    if re.search(rf"^{re.escape(key)}:", fm, re.MULTILINE):
+        fm = re.sub(rf"^{re.escape(key)}:.*$", f"{key}: {value}", fm, flags=re.MULTILINE)
+    else:
+        fm += f"\n{key}: {value}"
+    p.write_text(f"---\n{fm}\n---\n{text[m.end():]}")
+
+
+def append_section(path, name, line):
+    """Append `line` under `## name`, creating the section at the end if missing."""
+    p = Path(path)
+    lines = p.read_text().splitlines()
+    head = f"## {name}"
+    if head not in lines:
+        p.write_text("\n".join(lines).rstrip() + f"\n\n{head}\n{line}\n")
+        return
+    i = lines.index(head) + 1
+    while i < len(lines) and not lines[i].startswith("## "):
+        i += 1
+    while i > 0 and not lines[i - 1].strip():
+        i -= 1
+    lines.insert(i, line)
+    p.write_text("\n".join(lines) + "\n")
+
+
+def tickets(root):
+    d = Path(root) / "docs" / "tickets"
+    return sorted(d.glob("T*.md")) if d.exists() else []
+
+
+def parse(path):
+    """Full parse for rendering: meta + scenarios with last RESULT + markers."""
+    path = Path(path)
+    meta, body = read(path)
+    scen, res = {}, {}
+    for line in body.splitlines():
+        if r := RES.match(line):
+            res[r.group(1)] = r.group(2).lower()
+        elif s := SC.match(line):
+            scen.setdefault(s.group(1), s.group(2).strip())
+    meta.setdefault("id", path.stem.split("-")[0])
+    meta["file"] = meta["title"] = path.stem
+    meta["scenarios"] = {k: (t, res.get(k, "not run")) for k, t in scen.items()}
+    meta["flag"] = any(mk in body for mk in MARKERS)
+    return meta
+
+
+def test_paths(body):
+    """Acceptance test paths named by `TESTS:` lines in ## Base validation."""
+    sec = sections(body).get("base validation", "")
+    return [p.strip("`") for m in TESTS.finditer(sec) for p in re.split(r"[,\s]+", m.group(1)) if p.strip("`")]
+
+
+def test_sha(body):
+    m = TEST_SHA.search(sections(body).get("base validation", ""))
+    return m.group(1) if m else None
+
+
+def locked_tests(root):
+    """-> {path_or_dir: ticket_id} for every ticket in a LOCKED status.
+    A locked ticket with no TESTS lines locks all of features/ (conservative fallback)."""
+    out = {}
+    for t in tickets(root):
+        meta, body = read(t)
+        if meta.get("status") not in LOCKED:
+            continue
+        tid = meta.get("id", t.stem.split("-")[0])
+        for p in test_paths(body) or ["features/"]:
+            out.setdefault(p, tid)
+    return out
+
+
+def is_under(rel, locked):
+    """rel matches a locked file or sits inside a locked dir (entries ending in /)."""
+    for p, tid in locked.items():
+        if rel == p.rstrip("/") or (p.endswith("/") and rel.startswith(p)):
+            return tid
+    return None
+
+
+# ---------- per-session state (gitignored .claude/workflow-state/)
+def state_dir(root):
+    d = Path(root) / ".claude" / "workflow-state"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def session_ticket(root, sid):
+    f = state_dir(root) / f"ticket-{sid}"
+    if f.exists():
+        p = Path(root) / f.read_text().strip()
+        return p if p.exists() else None
+    return None
+
+
+def remember_ticket(root, sid, rel):
+    (state_dir(root) / f"ticket-{sid}").write_text(rel)
+
+
+def load_json(f, default):
+    try:
+        return json.loads(Path(f).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+# ---------- hook I/O
+def hook_input():
+    try:
+        return json.load(sys.stdin)
+    except ValueError:
+        return {}
+
+
+def project_root(inp):
+    import os
+    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or inp.get("cwd") or ".").resolve()
+
+
+def rel_to(root, path):
+    try:
+        return str(Path(path).resolve().relative_to(root))
+    except ValueError:
+        return None
+
+
+def emit(obj):
+    print(json.dumps(obj))
+    sys.exit(0)
+
+
+def pre_decision(decision, reason):
+    emit({"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                                 "permissionDecision": decision, "permissionDecisionReason": reason}})
+
+
+def notify(msg, title="workflow"):
+    """Best-effort desktop notification; never fails the hook. WF_NO_NOTIFY=1 disables (tests)."""
+    import os
+    if os.environ.get("WF_NO_NOTIFY"):
+        return
+    for cmd in (["osascript", "-e", f"display notification {json.dumps(msg)} with title {json.dumps(title)}"],
+                ["notify-send", title, msg]):
+        try:
+            subprocess.run(cmd, check=False, timeout=3, capture_output=True)
+            return
+        except (OSError, subprocess.SubprocessError):
+            continue
+
+
+def today():
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
