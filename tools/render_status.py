@@ -5,41 +5,16 @@ Ticket: docs/tickets/T*.md, frontmatter (id, epic, status, depends_on) + body (G
 Scenarios:  lines `Scenario: <ID> ...` or `SCENARIO <ID>`   (epics: same, e.g. E01-S2)
 Results:    lines `RESULT <ID>: pass|fail|not run` (last one per ID wins)
 """
-import html, re, sys
+import html
+import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from wflib import STATUSES, parse
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
 docs = root / "docs"
-STATUSES = ["draft", "ready", "building", "verifying", "uat", "done"]
-SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+([A-Za-z0-9_.@-]+)[:\s]*(.*)$")
-RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.I)
-
-
-def parse(path):
-    text = path.read_text()
-    meta, body = {}, text
-    m = re.match(r"---\n(.*?)\n---\n?(.*)", text, re.S)
-    if m:
-        body = m.group(2)
-        for line in m.group(1).splitlines():
-            if ":" in line:
-                k, v = line.split(":", 1)
-                v = v.strip()
-                if v.startswith("["):
-                    v = [x.strip() for x in v.strip("[]").split(",") if x.strip()]
-                meta[k.strip()] = v
-    scen, res = {}, {}
-    for line in body.splitlines():
-        if (r := RES.match(line)):
-            res[r.group(1)] = r.group(2).lower()
-        elif (s := SC.match(line)):
-            scen.setdefault(s.group(1), s.group(2).strip())
-    meta.setdefault("id", path.stem.split("-")[0])
-    meta["file"] = path.stem
-    meta["title"] = path.stem
-    meta["scenarios"] = {k: (t, res.get(k, "not run")) for k, t in scen.items()}
-    meta["clarify"] = "[CLARIFICATION NEEDED]" in body
-    return meta
 
 
 tickets = [parse(p) for p in sorted((docs / "tickets").glob("*.md"))]
@@ -49,7 +24,7 @@ if not (docs / "tickets").exists():
 
 e = html.escape
 CSS = ("body{font:15px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem}"
-       ".board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}"
+       ".board{display:grid;overflow-x:auto;grid-template-columns:repeat(7,minmax(110px,1fr));gap:8px}"
        ".col{background:#f3f3f3;padding:8px;border-radius:6px;min-height:60px}.col h3{margin:0 0 6px;font-size:12px;text-transform:uppercase}"
        ".card{background:#fff;padding:6px 8px;margin:4px 0;border-radius:4px;font-size:13px}"
        ".pass{color:#0a7d2c}.fail{color:#c00}.not.run,.notrun{color:#888}"
@@ -76,14 +51,14 @@ for t in tickets:
     (site / f"{t['file']}.html").write_text(page(
         t["file"], f"<p><a href=status.html>&larr; board</a></p><h1>{e(t['file'])}</h1>"
         f"<p>status: <b>{e(str(t.get('status', '?')))}</b> · epic: {e(str(t.get('epic', '-')))}"
-        f"{' · <b class=fail>clarification needed</b>' if t['clarify'] else ''}</p>"
+        f"{' · <b class=fail>needs attention</b>' if t['flag'] else ''}</p>"
         f"<table><tr><th>ID<th>Scenario<th>Result</tr>{rows}</table>"))
 
 # --- board page
 cols = ""
 for s in STATUSES:
     cards = "".join(f"<div class=card><a href='{e(t['file'])}.html'>{e(t['id'])}</a> {e(t['file'].split('-', 1)[-1])}"
-                    f"{' ⚠' if t['clarify'] else ''}</div>" for t in tickets if t.get("status", "draft") == s)
+                    f"{' ⚠' if t['flag'] else ''}</div>" for t in tickets if t.get("status", "draft") == s)
     cols += f"<div class=col><h3>{s}</h3>{cards}</div>"
 epic_cards = ""
 for ep in epics:
@@ -103,7 +78,7 @@ extra = ("<script type=module>import m from 'https://cdn.jsdelivr.net/npm/mermai
 d, n, p, m = counts(tickets)
 lines = [f"Board: {d}/{n} tickets done, {p}/{m} scenarios passing.", ""]
 for s in STATUSES:
-    ids = [t["id"] + (" ⚠" if t["clarify"] else "") for t in tickets if t.get("status", "draft") == s]
+    ids = [t["id"] + (" ⚠" if t["flag"] else "") for t in tickets if t.get("status", "draft") == s]
     if ids:
         lines.append(f"- **{s}**: {', '.join(ids)}")
 for ep in epics:
@@ -113,7 +88,7 @@ sp = docs / "STATUS.md"
 txt = sp.read_text() if sp.exists() else "# Status\nHandoff note: (none)\n\n<!-- BOARD:START -->\n<!-- BOARD:END -->\n"
 block = "<!-- BOARD:START -->\n" + "\n".join(lines) + "\n<!-- BOARD:END -->"
 if "<!-- BOARD:START -->" in txt:
-    txt = re.sub(r"<!-- BOARD:START -->.*?<!-- BOARD:END -->", lambda _: block, txt, flags=re.S)
+    txt = re.sub(r"<!-- BOARD:START -->.*?<!-- BOARD:END -->", lambda _: block, txt, flags=re.DOTALL)
 else:
     txt += "\n" + block + "\n"
 sp.write_text(txt)

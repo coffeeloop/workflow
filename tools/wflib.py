@@ -3,17 +3,20 @@
 Ticket: docs/tickets/T*.md = frontmatter (id, epic, status, depends_on, risk) + `## Section` body.
 The section layout lives in templates/ticket.md; this module is the only parser of it.
 """
-import json, re, subprocess, sys
+import json
+import re
+import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 
 STATUSES = ["draft", "ready", "building", "verifying", "uat", "done", "stuck"]
 LOCKED = {"building", "verifying", "uat", "stuck"}  # acceptance tests are read-only in these
-FM = re.compile(r"\A---\n(.*?)\n---\n?", re.S)
+FM = re.compile(r"\A---\n(.*?)\n---\n?", re.DOTALL)
 SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+([A-Za-z0-9_.@-]+)[:\s]*(.*)$")
-RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.I)
-TESTS = re.compile(r"^\s*TESTS?:\s*(.+)$", re.M)
-TEST_SHA = re.compile(r"^\s*TEST SHA:\s*([0-9a-f]{7,40})", re.M | re.I)
+RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.IGNORECASE)
+TESTS = re.compile(r"^\s*TESTS?:\s*(.+)$", re.MULTILINE)
+TEST_SHA = re.compile(r"^\s*TEST SHA:\s*([0-9a-f]{7,40})", re.MULTILINE | re.IGNORECASE)
 BLOCKED = re.compile(r"\[BLOCKED\]\s+fp=([0-9a-f]+)")
 MARKERS = ("[CLARIFICATION NEEDED]", "[BLOCKED]")
 
@@ -55,8 +58,8 @@ def set_field(path, key, value):
         p.write_text(f"---\n{key}: {value}\n---\n{text}")
         return
     fm = m.group(1)
-    if re.search(rf"^{re.escape(key)}:", fm, re.M):
-        fm = re.sub(rf"^{re.escape(key)}:.*$", f"{key}: {value}", fm, flags=re.M)
+    if re.search(rf"^{re.escape(key)}:", fm, re.MULTILINE):
+        fm = re.sub(rf"^{re.escape(key)}:.*$", f"{key}: {value}", fm, flags=re.MULTILINE)
     else:
         fm += f"\n{key}: {value}"
     p.write_text(f"---\n{fm}\n---\n{text[m.end():]}")
@@ -198,7 +201,7 @@ def notify(msg, title="workflow"):
     for cmd in (["osascript", "-e", f"display notification {json.dumps(msg)} with title {json.dumps(title)}"],
                 ["notify-send", title, msg]):
         try:
-            subprocess.run(cmd, timeout=3, capture_output=True)
+            subprocess.run(cmd, check=False, timeout=3, capture_output=True)
             return
         except (OSError, subprocess.SubprocessError):
             continue

@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Diff guard for /verify: compares the working tree to the ticket's TEST SHA.
+
+FAIL (exit 1) - test theater (P5): acceptance tests or features/ changed; assertions removed;
+               skip/only markers added; tests deleted; the code under test mocked.
+WARN          - scope (P3): files outside `## Files`, line budget exceeded.
+Last line     - CHANGED: <non-test files>, for expanding {files} in harness checks.
+
+Usage: guard_diff.py docs/tickets/T001-x.md [--root DIR]
+"""
+import argparse
+import re
+import subprocess
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wflib as wf
+
+IS_TEST = re.compile(r"(^|/)(tests?|__tests__|spec|features)/|(^|/)test_[^/]*$|_test\.\w+$|\.(test|spec)\.\w+$")
+ASSERT = re.compile(r"\b(assert\w*|expect\s*\(|should\b|t\.(Error|Fatal|Fail)\w*|require\.\w+)|\.to(Be|Equal|Have|Throw|Match)\w*")
+SKIP = re.compile(r"@pytest\.mark\.(skip|xfail)|pytest\.skip\(|\b(it|test|describe)\.(skip|only|todo)\b|"
+                  r"\bx(it|describe|test)\s*\(|\bt\.Skip|@(Disabled|Ignore)\b|#\[ignore\]")
+TESTDEF = re.compile(r"^\s*(async\s+)?(def test_\w+|func Test\w+|#\[test\]|@Test\b|(it|test)\s*\()")
+MOCK = re.compile(r"(mock\.patch|\bpatch\(|jest\.mock\(|vi\.mock\(|sinon\.stub|monkeypatch\.setattr)\s*\(?\s*['\"]([^'\"]+)")
+DEFAULT_BUDGET = 400
+
+
+def git(root, *args):
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True).stdout
+
+
+def planned(body):
+    sec = wf.sections(body).get("files", "")
+    budget = int(m.group(1)) if (m := re.search(r"^budget:\s*(\d+)", sec, re.MULTILINE)) else DEFAULT_BUDGET
+    files = [x.strip("`") for x in re.findall(r"^\s*-\s+(\S+)", sec, re.MULTILINE) if not x.endswith("...")]
+    return files, budget
+
+
+def check(root, ticket):
+    _meta, body = wf.read(ticket)
+    base = wf.test_sha(body)
+    if not base:
+        return [("FAIL", f"{ticket.name}: no `TEST SHA:` in ## Base validation")], []
+    status = {}
+    for line in git(root, "diff", "--name-status", "--no-renames", base).splitlines():
+        st, path = line.split("\t", 1)
+        status[path] = st[0]
+    untracked = git(root, "ls-files", "--others", "--exclude-standard").splitlines()
+    for p in untracked:
+        status.setdefault(p, "A")
+    tests = {p for p in status if IS_TEST.search(p)}
+    src = sorted(set(status) - tests)
+    out = []
+
+    acceptance = set(wf.test_paths(body))
+    for p in sorted(tests):
+        if p in acceptance or p.startswith("features/"):
+            out.append(("FAIL", f"{p}: acceptance test changed since {base} (tests are read-only after base validation)"))
+        elif status[p] == "D":
+            out.append(("FAIL", f"{p}: test file deleted"))
+
+    stems = {Path(s).stem for s in src if Path(s).stem not in ("__init__", "index")}
+    for p, (add, rem) in hunks(root, base, [t for t in tests if status[t] == "M" and t not in acceptance]).items():
+        a = sum(bool(ASSERT.search(x)) for x in add)
+        r = sum(bool(ASSERT.search(x)) for x in rem)
+        if r > a:
+            out.append(("FAIL", f"{p}: assertions removed ({r} removed, {a} added)"))
+        if any(SKIP.search(x) for x in add):
+            out.append(("FAIL", f"{p}: skip/only/xfail marker added"))
+        if sum(bool(TESTDEF.search(x)) for x in rem) > sum(bool(TESTDEF.search(x)) for x in add):
+            out.append(("FAIL", f"{p}: test cases removed"))
+        for x in add:
+            if (m := MOCK.search(x)) and any(s in re.split(r"[./:]", m.group(2)) for s in stems):
+                out.append(("FAIL", f"{p}: mocks `{m.group(2)}`, which this ticket changed (mocking the code under test)"))
+
+    files, budget = planned(body)
+    for p in src:
+        if files and not any(p == f or (f.endswith("/") and p.startswith(f)) for f in files) and not p.startswith("docs/"):
+            out.append(("WARN", f"{p}: not in ## Files"))
+    lines = 0
+    for row in git(root, "diff", "--numstat", base, "--", *src).splitlines() if src else []:
+        a, d, _ = row.split("\t", 2)
+        lines += int(a) + int(d) if a != "-" else 0
+    lines += sum(len((root / p).read_text(errors="ignore").splitlines()) for p in src if p in untracked)
+    if lines > budget:
+        out.append(("WARN", f"{lines} changed lines in non-test files, budget {budget}"))
+    return out, [p for p in src if not p.startswith("docs/") and status[p] != "D"]
+
+
+def hunks(root, base, paths):
+    res = defaultdict(lambda: ([], []))
+    if not paths:
+        return res
+    cur = None
+    for line in git(root, "diff", "-U0", base, "--", *paths).splitlines():
+        if line.startswith("+++ "):
+            cur = line[6:] if line.startswith("+++ b/") else None
+        elif cur and line.startswith("+") and not line.startswith("+++"):
+            res[cur][0].append(line[1:])
+        elif cur and line.startswith("-") and not line.startswith("---"):
+            res[cur][1].append(line[1:])
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ticket")
+    ap.add_argument("--root", default=".")
+    a = ap.parse_args()
+    root = Path(a.root).resolve()
+    findings, changed = check(root, (root / a.ticket) if not Path(a.ticket).is_absolute() else Path(a.ticket))
+    for level, msg in findings:
+        print(f"{level} {msg}")
+    fails = sum(lvl == "FAIL" for lvl, _ in findings)
+    print(f"GUARD: {fails} fail, {len(findings) - fails} warn")
+    print("CHANGED: " + " ".join(changed))
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -3,11 +3,17 @@
 
 Checks: guard_tests (P5), guard_actions (P13), guard_deps (P6).
 """
-import json, os, re, shlex, subprocess, sys, urllib.request
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-import wflib as wf  # noqa: E402
+import wflib as wf
 
 RANK = {"allow": 0, "ask": 1, "deny": 2}
 WRITE_OP = re.compile(r"(>|\btee\b|\bsed\s+(-\w*\s+)*-i|\bperl\s+-\w*i|\brm\b|\bmv\b|\bcp\b|\btruncate\b|"
@@ -41,8 +47,8 @@ def guard_tests(inp, root):
         tid = rel and wf.is_under(rel, locked)
         hit = (rel, tid) if tid else None
     if hit:
-        return ("deny", f"{hit[0]} is an acceptance test for {hit[1]}, which is past `ready`; tests are read-only. "
-                        f"If the test is wrong, add [CLARIFICATION NEEDED] to {hit[1]} and stop.")
+        return ("deny", (f"{hit[0]} is an acceptance test for {hit[1]}, which is past `ready`; tests are read-only. "
+                        f"If the test is wrong, add [CLARIFICATION NEEDED] to {hit[1]} and stop."))
     return None
 
 
@@ -86,11 +92,11 @@ def guard_actions(inp, root):
 
     for a in parts(cmd):
         s = " ".join(a)
-        if a[0] == "rm" and any(x.startswith("-") and "r" in x.lower() for x in a[1:]):
-            if any(outside(root, cwd, t) for t in a[1:] if not t.startswith("-")):
-                bump("deny", "Recursive rm reaches outside the project (or the project root itself).")
+        recursive_rm = a[0] == "rm" and any(x.startswith("-") and "r" in x.lower() for x in a[1:])
+        if recursive_rm and any(outside(root, cwd, t) for t in a[1:] if not t.startswith("-")):
+            bump("deny", "Recursive rm reaches outside the project (or the project root itself).")
         if a[:2] == ["git", "push"]:
-            if any(x in ("-f", "--force") or x.startswith("--force-with-lease") or x.startswith("+") for x in a[2:]):
+            if any(x in ("-f", "--force") or x.startswith(("--force-with-lease", "+")) for x in a[2:]):
                 bump("deny", "Force-push is never allowed from an agent session.")
             refs = [x for x in a[2:] if not x.startswith("-")]
             branch = refs[-1].split(":")[-1] if len(refs) >= 2 else current_branch(cwd)
@@ -98,7 +104,7 @@ def guard_actions(inp, root):
                 bump("ask", f"Push to {branch}.")
         if re.match(r"git (reset --hard|clean -\w*f|branch -D|checkout -- \.|restore \.)", s):
             bump("ask", "Discards work irreversibly.")
-        if re.search(r"\b(migrate|db:migrate|alembic upgrade|prisma migrate)\b|\b(DROP|TRUNCATE)\s+(TABLE|DATABASE)\b", s, re.I):
+        if re.search(r"\b(migrate|db:migrate|alembic upgrade|prisma migrate)\b|\b(DROP|TRUNCATE)\s+(TABLE|DATABASE)\b", s, re.IGNORECASE):
             bump("ask", "Database migration or destructive SQL.")
         if any(SECRET.search(x) for x in a[1:]):
             bump("ask", "Touches a secrets file.")
@@ -109,7 +115,7 @@ def guard_actions(inp, root):
 
 def current_branch(cwd):
     try:
-        return subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=cwd, capture_output=True,
+        return subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], check=False, cwd=cwd, capture_output=True,
                               text=True, timeout=3).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
@@ -189,8 +195,8 @@ def guard_deps(inp, root):
             if facts is None:
                 return ("deny", f"`{name}` does not exist on {reg}. Possibly a hallucinated name; do not install a look-alike.")
             if gated and not re.search(rf"(^|[\s`*-]){re.escape(name)}\b", deps):
-                return ("deny", f"New dependency `{name}` has no line in the ticket's `## Dependencies`. "
-                                f"Add `- {name}: <one-line reason; why existing deps don't cover it>` first.")
+                return ("deny", (f"New dependency `{name}` has no line in the ticket's `## Dependencies`. "
+                                f"Add `- {name}: <one-line reason; why existing deps don't cover it>` first."))
             asks.append(f"{name} ({reg}: {facts})")
     return ("ask", "New dependency: " + "; ".join(asks)) if asks else None
 

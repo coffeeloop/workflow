@@ -4,17 +4,20 @@
 track_ticket: remembers which ticket this session works on; gates `status: ready` (P8, P5).
 loop_detect:  same failure 3x in a session -> [BLOCKED]; same fingerprint after a /ticket fix -> stuck + notify (P14).
 """
-import hashlib, json, re, sys
+import hashlib
+import json
+import re
+import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-import wflib as wf  # noqa: E402
+import wflib as wf
 
 LIMIT = 3
 TESTISH = re.compile(r"\b(test|tests|pytest|jest|vitest|mocha|rspec|phpunit|tsc|eslint|ruff|mypy|pyright|"
                      r"go (test|build|vet)|cargo (test|build|check|clippy)|make|npm run|pnpm|yarn|bun|gradle|mvn|dotnet)\b")
 FAIL = re.compile(r"\b(FAIL(ED)?|ERROR|[Ee]rror:?|Traceback|AssertionError|panic:|failed)\b")
-OK_SUMMARY = re.compile(r"\b0 (failed|errors?)\b", re.I)
+OK_SUMMARY = re.compile(r"\b0 (failed|errors?)\b", re.IGNORECASE)
 
 
 def block(reason):

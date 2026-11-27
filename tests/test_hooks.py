@@ -1,6 +1,11 @@
 """Hook tests: pipe real hook-input JSON into each script, assert the decision. Run: python3 -m unittest discover tests"""
-import json, os, subprocess, tempfile, unittest
+import json
+import os
+import subprocess
+import tempfile
+import unittest
 from pathlib import Path
+from typing import ClassVar
 
 HOOKS = Path(__file__).resolve().parent.parent / "hooks"
 SID = "sess1"
@@ -55,7 +60,7 @@ class HookCase(unittest.TestCase):
         if tool:
             inp["tool_name"], inp["tool_input"] = tool
         env = {**os.environ, "CLAUDE_PROJECT_DIR": str(self.root), "WF_REGISTRY_STUB": str(self.stub), "WF_NO_NOTIFY": "1"}
-        r = subprocess.run(["python3", str(HOOKS / script)], input=json.dumps(inp), capture_output=True, text=True, env=env)
+        r = subprocess.run(["python3", str(HOOKS / script)], check=False, input=json.dumps(inp), capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout) if r.stdout.strip() else None
 
@@ -164,7 +169,7 @@ class TrackTicket(HookCase):
 
 
 class LoopDetect(HookCase):
-    FAIL = {"stdout": "FAILED tests/test_login.py::test_ok - AssertionError: 401 != 200 (0.03s)", "stderr": ""}
+    FAIL: ClassVar[dict] = {"stdout": "FAILED tests/test_login.py::test_ok - AssertionError: 401 != 200 (0.03s)", "stderr": ""}
 
     def run_tests(self, sid, n, out=None):
         res = None

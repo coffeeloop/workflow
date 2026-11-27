@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-import wflib as wf  # noqa: E402
+import wflib as wf
 
 TICKET_KEEP = ("goal", "out of scope", "assumptions", "files", "blocked")
 ARCH_KEEP = ("layers", "invariants", "don't")
