@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "0.1.0",
-  "description": "Token-efficient plan/build/verify workflow with file handoffs, status page, and context hooks.",
+  "version": "0.2.0",
+  "description": "Ticket/build/verify/uat workflow with file handoffs, hook-enforced test locks, action and dependency guards, loop detection, and a status page.",
   "author": { "name": "Curt Hopmann" }
 }
