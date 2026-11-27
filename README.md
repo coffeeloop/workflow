@@ -9,6 +9,7 @@ The text follows the ASD-STE100 principles for controlled, unambiguous language.
 
 ## Contents
 
+- [Map](#map)
 - [Requirements](#requirements)
 - [Install](#install)
 - [Initialize a Project](#initialize-a-project)
@@ -21,6 +22,43 @@ The text follows the ASD-STE100 principles for controlled, unambiguous language.
 - [Repository Structure](#repository-structure)
 - [Test the Plugin](#test-the-plugin)
 - [Conventions](#conventions)
+
+## Map
+
+Each phase runs in its own session.
+The ticket file is the only handoff between sessions.
+Hooks run under every session.
+
+```mermaid
+flowchart LR
+    B["brainstorming<br/><i>Opus</i>"] -->|idea| T["/ticket<br/><i>Opus</i><br/>draft → ready"]
+    T -->|ticket| BU["/build<br/><i>Sonnet, fresh session</i><br/>ready → building → verifying"]
+    BU -->|commits| V["/verify<br/><i>Sonnet, fresh session</i><br/>verifying → uat"]
+    V -->|verdict| U["/uat<br/><i>Sonnet, with you</i><br/>uat → done"]
+    U -->|approved| S["/ship<br/>checks, PR, merge, pull main"]
+
+    T -.spawns.-> EX(["explore · Haiku<br/>finds reuse candidates"])
+    T -.spawns.-> BV(["base-validator · Sonnet<br/>commits failing tests"])
+    V -.spawns.-> BR(["breaker · Sonnet<br/>edge-case probes"])
+
+    BU -->|"[CLARIFICATION NEEDED]<br/>or [BLOCKED]"| T
+    V -->|"[CLARIFICATION NEEDED]"| T
+    V -->|fail| BU
+    U -->|rejected| BU
+    BU -->|same failure after a /ticket fix| ST{{"status: stuck<br/>only you clear it"}}
+```
+
+At the end of every session, `/wrap` calls `/handoff`.
+`/handoff` runs `tools/render_status.py`, which writes `docs/STATUS.md` and `docs/site/`.
+Run `/init-project` one time for each repository.
+
+| Hook | When | What it does |
+| --- | --- | --- |
+| `hooks/session_start.py` | SessionStart | Loads `docs/STATUS.md`. After compaction, it adds the active ticket constraints and architecture rules again. |
+| `hooks/pre_tool.py` | Before a tool call | Locks acceptance tests after `ready`. Protects `stuck` status. Blocks or asks before unsafe actions. Checks new dependencies. |
+| `hooks/post_tool.py` | After a tool call | Records `[BLOCKED]` after the third identical failure. Refuses `ready` without approved assumptions and a `TEST SHA`. |
+| `hooks/require-handoff.sh` | PreCompact | Blocks a manual compaction if `docs/STATUS.md` is older than 15 minutes. |
+| `hooks/bg-handoff.sh` | SessionEnd on `/clear` | Writes a backup handoff note with Haiku. |
 
 ## Requirements
 
