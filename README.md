@@ -4,8 +4,6 @@ Workflow is a Claude Code plugin for controlled software work.
 The plugin uses tickets, acceptance tests, phase commands, and hooks.
 It keeps the required context small.
 It also detects test changes, unsafe actions, missing dependencies, and repeated failures.
-This README uses short sentences and direct instructions.
-The text follows the ASD-STE100 principles for controlled, unambiguous language.
 
 ## Contents
 
