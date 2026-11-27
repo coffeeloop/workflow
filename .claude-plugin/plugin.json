@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "0.2.1",
-  "description": "Ticket/build/verify/uat workflow with file handoffs, hook-enforced test locks, action and dependency guards, loop detection, and a status page.",
+  "version": "0.3.0",
+  "description": "Roadmap/ticket/build/verify/uat workflow with file handoffs, hook-enforced test locks, action and dependency guards, loop detection, and a status page.",
   "author": { "name": "Curt Hopmann" }
 }

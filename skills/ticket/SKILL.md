@@ -3,11 +3,13 @@ name: ticket
 description: Write a ticket whose acceptance tests prove it is complete. Interviews, writes docs/tickets/T<nnn>-*.md, has the base-validator commit failing tests, then reviews them (run on Opus). Also resolves [CLARIFICATION NEEDED] and [BLOCKED]. Use for /ticket.
 model: opus
 disable-model-invocation: true
-argument-hint: "[ticket id to revise]"
+argument-hint: "[ticket id]"
 ---
 # /ticket $ARGUMENTS
 
-Read only `docs/product.md`, `docs/architecture.md`, the target epic in `docs/epics/`, relevant `docs/decisions/`. The idea usually arrives from superpowers:brainstorming.
+Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/backlog.md`, its epic's `## Journeys` in `docs/epics/` (if any), relevant `docs/decisions/`. The breakdown comes from /roadmap.
+
+**Which ticket**: `/ticket` alone takes the first `planned` backlog row whose `depends_on` are all done; `/ticket T<nnn>` takes that row, or revises the ticket if its file exists. No backlog (one-off change): interview from scratch and suggest /roadmap if it grows past one ticket.
 
 **Rule: a ticket is not ready until its assumptions are approved, its acceptance tests exist and fail on base for the right reason, and the user has approved them. Done = every scenario passes.**
 
@@ -17,12 +19,12 @@ Read only `docs/product.md`, `docs/architecture.md`, the target epic in `docs/ep
 3. **Write** `docs/tickets/T<nnn>-<slug>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`. Fill every section:
    - `## Assumptions`: every gap you filled, as `- [ ]`. Ask the user to tick or correct each one.
    - `## Edge cases`: list the failure modes (empty, boundary, duplicate, concurrent, unauthorized, malformed). Each one maps to a scenario or is ruled out with a reason.
-   - `## Files` + `budget:`: files you expect to change and a line budget (default 400). Too big? Split the ticket.
+   - `## Files` + `budget:`: files you expect to change and a line budget (default 400). Too big? Split the ticket: add the new row to `docs/backlog.md` with the next free id and tell the user.
    - `risk:` frontmatter for auth, input handling, file/network I/O, serialization, crypto, migrations.
    - `## Scenarios`: `Scenario: S<n> <title>`, Given/When/Then as observable behavior, plus a `Fails if:` line. Tag epic journeys `@E01-S2` (reference, don't copy). More than ~8 scenarios, or independent outcomes: split.
 4. **Base validation**: spawn `base-validator` with the ticket path and `.claude/verify-harness.yaml`.
 5. **Review** its tests: each fails on base *exactly* on its `Fails if:`, asserts behavior not construction, covers every scenario. Reject tests that pass on base or fail for another reason.
-6. User approves assumptions and tests -> `status: ready`. (A hook resets it to draft if any `- [ ]` remains or `## Base validation` lacks `TEST SHA:`/`TESTS:`.) Next: fresh session, `/build T<nnn>`.
+6. User approves assumptions and tests -> `status: ready`. (A hook resets it to draft if any `- [ ]` remains or `## Base validation` lacks `TEST SHA:`/`TESTS:`.) Set the backlog row's status to `ticketed`. Next: fresh session, `/build T<nnn>`.
 
 ## Revising (`/ticket T<nnn>`)
 - `[CLARIFICATION NEEDED]`: answer it with the user, update scenarios/assumptions, re-run base validation if tests change.
