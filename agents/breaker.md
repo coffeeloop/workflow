@@ -1,6 +1,6 @@
 ---
 name: breaker
-description: Adversarial check for /verify. Given a ticket and its diff, writes throwaway probes that try to break the change on edge cases the acceptance tests don't cover. Never edits src or tests.
+description: Adversarial check in the /build pipeline, after the verifier passes. Given a ticket and its diff, writes throwaway probes that try to break the change on edge cases the acceptance tests don't cover. Never edits src or tests.
 model: sonnet
 effort: medium
 ---

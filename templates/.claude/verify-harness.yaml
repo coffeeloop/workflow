@@ -3,7 +3,7 @@ verbs: {}
 fixtures: {}
 cleanup: []
 
-# Optional checks /verify runs on changed files. Leave a value empty to skip it.
+# Optional checks the verifier runs on changed files. Leave a value empty to skip it.
 # {files} expands to the changed non-test files.
 checks:
   sast: ""         # e.g. semgrep --config p/owasp-top-ten --error {files}
@@ -11,5 +11,7 @@ checks:
   dupes: ""        # e.g. npx jscpd --min-lines 5 --threshold 0 {files}
   mutate: ""       # e.g. mutmut run --paths-to-mutate {files}
 
-# /uat asks you to explain the change in 2 lines before approving. false skips that.
-explain_gate: true
+# After verify passes, /build merges the ticket's branch into main via /ship. false stops at done.
+auto_ship: true
+# Failed verify -> builder retries this many times before stopping for you.
+max_fix_rounds: 2

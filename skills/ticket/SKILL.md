@@ -9,6 +9,8 @@ argument-hint: "[ticket id]"
 
 Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/backlog.md`, its epic's `## Journeys` in `docs/epics/` (if any), relevant `docs/decisions/`. The breakdown comes from /roadmap.
 
+**Start clean**: if this session already shipped or worked a different ticket, tell the user to run `/clear` and then `/ticket` again (STATUS.md reloads on its own), and stop. Skills can't clear context themselves. Before a new ticket: `git switch main && git pull --ff-only`, then `git switch -c feat/T<nnn>-<slug>` so the base-validator's test commit lands on the ticket's branch.
+
 **Which ticket**: `/ticket` alone takes the first `planned` backlog row whose `depends_on` are all done; `/ticket T<nnn>` takes that row, or revises the ticket if its file exists. No backlog (one-off change): interview from scratch and suggest /roadmap if it grows past one ticket.
 
 **Rule: a ticket is not ready until its assumptions are approved, its acceptance tests exist and fail on base for the right reason, and the user has approved them. Done = every scenario passes.**
@@ -24,11 +26,12 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
    - `## Scenarios`: `Scenario: S<n> <title>`, Given/When/Then as observable behavior, plus a `Fails if:` line. Tag epic journeys `@E01-S2` (reference, don't copy). More than ~8 scenarios, or independent outcomes: split.
 4. **Base validation**: spawn `base-validator` with the ticket path and `.claude/verify-harness.yaml`.
 5. **Review** its tests: each fails on base *exactly* on its `Fails if:`, asserts behavior not construction, covers every scenario. Reject tests that pass on base or fail for another reason.
-6. User approves assumptions and tests -> `status: ready`. (A hook resets it to draft if any `- [ ]` remains or `## Base validation` lacks `TEST SHA:`/`TESTS:`.) Set the backlog row's status to `ticketed`. Next: fresh session, `/build T<nnn>`.
+6. User approves assumptions and tests -> `status: ready`. (A hook resets it to draft if any `- [ ]` remains or `## Base validation` lacks `TEST SHA:`/`TESTS:`.) Set the backlog row's status to `ticketed`. Commit the ticket.
+7. Say in one line that approval starts build -> verify -> ship on its own (and merges to main when `auto_ship` is on), then invoke `/build T<nnn>` in this session. No /clear, no model switch.
 
 ## Revising (`/ticket T<nnn>`)
-- `[CLARIFICATION NEEDED]`: answer it with the user, update scenarios/assumptions, re-run base validation if tests change.
-- `[BLOCKED] fp=...`: read the `## Blocked` summary. Change the approach (scenario, assumption, files, or split), not just the wording; the same failure after this fix sets the ticket `stuck` and stops the loop.
+- `[CLARIFICATION NEEDED]`: answer it with the user, update scenarios/assumptions, re-run base validation if tests change. Then `ready` again and invoke `/build T<nnn>`.
+- `[BLOCKED] fp=...`: read the `## Blocked` summary. Change the approach (scenario, assumption, files, or split), not just the wording; the same failure after this fix sets the ticket `stuck` and stops the loop. Then invoke `/build T<nnn>`.
 - `status: stuck`: only the user can clear it. Present the two blocked attempts and ask what to do.
 
 No harness yet: tests still get written; record `BASE <SHA>: NOT RUN (dry run)`.

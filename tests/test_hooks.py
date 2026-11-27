@@ -197,6 +197,31 @@ class LoopDetect(HookCase):
         self.assertIn("stuck", out["reason"])
         self.assertIn("status: stuck", p.read_text())
 
+    def run_agent_tests(self, agent, n):
+        res = None
+        for i in range(n):
+            o = dict(self.FAIL)
+            o["stdout"] = o["stdout"].replace("0.03", f"0.0{i}")
+            res = self.run_hook("post_tool.py", ("Bash", {"command": "pytest -q"}), agent_id=agent, tool_response=o)
+        return res
+
+    def test_subagent_uses_parent_ticket_and_own_count(self):
+        p = self.ticket()
+        self.map_session(p)  # the pipeline's main session knows the ticket; the builder agent never edited it
+        self.run_agent_tests("builder-1", 2)
+        self.assertIsNone(self.run_agent_tests("verifier-1", 2))  # separate agents, separate counts
+        out = self.run_agent_tests("builder-1", 1)
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("[BLOCKED] fp=", p.read_text())
+
+    def test_same_failure_in_next_builder_after_fix_goes_stuck(self):
+        p = self.ticket()
+        self.map_session(p)
+        self.run_agent_tests("builder-1", 3)
+        out = self.run_agent_tests("builder-2", 3)
+        self.assertIn("stuck", out["reason"])
+        self.assertIn("status: stuck", p.read_text())
+
     def test_different_failures_and_non_test_commands_ignored(self):
         self.map_session(self.ticket())
         for i in range(3):

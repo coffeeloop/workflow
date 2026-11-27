@@ -21,7 +21,7 @@ Each one becomes a scenario or is ruled out with a reason.
 - concurrent edit -> out of scope: single-user app
 
 ## Files
-Expected to change. Edits elsewhere are reported by /verify.
+Expected to change. Edits elsewhere are reported by the verifier.
 budget: 400
 - src/...
 
@@ -43,8 +43,8 @@ Scenario: S1 <title>
 
 <!-- Appended by later phases; do not write these in /ticket:
   Base validation : TEST SHA, TESTS, RESULT lines        (base-validator)
-  Build notes     : least sure about, off-plan edits     (/build)
-  Verify <date>   : RESULT lines, guard findings         (/verify)
-  UAT <date>      : verdict                              (/uat)
+  Build notes     : least sure about, off-plan edits     (builder agent)
+  Verify <date>   : RESULT lines, guard, checks, breaker (verifier + breaker agents)
+  Review          : risk-ranked file:line list, PR body  (/build, on pass)
   Blocked         : fingerprint lines + summary          (loop-detect hook)
 -->

@@ -1,19 +1,20 @@
 ---
 name: build
-description: Build phase (run on Sonnet in a fresh session). Implements a ticket in src/ so its scenarios pass. Use for /build <ticket>.
-model: sonnet
-disable-model-invocation: true
+description: Runs a ready ticket through build -> verify -> break -> ship without the user switching sessions or models. Each step is a fresh subagent (builder, verifier, breaker on Sonnet). /ticket starts it automatically on approval; run /build <ticket> to resume. Use for /build <ticket>.
 argument-hint: <ticket id, e.g. T001>
 ---
 # /build $ARGUMENTS
 
-Read only `docs/tickets/$ARGUMENTS*.md`, `docs/architecture.md`, and the files under its `## Files` (Grep to locate symbols). Acceptance tests in `TESTS:` are locked by a hook; don't try to work around it.
+You orchestrate; the agents do the work in their own fresh context. Don't read src or the diff yourself, and don't pass one agent's reasoning to another: pass only paths and the result lines named below. Ticket = `docs/tickets/$ARGUMENTS*.md`. Harness = `.claude/verify-harness.yaml` (`auto_ship` default true, `max_fix_rounds` default 2).
 
-1. Refuse unless `status: ready` and deps are done (`stuck` -> tell the user; only they clear it). Set `status: building`.
-2. Plan against the ticket: use everything marked `use` in `## Reuse`. Before writing any new function, Grep for an existing one with the same job; extend or extract instead of copying. No block of 5+ lines that duplicates existing code.
-3. `risk:` non-empty: apply `security.md` (next to this file) to every touched line in those areas.
-4. Implement in small diffs that respect `docs/architecture.md` layers and invariants. Narrowest test target first, then the ticket's scenarios. Stay inside `## Files` and the `budget:`; if you must go outside, note the file and reason under `## Build notes` > `Off-plan edits`.
-5. Ambiguous or conflicting scenario, or a test that seems wrong: STOP. Append `[CLARIFICATION NEEDED]` with the scenario ID and the exact question. Don't force a pass. Tell the user to run `/ticket $ARGUMENTS`.
-6. A hook stops you after 3 identical failures (`[BLOCKED]`). Write the 3-line summary it asks for under `## Blocked`, /wrap, and send the user to `/ticket $ARGUMENTS`. Don't try a fourth time.
-7. Commit at each green checkpoint (conventional commits). Run lint/typecheck.
-8. Done: under `## Build notes` write `Least sure about:` (max 3 items: the lines a reviewer should read first, and why). Set `status: verifying`, run /wrap, tell the user to start a fresh session with `/verify $ARGUMENTS`.
+1. **Start**: refuse on `draft` (-> `/ticket $ARGUMENTS`), on `stuck` (only the user clears it), or if a `depends_on` ticket isn't `done`. On `main`: `git switch -c feat/<ticket file stem>`. Resume by status: `ready`/`building` -> 2, `verifying` -> 3, `done` -> 6.
+2. **Build**: spawn `builder` with the ticket path, `${CLAUDE_PLUGIN_ROOT}/skills/build/security.md`, and on a retry the failure lines from step 5. On anything but `BUILD ... done` go to 7.
+3. **Verify**: spawn `verifier` with the ticket path and `python3 ${CLAUDE_PLUGIN_ROOT}/tools/guard_diff.py <ticket path>`. `clarification` -> 7.
+4. **Break** (only if verify passed): spawn `breaker` with the ticket path and the `CHANGED:` list. Append its lines under the ticket's latest `## Verify`. Each `BREAK` fails unless the ticket rules it out; `OUT` is report only. A BREAK that shows a missing requirement, not a code bug -> 7 as clarification.
+5. **Fail**: set `status: building`, record `fix round <n>` under `## Verify`, and go to 2 with the failing lines. After `max_fix_rounds` failed rounds, stop at 7 with the latest failures.
+6. **Pass**:
+   - Append `## Review` to the ticket: max 6 lines, highest risk first, each `file:line - why look`. Draw from `risk:` areas, layer-crossing imports or invariants (`docs/architecture.md`), `Least sure about`, off-plan edits, budget overruns, new dependencies, changed logic no test reaches. Use `git diff --stat` and the verifier's CHANGED list; read only those hunks.
+   - Set `status: done`, set the backlog row to `done`, run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/render_status.py`, commit (`docs: <id> done`).
+   - `auto_ship` true: invoke /ship with the ticket id. Else tell the user to run `/ship`.
+7. **Stop for the user**: run /wrap. Then say in 2-3 plain lines what happened and the one next step: clarification or blocked -> answer it here via `/ticket $ARGUMENTS`; failures after max rounds -> the failing lines and `/build $ARGUMENTS` to retry; stuck -> the two blocked attempts and ask what to do.
+8. **After ship**: run /wrap. Next: `/clear`, then `/ticket` for the next backlog row (STATUS.md reloads on its own).

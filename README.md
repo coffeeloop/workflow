@@ -23,35 +23,41 @@ It also detects test changes, unsafe actions, missing dependencies, and repeated
 
 ## Map
 
-Each phase runs in its own session.
+Each ticket runs in one session.
 `docs/backlog.md` hands work from `/roadmap` to `/ticket`.
-After that, the ticket file is the only handoff between sessions.
-Hooks run under every session.
+After that, the ticket file is the only handoff between steps.
+You take part in `/roadmap` and `/ticket`.
+After you approve a ticket, the session builds, verifies, and ships it.
+Each automatic step is a subagent with a fresh context and its own model, so you never clear the session or switch models between steps.
+Hooks run under every session and every subagent.
 
 ```mermaid
 flowchart LR
     B["brainstorming<br/><i>Opus</i>"] -->|design doc| R["/roadmap<br/><i>Opus</i><br/>backlog + epics"]
     R -->|writes| BL[("docs/backlog.md<br/>ordered tickets")]
-    BL -->|next planned row| T["/ticket<br/><i>Opus</i><br/>draft → ready"]
-    T -->|ticket| BU["/build<br/><i>Sonnet, fresh session</i><br/>ready → building → verifying"]
-    BU -->|commits| V["/verify<br/><i>Sonnet, fresh session</i><br/>verifying → uat"]
-    V -->|verdict| U["/uat<br/><i>Sonnet, with you</i><br/>uat → done"]
-    U -->|approved| S["/ship<br/>checks, PR, merge, pull main"]
+    BL -->|next planned row| T["/ticket<br/><i>Opus, with you</i><br/>draft → ready"]
+    T -->|you approve| P
+
+    subgraph P["/build pipeline · same session, no /clear"]
+        direction LR
+        BU(["builder · Sonnet<br/>ready → verifying"]) --> V(["verifier · Sonnet<br/>guard, tests, checks"])
+        V -->|pass| BR(["breaker · Sonnet<br/>edge-case probes"])
+        V -->|"fail (max 2 rounds)"| BU
+        BR -->|BREAK| BU
+    end
+
+    BR -->|"pass: ## Review, done"| S["/ship<br/>PR with review list,<br/>merge, pull main"]
+    S -->|"/clear, then"| T
 
     T -.->|split adds a row| BL
     T -.spawns.-> EX(["explore · Haiku<br/>finds reuse candidates"])
     T -.spawns.-> BV(["base-validator · Sonnet<br/>commits failing tests"])
-    V -.spawns.-> BR(["breaker · Sonnet<br/>edge-case probes"])
 
-    BU -->|"[CLARIFICATION NEEDED]<br/>or [BLOCKED]"| T
-    V -->|"[CLARIFICATION NEEDED]"| T
-    V -->|fail| BU
-    U -->|rejected| BU
-    BU -->|same failure after a /ticket fix| ST{{"status: stuck<br/>only you clear it"}}
+    P -->|"[CLARIFICATION NEEDED]<br/>or [BLOCKED]"| T
+    P -->|same failure after a /ticket fix| ST{{"status: stuck<br/>only you clear it"}}
 ```
 
-At the end of every session, `/wrap` calls `/handoff`.
-`/handoff` runs `tools/render_status.py`, which writes `docs/STATUS.md` and `docs/site/`.
+The pipeline and `/wrap` run `tools/render_status.py`, which writes `docs/STATUS.md` and `docs/site/`.
 Run `/init-project` one time for each repository.
 
 | Hook | When | What it does |
@@ -60,7 +66,7 @@ Run `/init-project` one time for each repository.
 | `hooks/pre_tool.py` | Before a tool call | Locks acceptance tests after `ready`. Protects `stuck` status. Blocks or asks before unsafe actions. Checks new dependencies. |
 | `hooks/post_tool.py` | After a tool call | Records `[BLOCKED]` after the third identical failure. Refuses `ready` without approved assumptions and a `TEST SHA`. |
 | `hooks/require-handoff.sh` | PreCompact | Blocks a manual compaction if `docs/STATUS.md` is older than 15 minutes. |
-| `hooks/bg-handoff.sh` | SessionEnd on `/clear` | Writes a backup handoff note with Haiku. |
+| `hooks/bg-handoff.sh` | SessionEnd on `/clear` | Writes a backup resume note with Haiku if `/wrap` did not run. |
 
 ## Requirements
 
@@ -203,20 +209,22 @@ Without an argument, the command takes the first `planned` backlog row with comp
 Run `/ticket T003` to choose a row.
 The command does these actions:
 
-1. Interviews you for testable outcomes.
-2. Finds existing code that can be reused.
-3. Writes `docs/tickets/T<nnn>-<slug>.md`.
-4. Creates acceptance tests.
-5. Runs the tests on the base commit.
-6. Commits the acceptance tests.
-7. Records the test SHA and test paths.
-8. Sets the backlog row to `ticketed`.
+1. Starts a `feat/T<nnn>-<slug>` branch from an up-to-date `main`.
+2. Interviews you for testable outcomes.
+3. Finds existing code that can be reused.
+4. Writes `docs/tickets/T<nnn>-<slug>.md`.
+5. Creates acceptance tests.
+6. Runs the tests on the base commit.
+7. Commits the acceptance tests.
+8. Records the test SHA and test paths.
+9. Sets the backlog row to `ticketed`.
 
 If a ticket exceeds its line budget, the command splits it.
 It adds the new row to `docs/backlog.md`.
 
 The user must approve every unchecked assumption.
 The ticket status changes to `ready` only after approval.
+Approval is also your approval to merge: the session then builds, verifies, and ships the ticket.
 To revise an existing ticket, run:
 
 ```text
@@ -226,106 +234,53 @@ To revise an existing ticket, run:
 Use this command to answer `[CLARIFICATION NEEDED]` items.
 Use this command to revise a ticket after `[BLOCKED]`.
 
-### Phase 3: Build
+### Phase 3: Build, Verify, and Ship (automatic)
 
-Start a fresh Claude Code session.
-Run:
+You do not run a command for this phase.
+When you approve a ticket in `/ticket`, the same session runs `/build T001`.
+Run `/build T001` yourself only to resume a ticket.
+The pipeline starts at the step that matches the ticket status.
 
-```text
-/build T001
-```
-
-The build phase requires a `ready` ticket.
+The pipeline requires a `ready`, `building`, or `verifying` ticket.
 It also requires the ticket dependencies to be done.
-The build phase does these actions:
+The main session only coordinates.
+It passes paths and result lines between the agents, never an agent's reasoning.
 
-- Reuses existing helpers.
-- Reads only the ticket, architecture, and planned files.
-- Locks acceptance tests that belong to the ticket.
-- Implements the ticket scenarios.
-- Runs narrow tests first.
-- Runs the full test suite and lint checks.
-- Records uncertain areas under `## Build notes`.
-- Changes the ticket status to `verifying`.
+1. **Builder** (Sonnet, fresh context).
+   It reads only the ticket, architecture, and planned files.
+   It reuses existing helpers, implements the scenarios, runs narrow tests first, then the full suite and lint.
+   It records uncertain areas under `## Build notes` and sets the status to `verifying`.
+2. **Verifier** (Sonnet, fresh context).
+   It never sees the builder's reasoning.
+   It runs the diff guard, the ticket scenarios, the full suite, lint, type checks, and the configured `checks`.
+   It writes `RESULT` lines under `## Verify <date>`.
+3. **Breaker** (Sonnet, fresh context).
+   It probes edge cases that the acceptance tests miss.
+4. **Fix rounds.**
+   A failed verify or a `BREAK` sends the failure lines back to a new builder.
+   After `max_fix_rounds` (default 2), the pipeline stops and shows you the failures.
+5. **Pass.**
+   The pipeline writes a risk-ranked `## Review` list of `file:line` items to the ticket.
+   It sets the ticket and backlog row to `done`.
+   With `auto_ship: true` (the default), it runs `/ship`.
+   The pull request description contains the goal, the review list, and the scenario results.
 
-If a scenario is unclear, the build stops.
-It appends `[CLARIFICATION NEEDED]` to the ticket.
-It does not guess at the requirement.
-If the same test failure occurs three times, the build stops.
-It appends `[BLOCKED]` to the ticket.
-It requires `/ticket T001` before a new implementation attempt.
+The pipeline stops and asks you in the same session when:
 
-### Phase 4: Verify
+- A scenario is unclear (`[CLARIFICATION NEEDED]`).
+- The same test failure occurs three times in one agent (`[BLOCKED]`).
+- A ticket becomes `stuck`.
 
-Start a fresh Claude Code session.
-Run:
+Answer with `/ticket T001`.
+After the fix, the pipeline continues.
 
-```text
-/verify T001
-```
+After a ticket ships, run `/clear` and then `/ticket` for the next row.
+Skills cannot clear the context themselves.
+The session-start hook reloads `docs/STATUS.md` after `/clear`.
 
-The verify phase does not reuse the build session's reasoning.
-It uses the ticket, acceptance tests, source files, and verification output.
-The verify phase does these actions:
+Set `auto_ship: false` in `.claude/verify-harness.yaml` to stop at `done` and run `/ship` yourself.
 
-1. Compares the diff with the base test commit.
-2. Rejects acceptance-test changes.
-3. Rejects removed assertions and test skips.
-4. Rejects tests that mock the code under test.
-5. Runs the ticket scenarios.
-6. Runs the full suite, lint, and type checks.
-7. Runs configured security and quality checks.
-8. Starts the breaker agent.
-9. Writes scenario results to the ticket.
-10. Renders `docs/STATUS.md` and `docs/site/`.
-
-If verification passes, the ticket status changes to `uat`.
-If verification fails, the ticket status changes to `building`.
-The build phase can correct the implementation.
-If a requirement is wrong, verification adds `[CLARIFICATION NEEDED]`.
-The ticket then returns to `/ticket T001`.
-
-### Phase 5: Accept
-
-Start a fresh Claude Code session.
-Run:
-
-```text
-/uat T001
-```
-
-The acceptance phase requires a `uat` ticket.
-It creates a risk-ranked review packet.
-It shows only relevant diff areas.
-The review packet includes:
-
-- Authentication changes
-- Input and I/O changes
-- Serialization changes
-- Cryptographic changes
-- Migration changes
-- Architecture boundary changes
-- Invariant changes
-- Off-plan files
-- Dependency changes
-- Untested logic
-
-The default explain gate asks the user to describe the change in two lines.
-Set `explain_gate: false` in `.claude/verify-harness.yaml` to skip this gate.
-If the user approves the change:
-
-1. Run the full regression suite.
-2. Run lint and type checks.
-3. Append `## UAT <date>: approved` to the ticket.
-4. Set the ticket status to `done`.
-
-If the user rejects the change:
-
-1. Record concrete reasons.
-2. Set the ticket status to `building`.
-3. Run `/build T001`.
-
-### Phase 6: Ship
+### Ship manually
 
 Run:
 
@@ -391,10 +346,9 @@ Ticket frontmatter uses these statuses:
 | --- | --- |
 | `draft` | The ticket is not approved. |
 | `ready` | Assumptions and tests are approved. |
-| `building` | Implementation is active. |
-| `verifying` | Independent verification is active. |
-| `uat` | The user can review and approve the change. |
-| `done` | The user accepted the change. |
+| `building` | The builder agent is working, or a fix round is due. |
+| `verifying` | The verifier and breaker agents are checking the change. |
+| `done` | Verification passed; the change is shipped or ready for `/ship`. |
 | `stuck` | The same failure returned after a ticket fix. |
 
 A ticket can set these risk values:
@@ -406,27 +360,15 @@ A ticket can set these risk values:
 - `crypto`
 - `migration`
 
-The build and acceptance phases apply extra checks to risk areas.
+The builder applies a security checklist to risk areas, and the review list ranks them first.
 
 ## Status and Handoffs
 
 The source of workflow state is `docs/STATUS.md`.
 The status board is generated from tickets and epics.
 Do not edit the board region by hand.
-Run:
-
-```text
-/handoff
-```
-
-The command:
-
-1. Updates the handoff note in `docs/STATUS.md`.
-2. Renders the board region.
-3. Renders `docs/site/status.html`.
-4. Renders one HTML page for each ticket.
-
-Run:
+The pipeline runs `/wrap` when it stops or ships.
+Run it yourself before a manual `/clear` or compact:
 
 ```text
 /wrap
@@ -434,13 +376,12 @@ Run:
 
 The command does these actions:
 
-1. Checks for uncommitted work.
-2. Updates the active ticket status.
-3. Records clarification items.
-4. Runs `/handoff`.
+1. Commits work at a green point.
+2. Updates the active ticket status and clarification items.
+3. Writes the resume note in `docs/STATUS.md`.
+4. Renders the board region, `docs/site/status.html`, and one HTML page for each ticket.
 
-Run `/wrap` before compact or clear operations.
-The session-start hook restores `docs/STATUS.md` after startup.
+The session-start hook restores `docs/STATUS.md` after startup and `/clear`.
 After compact, it restores the active ticket constraints and architecture rules.
 
 ## Verification
@@ -500,13 +441,16 @@ checks:
   boundaries: ""
   dupes: ""
   mutate: ""
-explain_gate: true
+auto_ship: true
+max_fix_rounds: 2
 ```
 
 Use `verbs` for named test commands.
 Use `fixtures` for test data.
 Use `cleanup` for cleanup commands.
 Use `checks` for optional changed-file checks.
+Use `auto_ship` to merge after a passing verify (`false` stops at `done`).
+Use `max_fix_rounds` to limit builder retries after a failed verify.
 Use `.claude/verify-harness.local.yaml` for local or secret configuration.
 Do not commit local configuration.
 The `{files}` value expands to changed source files.
@@ -522,7 +466,6 @@ Acceptance tests are read-only in these states:
 
 - `building`
 - `verifying`
-- `uat`
 - `stuck`
 
 The guard denies direct writes to these tests.
@@ -557,18 +500,19 @@ The exact behavior depends on whether the repository is initialized for Workflow
 
 The loop detector fingerprints test failures.
 It ignores timings and temporary addresses.
-After three matching failures, it:
+After three matching failures in one session or subagent, it:
 
 1. Appends `[BLOCKED]` to the ticket.
 2. Records a fingerprint.
 3. Stops further build actions.
 
-If the same failure returns after `/ticket`, the ticket becomes `stuck`.
+Each builder and verifier agent has its own count.
+If the same failure returns in a later builder after `/ticket`, the ticket becomes `stuck`.
 Only the user can change `stuck` status.
 
 ### Compaction Guard
 
-The plugin blocks a manual compaction if the handoff is older than 15 minutes.
+The plugin blocks a manual compaction if `docs/STATUS.md` is older than 15 minutes.
 It does not block automatic compaction.
 Run `/wrap` before the compact operation.
 
@@ -579,7 +523,7 @@ The repository has these main components:
 | Path | Purpose |
 | --- | --- |
 | `skills/` | Slash-command instructions |
-| `agents/` | Base validation, adversarial breaker, and read-only explore agents |
+| `agents/` | Builder, verifier, breaker, base-validator, and read-only explore agents |
 | `hooks/` | Tool guards and session hooks |
 | `tools/guard_diff.py` | Diff and test-theater guard |
 | `tools/render_status.py` | Status board and HTML renderer |
@@ -633,9 +577,9 @@ No third-party Python dependencies are required for the test suite.
 - Keep test paths in the ticket's `## Base validation` section.
 - Keep source changes in the ticket's `## Files` list.
 - Keep the ticket line budget near 400 lines unless the change requires more.
-- Use a fresh session for build, verify, and UAT.
-- Run `/wrap` before `/clear` or compact.
-- Let `/handoff` update `docs/STATUS.md` and `docs/site/`.
+- Use one session per ticket; run `/clear` after it ships.
+- Run `/wrap` before a manual `/clear` or compact.
+- Let `/wrap` and the pipeline update `docs/STATUS.md` and `docs/site/`.
 - Do not force-push.
 - Do not commit secrets.
 - Do not weaken acceptance tests after base validation.

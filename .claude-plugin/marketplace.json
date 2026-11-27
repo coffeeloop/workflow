@@ -5,7 +5,7 @@
     {
       "name": "workflow",
       "source": "./",
-      "description": "Token-efficient ticket/build/verify workflow with file handoffs, status page, and context hooks."
+      "description": "Token-efficient ticket workflow with an automatic build-verify-ship pipeline with file handoffs, status page, and context hooks."
     }
   ]
 }
