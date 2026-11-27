@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Diff guard for /verify: compares the working tree to the ticket's TEST SHA.
+"""Diff guard for the verifier agent (/build pipeline): compares the working tree to the ticket's TEST SHA.
 
 FAIL (exit 1) - test theater (P5): acceptance tests or features/ changed; assertions removed;
                skip/only markers added; tests deleted; the code under test mocked.

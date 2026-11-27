@@ -2,7 +2,7 @@
 """PostToolUse dispatcher.
 
 track_ticket: remembers which ticket this session works on; gates `status: ready` (P8, P5).
-loop_detect:  same failure 3x in a session -> [BLOCKED]; same fingerprint after a /ticket fix -> stuck + notify (P14).
+loop_detect:  same failure 3x in one session or subagent -> [BLOCKED]; same fingerprint after a /ticket fix -> stuck + notify (P14).
 """
 import hashlib
 import json
@@ -28,7 +28,7 @@ def track_ticket(inp, root):
     rel = wf.rel_to(root, inp.get("tool_input", {}).get("file_path", ""))
     if not rel or not re.match(r"docs/tickets/T[^/]*\.md$", rel):
         return
-    wf.remember_ticket(root, inp.get("session_id", ""), rel)
+    wf.remember_ticket(root, wf.actor(inp), rel)
     path = root / rel
     meta, body = wf.read(path)
     if meta.get("status") != "ready":
@@ -66,14 +66,14 @@ def loop_detect(inp, root):
     fp = fingerprint(out)
     if not fp:
         return
-    sid = inp.get("session_id", "")
+    sid = wf.actor(inp)
     sf = wf.state_dir(root) / f"loop-{sid}.json"
     counts = wf.load_json(sf, {})
     counts[fp] = counts.get(fp, 0) + 1
     sf.write_text(json.dumps(counts))
     if counts[fp] < LIMIT:
         return
-    t = wf.session_ticket(root, sid)
+    t = wf.session_ticket(root, sid, inp.get("session_id"))
     if counts[fp] > LIMIT:
         block(f"Already blocked on failure fp={fp}. Stop working on it; summarize for the user.")
     if not t:
@@ -85,10 +85,10 @@ def loop_detect(inp, root):
         wf.set_field(t, "status", "stuck")
         wf.notify(f"{tid} is stuck: the same failure came back after a /ticket fix.")
         block(f"{tid} is now `status: stuck`: this failure (fp={fp}) already blocked it once and a /ticket fix did not "
-              f"change it. Stop all work on {tid}, run /wrap, and tell the user it needs their decision.")
-    wf.append_section(t, "Blocked", f"[BLOCKED] fp={fp} {wf.today()} ({LIMIT} identical failures in one session)")
+              f"change it. Stop all work on {tid} and report it as stuck; it needs the user's decision.")
+    wf.append_section(t, "Blocked", f"[BLOCKED] fp={fp} {wf.today()} ({LIMIT} identical failures in one run)")
     block(f"Same failure {LIMIT} times (fp={fp}); recorded [BLOCKED] in {t.name}. Stop. Under `## Blocked` add 3 lines: "
-          f"what fails, what you tried, best hypothesis. Then /wrap and tell the user to run `/ticket {tid}`.")
+          f"what fails, what you tried, best hypothesis. Then stop and report BLOCKED; the fix goes through `/ticket {tid}`.")
 
 
 def main():

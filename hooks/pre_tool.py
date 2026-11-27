@@ -184,7 +184,7 @@ def guard_deps(inp, root):
     if inp.get("tool_name") != "Bash":
         return None
     asks = []
-    t = wf.session_ticket(root, inp.get("session_id", ""))
+    t = wf.session_ticket(root, wf.actor(inp), inp.get("session_id"))
     deps = wf.sections(wf.read(t)[1]).get("dependencies", "") if t else ""
     gated = bool(t or wf.tickets(root))  # justification only required in workflow repos
     for a in parts(inp.get("tool_input", {}).get("command", "")):

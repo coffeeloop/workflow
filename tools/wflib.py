@@ -10,8 +10,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-STATUSES = ["draft", "ready", "building", "verifying", "uat", "done", "stuck"]
-LOCKED = {"building", "verifying", "uat", "stuck"}  # acceptance tests are read-only in these
+STATUSES = ["draft", "ready", "building", "verifying", "done", "stuck"]
+LOCKED = {"building", "verifying", "stuck"}  # acceptance tests are read-only in these
 FM = re.compile(r"\A---\n(.*?)\n---\n?", re.DOTALL)
 SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+([A-Za-z0-9_.@-]+)[:\s]*(.*)$")
 RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.IGNORECASE)
@@ -144,11 +144,20 @@ def state_dir(root):
     return d
 
 
-def session_ticket(root, sid):
-    f = state_dir(root) / f"ticket-{sid}"
-    if f.exists():
-        p = Path(root) / f.read_text().strip()
-        return p if p.exists() else None
+def actor(inp):
+    """State key for a hook call: the subagent's id inside a subagent, else the session id.
+    Builder/verifier agents in one pipeline session each get their own ticket mapping and failure counts."""
+    return inp.get("agent_id") or inp.get("session_id", "")
+
+
+def session_ticket(root, sid, fallback=None):
+    """Ticket remembered for `sid`; else for `fallback` (the parent session of a subagent)."""
+    for key in (sid, fallback):
+        f = state_dir(root) / f"ticket-{key}" if key else None
+        if f and f.exists():
+            p = Path(root) / f.read_text().strip()
+            if p.exists():
+                return p
     return None
 
 

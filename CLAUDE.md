@@ -5,17 +5,17 @@
 - Start every session from `docs/STATUS.md`. Don't re-explore the repo to rebuild context.
 - Source of truth: `docs/backlog.md`, `docs/tickets/*.md`, `docs/epics/*.md`, `features/*.feature`.
   Planner context: `docs/product.md` and `docs/decisions/`.
-- Never edit STATUS.md or `docs/site/` by hand; /handoff and render_status.py own them.
+- Never edit STATUS.md or `docs/site/` by hand; /wrap and render_status.py own them.
 - New repo without `docs/`? Suggest /init-project.
 
-## Phases (one per session; the ticket is the only handoff)
+## Phases (one session per ticket; the ticket is the only handoff)
 - Brainstorm with superpowers:brainstorming, then /roadmap (Opus): design -> `docs/backlog.md` (+ epics if large).
-- /ticket (Opus): next backlog row -> ticket with approved assumptions; base-validator commits failing tests.
-- /build (Sonnet): fresh session, ticket + its `## Files` only. Reuse before writing new code. Acceptance tests are hook-locked.
-- /verify (Sonnet, fresh): guard_diff, tests, optional scanners, breaker agent. /uat (Sonnet, with the user): review packet, then done.
+- /ticket (Opus, with the user): next backlog row -> ticket with approved assumptions; base-validator commits failing tests.
+- Approval starts /build in the same session: builder -> verifier -> breaker agents (Sonnet, fresh context each), then /ship.
+  The user's ticket approval is the approval to merge (`auto_ship`). Builder reuses before writing new code; acceptance tests are hook-locked.
 - Ambiguous or conflicting scenario: stop and add [CLARIFICATION NEEDED] to the ticket. Never force a pass.
 - Hook says [BLOCKED]: stop, summarize, go to /ticket. `status: stuck`: only the user clears it.
-- Before /clear or /compact: run /wrap.
+- After a ticket ships: /clear, then /ticket. Before a manual /clear or /compact: run /wrap.
 
 ## Context discipline
 - Grep/Glob before Read; read with offset/limit. Skip lockfiles, generated code, build output.
@@ -30,5 +30,5 @@
 
 ## Style and git
 - Terse. No preamble or recap. Diffs and file:line, not whole files. One question at a time.
-- Commit at each green checkpoint (conventional commits). Never force-push or touch main without asking; /ship is the ask.
+- Commit at each green checkpoint (conventional commits). Never force-push or touch main without asking; /ship (or an approved ticket with `auto_ship`) is the ask.
 - New work starts on a `feat/` branch.
