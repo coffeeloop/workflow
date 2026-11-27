@@ -29,4 +29,5 @@
 
 ## Style and git
 - Terse. No preamble or recap. Diffs and file:line, not whole files. One question at a time.
-- Commit at each green checkpoint (conventional commits). Never force-push or touch main without asking.
+- Commit at each green checkpoint (conventional commits). Never force-push or touch main without asking; /ship is the ask.
+- New work starts on a `feat/` branch.
