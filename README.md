@@ -247,6 +247,20 @@ If the user rejects the change:
 2. Set the ticket status to `building`.
 3. Run `/build T001`.
 
+### Phase 5: Ship
+
+Run:
+
+```text
+/ship
+```
+
+The command runs the tests and lint checks.
+It commits uncommitted work.
+It merges the branch into `main` through a pull request.
+It pulls `main` back to the local repository.
+In a plugin repository, it increases the patch version and updates the installed plugin.
+
 ## Ticket Format
 
 Tickets use Markdown and YAML frontmatter.
@@ -487,7 +501,7 @@ The repository has these main components:
 | Path | Purpose |
 | --- | --- |
 | `skills/` | Slash-command instructions |
-| `agents/` | Base validation and adversarial breaker agents |
+| `agents/` | Base validation, adversarial breaker, and read-only explore agents |
 | `hooks/` | Tool guards and session hooks |
 | `tools/guard_diff.py` | Diff and test-theater guard |
 | `tools/render_status.py` | Status board and HTML renderer |
