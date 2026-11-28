@@ -12,9 +12,10 @@ The user is a solo developer and new to git. Running /ship is their approval to 
    - On `main` with nothing uncommitted and nothing unpushed: say "nothing new to ship" and stop.
    - On `main` with changes: `git switch -c feat/<slug from $ARGUMENTS or the changes>` (the changes come along).
 2. **Checks**: run the repo's test and lint commands (from its CLAUDE.md, or the obvious ones for the stack). Failure: stop and show the failing lines. No tests at all: say so, then continue.
-3. **Commit** anything uncommitted: review `git status --short` first. Don't commit secrets (`.env*`, keys, tokens) or build output; if one shows up untracked, ask whether to add it to `.gitignore`. Conventional-commit message.
-4. **Plugin repo** (`.claude-plugin/plugin.json` exists) and plugin files changed since `origin/main`: bump the patch version in `plugin.json` (0.2.0 -> 0.2.1) unless it was already bumped, and commit it. Plugin updates only notice a new version number.
-5. **Merge**:
+3. **Ledger** (repo has `docs/tickets/`): `python3 ${CLAUDE_PLUGIN_ROOT}/tools/ledger.py --ship`. A script, no model: it reads Claude Code's session files and updates `docs/ledger.jsonl` and `docs/RETRO.md`. A hook refuses the push on a ticket branch until those are committed.
+4. **Commit** anything uncommitted: review `git status --short` first. Don't commit secrets (`.env*`, keys, tokens) or build output; if one shows up untracked, ask whether to add it to `.gitignore`. Conventional-commit message.
+5. **Plugin repo** (`.claude-plugin/plugin.json` exists) and plugin files changed since `origin/main`: bump the patch version in `plugin.json` (0.2.0 -> 0.2.1) unless it was already bumped, and commit it. Plugin updates only notice a new version number.
+6. **Merge**:
    ```
    git push -u origin HEAD
    gh pr create --base main --fill      # reuse the open PR for this branch if one exists
@@ -24,5 +25,5 @@ The user is a solo developer and new to git. Running /ship is their approval to 
    gh pr merge --merge --delete-branch
    git switch main && git pull --ff-only
    ```
-6. **Plugin repo only**: read the marketplace name from `.claude-plugin/marketplace.json`, then `claude plugin marketplace update <marketplace>` and `claude plugin update <plugin>@<marketplace>`. Tell the user to restart Claude Code to use it.
-7. **Report** in 3-4 lines: PR link, what got merged (one line per commit), that this computer and GitHub now match, and that the next piece of work will start on a new branch.
+7. **Plugin repo only**: read the marketplace name from `.claude-plugin/marketplace.json`, then `claude plugin marketplace update <marketplace>` and `claude plugin update <plugin>@<marketplace>`. Tell the user to restart Claude Code to use it.
+8. **Report** in 3-4 lines: PR link, this ticket's API-equivalent cost from `docs/RETRO.md`, what got merged (one line per commit), that this computer and GitHub now match, and that the next piece of work will start on a new branch.

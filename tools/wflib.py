@@ -165,6 +165,19 @@ def remember_ticket(root, sid, rel):
     (state_dir(root) / f"ticket-{sid}").write_text(rel)
 
 
+def log_event(root, inp, event, message):
+    """Append a hook intervention to .claude/workflow-state/events.jsonl; tools/ledger.py moves it into the ledger."""
+    try:
+        t = session_ticket(root, actor(inp), inp.get("session_id"))
+        rec = {"ts": datetime.now().astimezone().isoformat(timespec="seconds"), "event": event,
+               "session": inp.get("session_id", ""), "agent_id": inp.get("agent_id"), "tool": inp.get("tool_name"),
+               "ticket": read(t)[0].get("id", t.stem.split("-")[0]) if t else None, "message": message[:200]}
+        with open(state_dir(root) / "events.jsonl", "a") as f:
+            f.write(json.dumps(rec) + "\n")
+    except OSError:
+        pass
+
+
 def load_json(f, default):
     try:
         return json.loads(Path(f).read_text())
