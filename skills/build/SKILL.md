@@ -17,6 +17,7 @@ Each status change is mirrored on the repo's GitHub Project the next time `rende
 6. **Pass**:
    - Append `## Review` to the ticket: max 6 lines, highest risk first, each `file:line - why look`. Draw from `risk:` areas, layer-crossing imports or invariants (`docs/architecture.md`), `Least sure about`, off-plan edits, budget overruns, new dependencies, changed logic no test reaches. Use `git diff --stat` and the verifier's CHANGED list; read only those hunks.
    - Set `status: done`, set the backlog row to `done`, run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/render_status.py` (also moves the GitHub card), commit `docs/` and `.claude/github-project.json` (`docs: <id> done`).
+   - Run /wrap now, on the ticket branch, with next step `/clear`, then `/ticket`, so the resume note ships inside the PR.
    - `auto_ship` true: invoke /ship with the ticket id. Else tell the user to run `/ship`.
 7. **Stop for the user**: run /wrap. Then say in 2-3 plain lines what happened and the one next step: clarification or blocked -> answer it here via `/ticket $ARGUMENTS`; failures after max rounds -> the failing lines and `/build $ARGUMENTS` to retry; stuck -> the two blocked attempts and ask what to do.
-8. **After ship**: run /wrap. Next: `/clear`, then `/ticket` for the next backlog row (STATUS.md reloads on its own).
+8. **After ship**: don't run /wrap or commit on main; the note already shipped. Say: `/clear`, then `/ticket` for the next backlog row (STATUS.md reloads on its own).

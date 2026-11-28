@@ -15,4 +15,4 @@ Numbers come from scripts; the model only interprets. Don't read transcripts or 
    - Ask once, with numbers: "This re-runs <ticket> with plain Claude (workflow plugin off) on Opus in a throwaway copy of the repo, capped at $<budget> (default 5; about 2x the ticket's workflow cost). It edits files there without asking. OK?" Stop on no.
    - Run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/replay.py . <ticket> --test-cmd "<cmd>" --budget <n>`, then step 1 again.
 3. Spawn `retro` with the repo root and the questions: `$ARGUMENTS` if it's a question; for a bare `/retro` or after a replay, these three: what would plain Claude likely have cost; what problems did the workflow control; where did the tokens go and what would cut them.
-4. Relay its answer. Commit `docs/ledger.jsonl docs/RETRO.md` (`docs: retro`).
+4. Relay its answer. Commit `docs/ledger.jsonl docs/RETRO.md` (`docs: retro`). On `main`, commit locally only; it ships with the next ticket's PR. Never ask the user to push main.

@@ -9,7 +9,7 @@ argument-hint: "[ticket id]"
 
 Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/backlog.md`, its epic's `## Journeys` in `docs/epics/` (if any), relevant `docs/decisions/`. The breakdown comes from /roadmap.
 
-**Start clean**: if this session already shipped or worked a different ticket, tell the user to run `/clear` and then `/ticket` again (STATUS.md reloads on its own), and stop. Skills can't clear context themselves. Before a new ticket: `git switch main && git pull --ff-only`, then `git switch -c feat/T<nnn>-<slug>` so the base-validator's test commit lands on the ticket's branch.
+**Start clean**: if this session already shipped or worked a different ticket, tell the user to run `/clear` and then `/ticket` again (STATUS.md reloads on its own), and stop. Skills can't clear context themselves. Before a new ticket: `git switch main && git pull --ff-only` (local commits ahead of `origin/main` are expected and fine; they go out in this ticket's PR), then `git switch -c feat/T<nnn>-<slug>` so the base-validator's test commit lands on the ticket's branch.
 
 **Which ticket**: `/ticket` alone takes the first `planned` backlog row whose `depends_on` are all done; `/ticket T<nnn>` takes that row, or revises the ticket if its file exists. No backlog (one-off change): interview from scratch and suggest /roadmap if it grows past one ticket.
 
