@@ -24,7 +24,8 @@
 - Don't switch models mid-session; start a new session instead.
 
 ## Quality bar
-- Done = ticket scenarios pass + existing tests pass + lint/typecheck clean, with evidence shown.
+- Done = ticket scenarios pass + existing tests pass + lint/typecheck clean + no error lines in test or built-site logs, with evidence shown.
+- An error line is a failure until proven otherwise. Never call one "the known issue" without matching its exact text to a recorded line.
 - Small diffs; match existing patterns. Never claim something works without running it.
 - Ask before anything hard to reverse.
 

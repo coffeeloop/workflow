@@ -41,13 +41,13 @@ flowchart LR
 
     subgraph P["/build pipeline · same session, no /clear"]
         direction LR
-        BU(["builder · Sonnet<br/>ready → verifying"]) --> V(["verifier · Sonnet<br/>guard, tests, checks"])
+        BU(["builder · Sonnet<br/>ready → verifying"]) --> V(["verifier · Sonnet<br/>guard, tests, full logs,<br/>built-site smoke, checks"])
         V -->|pass| BR(["breaker · Sonnet<br/>edge-case probes"])
         V -->|"fail (max 2 rounds)"| BU
         BR -->|BREAK| BU
     end
 
-    BR -->|"pass: ## Review, done"| S["/ship<br/>PR with review list,<br/>merge, pull main"]
+    BR -->|"pass: ## Review, done gate,<br/>screenshot look for ui tickets"| S["/ship<br/>PR with review list,<br/>merge, pull main"]
     S -->|"/clear, then"| T
 
     T -.->|split adds a row| BL
@@ -253,8 +253,10 @@ It passes paths and result lines between the agents, never an agent's reasoning.
    It records uncertain areas under `## Build notes` and sets the status to `verifying`.
 2. **Verifier** (Sonnet, fresh context).
    It never sees the builder's reasoning.
-   It runs the diff guard, the ticket scenarios, the full suite, lint, type checks, and the configured `checks`.
-   It writes `RESULT` lines under `## Verify <date>`.
+   It runs the diff guard, then every test, lint, and type-check command through `tools/run_verb.py`, which keeps the full log.
+   An error line in a passing run (a browser `console.error`, a dev server's 504) fails verify; it is never a note.
+   It builds the app and loads the built site in a browser with `tools/smoke.py`, if `smoke:` is configured.
+   It runs the configured `checks` and writes `RESULT`, `RUN`, `SMOKE`, and `SHOT` lines under `## Verify <date>`.
 3. **Breaker** (Sonnet, fresh context).
    It probes edge cases that the acceptance tests miss.
 4. **Fix rounds.**
@@ -262,6 +264,9 @@ It passes paths and result lines between the agents, never an agent's reasoning.
    After `max_fix_rounds` (default 2), the pipeline stops and shows you the failures.
 5. **Pass.**
    The pipeline writes a risk-ranked `## Review` list of `file:line` items to the ticket.
+   It runs the done gate (`tools/gate.py`). A hook runs it again when the ticket is set to `done` and sets the status back if it fails.
+   The gate refuses `done` without fresh test and smoke evidence, while the Review or Verify reports an error, or while it leaves something to check that has no backlog row.
+   For a ticket with `ui: true`, it shows you the smoke screenshot and asks "Looks right?" before merging.
    It sets the ticket and backlog row to `done`.
    With `auto_ship: true` (the default), it runs `/ship`.
    The pull request description contains the goal, the review list, and the scenario results.
@@ -387,7 +392,7 @@ After compact, it restores the active ticket constraints and architecture rules.
 
 ## Verification
 
-The repository provides three verification tools.
+The repository provides these verification tools.
 
 ### Diff Guard
 
@@ -405,6 +410,7 @@ It fails on these conditions:
 - Added skip or only markers
 - Deleted test files
 - Mocks that target changed code
+- A changed e2e console guard, or an acceptance spec that imports `test` from `@playwright/test` instead of the guard
 
 It warns on these conditions:
 
@@ -452,6 +458,47 @@ The ticket files are the source of truth, so edits on the board are overwritten.
 `.claude/github-project.json` stores the project and issue numbers; commit it.
 Set `WF_NO_GITHUB=1` to turn the sync off.
 
+### Full Logs and Error Lines
+
+```bash
+python3 tools/run_verb.py e2e --ticket T001
+```
+
+`run_verb.py` runs one harness verb and keeps the whole output in `.claude/workflow-state/logs/`.
+It prints the tail and every error-looking line verbatim.
+A passing run with error lines is `unmatched`, which fails verify.
+It refuses to run while a harness `ports:` port already has a server listening, so a stale server can't answer for the code under test.
+
+### Console Guard
+
+`templates/e2e/console-guard.ts` is a Playwright fixture.
+Every e2e spec imports `test` from it.
+A test fails on any browser `console.error`, uncaught page error, or script served as HTML.
+One test that is about error handling can expect a specific error with `test.use({ expectConsole: [/message/] })`.
+Project-wide exceptions go in the harness `console_allow`, only through `/ticket` with your approval.
+The guard is locked like the acceptance tests.
+
+### Built-Site Smoke
+
+```bash
+python3 tools/smoke.py --ticket T001
+```
+
+`smoke.py` builds the app, serves the built output, and loads each `smoke.paths` page in headless Chromium using the project's own Playwright.
+It fails on console errors, page errors, failed requests, HTTP errors, and scripts served as HTML.
+It saves a screenshot per page to `.claude/workflow-state/shots/`.
+Production-only failures (worker and wasm bundling, dynamic imports, env vars, base paths) show up here and nowhere else.
+
+### Done Gate
+
+```bash
+python3 tools/gate.py docs/tickets/T001-x.md
+```
+
+The gate prints one `REASON` line per problem.
+A Review or Verify line that reports an error must be fixed, or marked `[accepted by user <date>]` by you.
+A line that leaves something to check must end with `-> T<nnn>`, a row in `docs/backlog.md`.
+
 ### Verification Harness
 
 Configure project commands in `.claude/verify-harness.yaml`.
@@ -465,6 +512,12 @@ checks:
   boundaries: ""
   dupes: ""
   mutate: ""
+ports: []
+e2e_fixture: ""
+console_allow: []
+smoke: {}        # build, preview ({port}), port, paths, ready, settle_ms
+gate_verbs: []   # default: test and e2e
+ui_review: ask
 auto_ship: true
 max_fix_rounds: 2
 ```
@@ -473,6 +526,10 @@ Use `verbs` for named test commands.
 Use `fixtures` for test data.
 Use `cleanup` for cleanup commands.
 Use `checks` for optional changed-file checks.
+Use `ports` for every port the test runners' servers use.
+Use `e2e_fixture` for the console guard path, and `smoke` for the built-site smoke.
+Use `ui_review: off` to skip the screenshot question for `ui: true` tickets.
+Run `/init-project` again in an existing repo to add missing harness keys and install the console guard.
 Use `auto_ship` to merge after a passing verify (`false` stops at `done`).
 Use `max_fix_rounds` to limit builder retries after a failed verify.
 Use `.claude/verify-harness.local.yaml` for local or secret configuration.
@@ -591,13 +648,16 @@ The repository has these main components:
 | `agents/` | Builder, verifier, breaker, base-validator, retro, and read-only explore agents |
 | `hooks/` | Tool guards and session hooks |
 | `tools/guard_diff.py` | Diff and test-theater guard |
+| `tools/run_verb.py` | Runs a harness verb with its full log; error lines in a passing run fail |
+| `tools/smoke.py`, `tools/smoke.mjs` | Builds and loads the built site in a browser; screenshots |
+| `tools/gate.py` | Done gate: runtime evidence, no untriaged errors |
 | `tools/render_status.py` | Status board and HTML renderer |
 | `tools/ghproject.py` | GitHub Project board setup and sync |
 | `tools/ledger.py` | Token ledger and `docs/RETRO.md` from session files |
 | `tools/replay.py` | Sampled plain-Claude re-run for `/retro replay` |
 | `tools/prices.json` | API list prices used for dollar figures |
 | `tools/wflib.py` | Ticket parser and shared hook functions |
-| `templates/` | Project, ticket, backlog, and epic templates |
+| `templates/` | Project, ticket, backlog, and epic templates, and the e2e console guard |
 | `tests/` | Plugin unit tests |
 
 The Python tools use the standard library.

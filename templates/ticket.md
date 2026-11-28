@@ -3,6 +3,7 @@ id: T000
 epic: E00
 status: draft
 depends_on: []
+ui: false         # true when a scenario changes what the user sees: /build shows you a screenshot before merge
 risk: []          # any of: auth, input, io, serialization, crypto, migration. Non-empty -> security checklist in /build
 ---
 ## Goal
