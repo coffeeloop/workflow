@@ -427,6 +427,29 @@ It updates:
 - `docs/STATUS.md`
 - `docs/site/status.html`
 - `docs/site/<ticket>.html`
+- The repo's GitHub Project board, if one is set up
+
+### GitHub Project Board
+
+Each repository gets one GitHub Project board, so you can watch progress on GitHub.
+`/init-project` creates it when the repository has a GitHub `origin`.
+`/ship` creates it when it creates the GitHub repository.
+For a repository that already uses the workflow, run `/init-project` again.
+It skips existing files and only adds the board.
+
+The board has these parts:
+
+- One GitHub issue for each backlog row or ticket, titled `T001: <goal>`.
+- A Board view with one column for each stage: Backlog, Ticketing, Ready, Building, Verifying, Done, Stuck.
+- A `needs-you` label while the ticket has an open `[CLARIFICATION NEEDED]` or `[BLOCKED]` marker.
+- `Closes #<issue>` in the pull request, so the issue closes and links to the code when it ships.
+
+`tools/ghproject.py` syncs the board each time `render_status.py` runs.
+It only calls GitHub for cards that changed.
+A failed sync never stops the workflow; it retries on the next render.
+The ticket files are the source of truth, so edits on the board are overwritten.
+`.claude/github-project.json` stores the project and issue numbers; commit it.
+Set `WF_NO_GITHUB=1` to turn the sync off.
 
 ### Verification Harness
 
@@ -527,6 +550,7 @@ The repository has these main components:
 | `hooks/` | Tool guards and session hooks |
 | `tools/guard_diff.py` | Diff and test-theater guard |
 | `tools/render_status.py` | Status board and HTML renderer |
+| `tools/ghproject.py` | GitHub Project board setup and sync |
 | `tools/wflib.py` | Ticket parser and shared hook functions |
 | `templates/` | Project, ticket, backlog, and epic templates |
 | `tests/` | Plugin unit tests |

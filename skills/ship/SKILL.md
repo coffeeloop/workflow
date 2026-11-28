@@ -8,7 +8,7 @@ argument-hint: "[short description of the change]"
 The user is a solo developer and new to git. Running /ship is their approval to merge into main. So is approving a ticket in /ticket when the harness has `auto_ship: true`: the /build pipeline then calls /ship after verify passes. Explain results in plain words, not git jargon. At any error you don't fully understand (merge conflict, rejected push, failing check): stop, say what happened in one or two sentences, and suggest the fix. Never force-push, never `reset --hard`, never skip checks.
 
 1. **Where are we**: `git status -sb`, `git remote -v`, `gh auth status`.
-   - No `origin`: ask once whether to create a private GitHub repo (`gh repo create <dir name> --private --source . --push`), then continue.
+   - No `origin`: ask once whether to create a private GitHub repo (`gh repo create <dir name> --private --source . --push`), then run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/ghproject.py --init` if `docs/tickets/` exists (sets up the GitHub Project board), then continue.
    - On `main` with nothing uncommitted and nothing unpushed: say "nothing new to ship" and stop.
    - On `main` with changes: `git switch -c feat/<slug from $ARGUMENTS or the changes>` (the changes come along).
 2. **Checks**: run the repo's test and lint commands (from its CLAUDE.md, or the obvious ones for the stack). Failure: stop and show the failing lines. No tests at all: say so, then continue.
@@ -19,7 +19,8 @@ The user is a solo developer and new to git. Running /ship is their approval to 
    git push -u origin HEAD
    gh pr create --base main --fill      # reuse the open PR for this branch if one exists
                                         # ticket branch: --title "<id>: <goal>" and a --body of the ticket's
-                                        # Goal, its ## Review lines, and the latest RESULT lines
+                                        # Goal, its ## Review lines, the latest RESULT lines, and
+                                        # `Closes #<issue>` from .claude/github-project.json items[<id>]
    gh pr merge --merge --delete-branch
    git switch main && git pull --ff-only
    ```
