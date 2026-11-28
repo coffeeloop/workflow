@@ -93,3 +93,12 @@ else:
     txt += "\n" + block + "\n"
 sp.write_text(txt)
 print(f"rendered {len(tickets)} tickets, {len(epics)} epics -> docs/site/, STATUS.md")
+
+# Mirror onto the repo's GitHub Project, if /init-project set one up. Never fails the render.
+if (root / ".claude" / "github-project.json").exists():
+    import subprocess
+    try:
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "ghproject.py"), str(root)],
+                       timeout=300, check=False)
+    except subprocess.TimeoutExpired:
+        print("github sync timed out; it retries on the next render", file=sys.stderr)

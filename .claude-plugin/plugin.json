@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "0.4.0",
-  "description": "Roadmap/ticket workflow with an automatic build-verify-ship pipeline, file handoffs, hook-enforced test locks, action and dependency guards, loop detection, and a status page.",
+  "version": "0.5.0",
+  "description": "Roadmap/ticket workflow with an automatic build-verify-ship pipeline, file handoffs, a GitHub Project board per repo, hook-enforced test locks, action and dependency guards, loop detection, and a status page.",
   "author": { "name": "Curt Hopmann" }
 }
