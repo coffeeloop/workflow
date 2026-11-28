@@ -44,6 +44,7 @@ def track_ticket(inp, root):
         problems.append("no `TESTS:` lines in ## Base validation")
     if problems:
         wf.set_field(path, "status", "draft")
+        wf.log_event(root, inp, "reset", "; ".join(problems))
         block(f"{meta.get('id')} reset to draft: " + "; ".join(problems) + ". Fix these, then ask the user to approve.")
 
 
@@ -83,10 +84,12 @@ def loop_detect(inp, root):
     if fp in wf.BLOCKED.findall(body):
         wf.append_section(t, "Blocked", f"[BLOCKED] fp={fp} {wf.today()} SAME FAILURE AFTER /ticket FIX -> stuck")
         wf.set_field(t, "status", "stuck")
+        wf.log_event(root, inp, "stuck", f"fp={fp}")
         wf.notify(f"{tid} is stuck: the same failure came back after a /ticket fix.")
         block(f"{tid} is now `status: stuck`: this failure (fp={fp}) already blocked it once and a /ticket fix did not "
               f"change it. Stop all work on {tid} and report it as stuck; it needs the user's decision.")
     wf.append_section(t, "Blocked", f"[BLOCKED] fp={fp} {wf.today()} ({LIMIT} identical failures in one run)")
+    wf.log_event(root, inp, "blocked", f"fp={fp}")
     block(f"Same failure {LIMIT} times (fp={fp}); recorded [BLOCKED] in {t.name}. Stop. Under `## Blocked` add 3 lines: "
           f"what fails, what you tried, best hypothesis. Then stop and report BLOCKED; the fix goes through `/ticket {tid}`.")
 

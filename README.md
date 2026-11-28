@@ -14,6 +14,7 @@ It also detects test changes, unsafe actions, missing dependencies, and repeated
 - [Workflow](#workflow)
 - [Ticket Format](#ticket-format)
 - [Status and Handoffs](#status-and-handoffs)
+- [Ledger and Retro](#ledger-and-retro)
 - [Verification](#verification)
 - [Hooks and Guards](#hooks-and-guards)
 - [Tools](#tools)
@@ -63,7 +64,7 @@ Run `/init-project` one time for each repository.
 | Hook | When | What it does |
 | --- | --- | --- |
 | `hooks/session_start.py` | SessionStart | Loads `docs/STATUS.md`. After compaction, it adds the active ticket constraints and architecture rules again. |
-| `hooks/pre_tool.py` | Before a tool call | Locks acceptance tests after `ready`. Protects `stuck` status. Blocks or asks before unsafe actions. Checks new dependencies. |
+| `hooks/pre_tool.py` | Before a tool call | Locks acceptance tests after `ready`. Protects `stuck` status. Blocks or asks before unsafe actions. Checks new dependencies. Refuses a ticket-branch push until the ledger is committed. Logs every intervention for the ledger. |
 | `hooks/post_tool.py` | After a tool call | Records `[BLOCKED]` after the third identical failure. Refuses `ready` without approved assumptions and a `TEST SHA`. |
 | `hooks/require-handoff.sh` | PreCompact | Blocks a manual compaction if `docs/STATUS.md` is older than 15 minutes. |
 | `hooks/bg-handoff.sh` | SessionEnd on `/clear` | Writes a backup resume note with Haiku if `/wrap` did not run. |
@@ -479,6 +480,47 @@ Do not commit local configuration.
 The `{files}` value expands to changed source files.
 The verify phase passes this value to each configured check.
 
+## Ledger and Retro
+
+`docs/ledger.jsonl` is the project's telemetry, committed with the code.
+`tools/ledger.py` builds it from Claude Code's own session files in `~/.claude/projects/`.
+It is a script, so it costs no tokens.
+`/ship` runs it, and a hook refuses to push a ticket branch until the ledger is committed.
+
+Each line is one JSON record with a unique `key`:
+
+| Kind | One line per | Fields |
+| --- | --- | --- |
+| `run` | Session or subagent, step, and ticket | agent, model, step, ticket, tokens (input, output, cache write, cache read), API calls, tool calls, start and end, result and message |
+| `event` | Hook intervention | event (`test_lock`, `action_deny`, `dep_deny`, `ask`, `blocked`, `stuck`, `reset`), tool, ticket, message |
+| `ticket` | Ticket file | scenarios passing, fix rounds, breaker BREAKs, clarifications, blocks, off-plan edits |
+| `ship` | Shipped ticket | commit, branch, files and lines changed versus the budget |
+| `estimate` | Ticket | the same API calls replayed as one plain Opus session, priced |
+| `replay` | Sampled real re-run | plain Claude's cost, turns, diff, and whether the acceptance tests passed |
+
+Claude Code deletes old session files after a while.
+The ledger keeps lines whose session file is gone, so the history stays complete.
+
+`docs/RETRO.md` is generated from the ledger.
+It shows project totals, tokens by step, problems controlled, and one row per ticket.
+Dollar figures are API-equivalent list prices from `tools/prices.json`.
+Override them in `.claude/prices.json`.
+They are not a subscription bill.
+
+Run `/retro` to ask questions about the ledger.
+A Sonnet agent answers from `docs/RETRO.md`; scripts compute every number.
+Run `/retro replay` to measure plain Claude on one shipped ticket:
+
+1. It picks the median-cost done ticket, or the ticket you name.
+2. It asks you first, with a dollar cap.
+3. It checks out the commit before the ticket's acceptance tests in a throwaway worktree.
+4. It runs `claude -p` on Opus with the workflow plugin off, using the ticket's goal, assumptions, and scenarios as the request.
+5. It copies in the acceptance tests and runs them against plain Claude's result.
+6. It records a `replay` line, and `/retro` extrapolates the measured ratio to the whole project.
+
+The `estimate` line is free but assumes the same work.
+A replay costs real tokens but measures what plain Claude actually does, including whether its result passes the tests.
+
 ## Hooks and Guards
 
 The plugin installs hooks for tool calls and session transitions.
@@ -546,11 +588,14 @@ The repository has these main components:
 | Path | Purpose |
 | --- | --- |
 | `skills/` | Slash-command instructions |
-| `agents/` | Builder, verifier, breaker, base-validator, and read-only explore agents |
+| `agents/` | Builder, verifier, breaker, base-validator, retro, and read-only explore agents |
 | `hooks/` | Tool guards and session hooks |
 | `tools/guard_diff.py` | Diff and test-theater guard |
 | `tools/render_status.py` | Status board and HTML renderer |
 | `tools/ghproject.py` | GitHub Project board setup and sync |
+| `tools/ledger.py` | Token ledger and `docs/RETRO.md` from session files |
+| `tools/replay.py` | Sampled plain-Claude re-run for `/retro replay` |
+| `tools/prices.json` | API list prices used for dollar figures |
 | `tools/wflib.py` | Ticket parser and shared hook functions |
 | `templates/` | Project, ticket, backlog, and epic templates |
 | `tests/` | Plugin unit tests |

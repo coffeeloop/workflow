@@ -1,0 +1,8 @@
+{
+  "_note": "USD per million tokens, Anthropic API list prices as of 2026-11-03. Cache write uses the 1-hour rate (2x input), which Claude Code uses. Override per repo in .claude/prices.json as {\"models\": {...}}.",
+  "models": {
+    "claude-opus-5-5":   {"input": 4.0, "output": 20.0, "cache_write": 8.0, "cache_read": 0.20},
+    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_write": 4.0, "cache_read": 0.10},
+    "claude-haiku-5-5":  {"input": 0.10, "output": 0.50, "cache_write": 0.20, "cache_read": 0.01}
+  }
+}

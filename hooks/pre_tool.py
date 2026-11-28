@@ -201,17 +201,44 @@ def guard_deps(inp, root):
     return ("ask", "New dependency: " + "; ".join(asks)) if asks else None
 
 
+LEDGER_EVENT = {"guard_tests": "test_lock", "guard_stuck": "stuck_protect", "guard_actions": "action_deny",
+                "guard_deps": "dep_deny", "guard_ledger": "ledger_missing"}
+PUSH = re.compile(r"\bgit\s+push\b")
+
+
+def guard_ledger(inp, root):
+    """Backstop for /ship: a ticket branch can't be pushed until its ledger (docs/ledger.jsonl, docs/RETRO.md)
+    is committed on it. Runs tools/ledger.py itself, so the agent only has to commit and push again."""
+    if inp.get("tool_name") != "Bash" or not PUSH.search(inp.get("tool_input", {}).get("command", "")):
+        return None
+    if not (root / "docs" / "tickets").exists():
+        return None
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, check=False).stdout
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").strip()
+    if branch in ("main", "master", "HEAD"):
+        return None
+    base = "origin/main" if git("rev-parse", "--verify", "-q", "origin/main").strip() else "main"
+    if "docs/ledger.jsonl" in git("diff", "--name-only", f"{base}...HEAD").split():
+        return None
+    subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "tools" / "ledger.py"), str(root),
+                    "--ship"], capture_output=True, timeout=15, check=False)
+    return ("deny", "The project ledger was not committed on this branch. tools/ledger.py just updated "
+                    "docs/ledger.jsonl and docs/RETRO.md: commit them (`docs: ledger`), then push again.")
+
+
 def main():
     inp = wf.hook_input()
     root = wf.project_root(inp)
-    worst = None
-    for check in (guard_tests, guard_stuck, guard_actions, guard_deps):
+    worst, by = None, None
+    for check in (guard_tests, guard_stuck, guard_actions, guard_deps, guard_ledger):
         r = check(inp, root)
         if r and (not worst or RANK[r[0]] > RANK[worst[0]]):
-            worst = r
+            worst, by = r, check.__name__
             if r[0] == "deny":
                 break
     if worst:
+        wf.log_event(root, inp, LEDGER_EVENT[by] if worst[0] == "deny" else "ask", worst[1])
         wf.pre_decision(*worst)
 
 
