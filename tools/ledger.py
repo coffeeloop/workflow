@@ -272,7 +272,7 @@ def money(x):
 CONTROL = [("test_lock", "Tried to edit a locked acceptance test"), ("guard_fail", "Test theater caught by guard_diff"),
            ("break", "Edge-case bugs caught by the breaker before merge"), ("blocked", "Loops stopped ([BLOCKED])"),
            ("stuck", "Tickets parked as stuck for you"), ("dep_deny", "Hallucinated or unjustified packages refused"),
-           ("action_deny", "Destructive actions refused"), ("ask", "Risky actions held for your OK"),
+           ("action_deny", "Destructive actions refused"), ("design_missing", "Roadmap held until a design was approved"), ("ask", "Risky actions held for your OK"),
            ("gate", "Done refused: missing runtime evidence or an untriaged error"),
            ("clarification", "Guesses avoided ([CLARIFICATION NEEDED])"), ("reset", "Tickets sent back to draft (unapproved)"),
            ("off_plan", "Tickets with edits outside ## Files")]

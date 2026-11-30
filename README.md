@@ -27,15 +27,15 @@ It also detects test changes, unsafe actions, missing dependencies, and repeated
 Each ticket runs in one session.
 `docs/backlog.md` hands work from `/roadmap` to `/ticket`.
 After that, the ticket file is the only handoff between steps.
-You take part in `/roadmap` and `/ticket`.
+You take part in `/design`, `/roadmap`, and `/ticket`.
 After you approve a ticket, the session builds, verifies, and ships it.
 Each automatic step is a subagent with a fresh context and its own model, so you never clear the session or switch models between steps.
 Hooks run under every session and every subagent.
 
 ```mermaid
 flowchart LR
-    B["brainstorming<br/><i>Opus</i>"] -->|design doc| R["/roadmap<br/><i>Opus</i><br/>backlog + epics"]
-    R -->|writes| BL[("docs/backlog.md<br/>ordered tickets")]
+    D["/design<br/><i>with you</i><br/>front-end mockup"] -->|artifact link| R["/roadmap<br/><i>Opus</i><br/>design.md + backlog + epics"]
+    R -->|"writes (hook: design approved first)"| BL[("docs/backlog.md<br/>ordered tickets")]
     BL -->|next planned row| T["/ticket<br/><i>Opus, with you</i><br/>draft → ready"]
     T -->|you approve| P
 
@@ -51,6 +51,8 @@ flowchart LR
     S -->|"/clear, then"| T
 
     T -.->|split adds a row| BL
+    R -->|records, you approve| DS[("docs/design.md<br/>screens SC1..n")]
+    DS -.->|"ui tickets name SCn;<br/>look compares mockup"| P
     T -.spawns.-> EX(["explore · Haiku<br/>finds reuse candidates"])
     T -.spawns.-> BV(["base-validator · Sonnet<br/>commits failing tests"])
 
@@ -64,7 +66,7 @@ Run `/init-project` one time for each repository.
 | Hook | When | What it does |
 | --- | --- | --- |
 | `hooks/session_start.py` | SessionStart | Loads `docs/STATUS.md`. After compaction, it adds the active ticket constraints and architecture rules again. |
-| `hooks/pre_tool.py` | Before a tool call | Locks acceptance tests after `ready`. Protects `stuck` status. Blocks or asks before unsafe actions. Checks new dependencies. Refuses a ticket-branch push until the ledger is committed. Logs every intervention for the ledger. |
+| `hooks/pre_tool.py` | Before a tool call | Locks acceptance tests after `ready`. Protects `stuck` status. Refuses a new backlog or epic until `docs/design.md` is approved. Blocks or asks before unsafe actions. Checks new dependencies. Refuses a ticket-branch push until the ledger is committed. Logs every intervention for the ledger. |
 | `hooks/post_tool.py` | After a tool call | Records `[BLOCKED]` after the third identical failure. Refuses `ready` without approved assumptions and a `TEST SHA`. |
 | `hooks/require-handoff.sh` | PreCompact | Blocks a manual compaction if `docs/STATUS.md` is older than 15 minutes. |
 | `hooks/bg-handoff.sh` | SessionEnd on `/clear` | Writes a backup resume note with Haiku if `/wrap` did not run. |
@@ -130,6 +132,7 @@ It creates or updates these items:
 ```text
 docs/product.md
 docs/architecture.md
+docs/design.md
 docs/STATUS.md
 docs/epics/
 docs/tickets/
@@ -168,20 +171,28 @@ The workflow uses one ticket for one change.
 Each ticket must have observable acceptance scenarios.
 The ticket controls the build scope.
 
-### Phase 1: Plan the Roadmap
+### Phase 1: Design the Front End
 
-Start with a brainstorming session.
-Approve its design doc.
-Then run:
+Run Claude Code's `/design` skill.
+Think the idea through as a front-end mockup that meets your users' needs.
+Iterate on the artboards until you are happy with them.
+Keep the artifact link.
+
+### Phase 2: Plan the Roadmap
+
+Run:
 
 ```text
-/roadmap
+/roadmap <artifact link>
 ```
 
 The command does these actions:
 
-1. Reads the design doc, product, architecture, and decisions.
-2. Sizes the vision.
+1. Reads the mockup and records it in `docs/design.md`: users and needs, one `SC<n>` id for each screen, flows, decisions, and out of scope.
+   You approve the file, and the command sets `status: approved`.
+   A hook refuses a new `docs/backlog.md` or epic file until then.
+   A project without a UI uses `mockup: none` and records only the users and needs.
+2. Reads the design, product, architecture, and decisions, then sizes the vision.
 3. Proposes an ordered ticket list.
 4. Writes `docs/backlog.md` after your approval.
 5. For a large vision, also writes one `docs/epics/E<nn>-<slug>.md` for each journey group.
@@ -192,13 +203,15 @@ It gets only `docs/backlog.md`.
 A large vision has several independent journeys or more tickets.
 It gets epics, and `docs/backlog.md` also indexes them.
 
+A ticket that changes what the user sees names its `SC<n>` screens in its goal.
+Every screen is covered by a ticket or listed as out of scope.
 Each backlog row has an id, slug, one-line goal, epic, dependencies, line estimate, layers, and status.
 The roadmap does not contain scenarios, assumptions, or tests.
 `/ticket` writes those.
 Run `/roadmap` again to revise the backlog.
 It appends new rows and never renumbers existing rows.
 
-### Phase 2: Create a Ticket
+### Phase 3: Create a Ticket
 
 Run:
 
@@ -235,7 +248,7 @@ To revise an existing ticket, run:
 Use this command to answer `[CLARIFICATION NEEDED]` items.
 Use this command to revise a ticket after `[BLOCKED]`.
 
-### Phase 3: Build, Verify, and Ship (automatic)
+### Phase 4: Build, Verify, and Ship (automatic)
 
 You do not run a command for this phase.
 When you approve a ticket in `/ticket`, the same session runs `/build T001`.
@@ -549,7 +562,7 @@ Each line is one JSON record with a unique `key`:
 | Kind | One line per | Fields |
 | --- | --- | --- |
 | `run` | Session or subagent, step, and ticket | agent, model, step, ticket, tokens (input, output, cache write, cache read), API calls, tool calls, start and end, result and message |
-| `event` | Hook intervention | event (`test_lock`, `action_deny`, `dep_deny`, `ask`, `blocked`, `stuck`, `reset`), tool, ticket, message |
+| `event` | Hook intervention | event (`test_lock`, `action_deny`, `dep_deny`, `design_missing`, `ask`, `blocked`, `stuck`, `reset`), tool, ticket, message |
 | `ticket` | Ticket file | scenarios passing, fix rounds, breaker BREAKs, clarifications, blocks, off-plan edits |
 | `ship` | Shipped ticket | commit, branch, files and lines changed versus the budget |
 | `estimate` | Ticket | the same API calls replayed as one plain Opus session, priced |
@@ -594,6 +607,13 @@ The guard denies direct writes to these tests.
 It also denies shell commands that modify locked test files.
 Use `/ticket T001` when an acceptance test is wrong.
 Do not change the test during implementation.
+
+### Design Gate
+
+The design gate denies a write that creates `docs/backlog.md` or a `docs/epics/E*.md` file until `docs/design.md` has `status: approved`.
+It covers file writes and shell commands.
+It does not affect edits to a backlog or epic that already exists, so `/ticket` and `/build` keep updating rows.
+It applies only to a repository initialized for Workflow.
 
 ### Action Guard
 
