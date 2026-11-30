@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
-import wflib as wf  # noqa: E402
+import wflib as wf
 
 # T006's real Review line and the dev-server lines its Playwright runs printed.
 T006_REVIEW = ('- src/map/map.ts:1 / vite.config.ts - Playwright webserver log shows maplibre "Worker failed to load" '

@@ -64,8 +64,8 @@ def check(root, ticket):
 
     fixture = wf.harness(root).get("e2e_fixture")
     if fixture and fixture in status:
-        out.append(("FAIL", f"{fixture}: console guard changed since {base} (exceptions go in the harness "
-                            "`console_allow` via /ticket, never in the guard)"))
+        out.append(("FAIL", (f"{fixture}: console guard changed since {base} (exceptions go in the harness "
+                            "`console_allow` via /ticket, never in the guard)")))
     out += [("FAIL", msg) for msg in wf.e2e_problems(root, body)]
 
     stems = {Path(s).stem for s in src if Path(s).stem not in ("__init__", "index")}

@@ -249,8 +249,8 @@ def guard_ledger(inp, root):
         return None
     subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "tools" / "ledger.py"), str(root),
                     "--ship"], capture_output=True, timeout=15, check=False)
-    return ("deny", "The project ledger was not committed on this branch. tools/ledger.py just updated "
-                    "docs/ledger.jsonl and docs/RETRO.md: commit them (`docs: ledger`), then push again.")
+    return ("deny", ("The project ledger was not committed on this branch. tools/ledger.py just updated "
+                    "docs/ledger.jsonl and docs/RETRO.md: commit them (`docs: ledger`), then push again."))
 
 
 def main():

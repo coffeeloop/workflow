@@ -49,7 +49,7 @@ def main():
     path = next((p for p in wf.tickets(root) if p.name.startswith(f"{tid}-")), None)
     if not path:
         sys.exit(f"no ticket {tid}")
-    meta, body = wf.read(path)
+    _meta, body = wf.read(path)
     sha, tests = wf.test_sha(body), wf.test_paths(body)
     if not sha:
         sys.exit(f"{tid} has no TEST SHA; nothing to replay against")
