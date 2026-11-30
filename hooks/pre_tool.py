@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse dispatcher: one process per tool call, strictest decision wins (deny > ask > allow).
 
-Checks: guard_tests (P5), guard_actions (P13), guard_deps (P6).
+Checks: guard_tests (P5), guard_stuck, guard_design, guard_actions (P13), guard_deps (P6), guard_ledger.
 """
 import json
 import os
@@ -201,8 +201,34 @@ def guard_deps(inp, root):
     return ("ask", "New dependency: " + "; ".join(asks)) if asks else None
 
 
+# ---------- design gate: no new backlog or epic until /design's mockup is recorded and approved in docs/design.md
+PLAN_FILE = re.compile(r"docs/(backlog\.md|epics/E[^/\s]*\.md)")
+
+
+def guard_design(inp, root):
+    if not (root / "docs" / "tickets").exists():
+        return None
+    ti = inp.get("tool_input", {})
+    if inp.get("tool_name") == "Bash":
+        cmd = ti.get("command", "")
+        targets = PLAN_FILE.findall(cmd) if WRITE_OP.search(cmd) else []
+        targets = [f"docs/{t}" for t in targets]
+    elif inp.get("tool_name") in ("Edit", "Write", "MultiEdit"):
+        rel = wf.rel_to(root, ti.get("file_path", ""))
+        targets = [rel] if rel and PLAN_FILE.fullmatch(rel) else []
+    else:
+        return None
+    if not any(not (root / t).exists() for t in targets):
+        return None
+    design = root / "docs" / "design.md"
+    if design.exists() and wf.read(design)[0].get("status") == "approved":
+        return None
+    return ("deny", ("No approved design yet. Run /design to mock up the front end, then /roadmap records it in "
+                     "docs/design.md (`status: approved` after the user approves) before any backlog or epic is written."))
+
+
 LEDGER_EVENT = {"guard_tests": "test_lock", "guard_stuck": "stuck_protect", "guard_actions": "action_deny",
-                "guard_deps": "dep_deny", "guard_ledger": "ledger_missing"}
+                "guard_deps": "dep_deny", "guard_ledger": "ledger_missing", "guard_design": "design_missing"}
 PUSH = re.compile(r"\bgit\s+push\b")
 
 
@@ -223,15 +249,15 @@ def guard_ledger(inp, root):
         return None
     subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "tools" / "ledger.py"), str(root),
                     "--ship"], capture_output=True, timeout=15, check=False)
-    return ("deny", "The project ledger was not committed on this branch. tools/ledger.py just updated "
-                    "docs/ledger.jsonl and docs/RETRO.md: commit them (`docs: ledger`), then push again.")
+    return ("deny", ("The project ledger was not committed on this branch. tools/ledger.py just updated "
+                    "docs/ledger.jsonl and docs/RETRO.md: commit them (`docs: ledger`), then push again."))
 
 
 def main():
     inp = wf.hook_input()
     root = wf.project_root(inp)
     worst, by = None, None
-    for check in (guard_tests, guard_stuck, guard_actions, guard_deps, guard_ledger):
+    for check in (guard_tests, guard_stuck, guard_design, guard_actions, guard_deps, guard_ledger):
         r = check(inp, root)
         if r and (not worst or RANK[r[0]] > RANK[worst[0]]):
             worst, by = r, check.__name__

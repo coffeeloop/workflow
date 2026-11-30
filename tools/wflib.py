@@ -126,6 +126,8 @@ def locked_tests(root):
         tid = meta.get("id", t.stem.split("-")[0])
         for p in test_paths(body) or ["features/"]:
             out.setdefault(p, tid)
+    if out and (fx := harness(root).get("e2e_fixture")):  # the console guard is locked whenever any tests are
+        out.setdefault(fx, next(iter(out.values())))
     return out
 
 
@@ -231,3 +233,160 @@ def notify(msg, title="workflow"):
 
 def today():
     return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+# ---------- .claude/verify-harness.yaml (+ .local.yaml): a small YAML subset, enough for the harness
+def _scalar(v):
+    v = v.strip()
+    if v in ("", "~", "null"):
+        return None
+    if v == "{}":
+        return {}
+    if v == "[]":
+        return []
+    if v.startswith("[") and v.endswith("]"):
+        return [_scalar(x) for x in v[1:-1].split(",") if x.strip()]
+    if len(v) > 1 and v[0] == v[-1] and v[0] in "'\"":
+        return v[1:-1]
+    if v in ("true", "false"):
+        return v == "true"
+    return int(v) if re.fullmatch(r"-?\d+", v) else v
+
+
+def _strip_comment(line):
+    out, q = [], None
+    for i, ch in enumerate(line):
+        if q:
+            q = None if ch == q else q
+        elif ch in "'\"":
+            q = ch
+        elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
+            break
+        out.append(ch)
+    return "".join(out).rstrip()
+
+
+def parse_yaml(text):
+    """Maps, `- ` lists (of scalars or maps), inline [] {} and quoted scalars. No anchors or multi-line strings."""
+    lines = [(len(ln) - len(ln.lstrip()), ln.strip()) for ln in map(_strip_comment, text.splitlines()) if ln.strip()]
+
+    def block(i, ind):
+        if lines[i][1].startswith("- "):
+            out = []
+            while i < len(lines) and lines[i][0] == ind and lines[i][1].startswith("- "):
+                item = lines[i][1][2:]
+                if re.match(r"[\w.-]+:(\s|$)", item):  # list of maps: re-read the item as a map indented by 2
+                    lines[i] = (ind + 2, item)
+                    val, i = block(i, ind + 2)
+                else:
+                    val, i = _scalar(item), i + 1
+                out.append(val)
+            return out, i
+        out = {}
+        while i < len(lines) and lines[i][0] == ind:
+            k, _, v = lines[i][1].partition(":")
+            i += 1
+            if v.strip():
+                out[k.strip()] = _scalar(v)
+            elif i < len(lines) and lines[i][0] > ind:
+                out[k.strip()], i = block(i, lines[i][0])
+            else:
+                out[k.strip()] = None
+        return out, i
+
+    return block(0, lines[0][0])[0] if lines else {}
+
+
+def harness(root):
+    """verify-harness.yaml merged with .local.yaml (one level deep)."""
+    out = {}
+    for name in ("verify-harness.yaml", "verify-harness.local.yaml"):
+        f = Path(root) / ".claude" / name
+        try:
+            d = parse_yaml(f.read_text()) or {}
+        except OSError:
+            continue
+        for k, v in d.items():
+            out[k] = {**out[k], **v} if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def console_allow(h):
+    """-> [(regex, label)] from `console_allow: [{match, ticket, reason}]`."""
+    out = []
+    for a in h.get("console_allow") or []:
+        if isinstance(a, dict) and a.get("match"):
+            out.append((re.compile(str(a["match"])), f"{a.get('ticket', '?')}: {a.get('reason', '')}"))
+    return out
+
+
+# ---------- runtime evidence: error lines in logs, run records the done gate reads
+ERROR_LINE = re.compile(
+    r"\bUncaught\b|[Ff]ailed to (load|fetch|resolve|compile)|\bpageerror\b|console\.error|^CONSOLE |"
+    r"\b(Type|Reference|Syntax|Range)Error\b|(^|\s)Error: |\bERR!|\bERR_[A-Z_]{3,}|Outdated Optimize Dep|"
+    r"Internal [Ss]erver [Ee]rror|\b(GET|POST|PUT|DELETE) \S+ [45]\d\d\b|\bhttp [45]\d\d:|script served as HTML|"
+    r"\[vite\].*\berror\b", re.MULTILINE)
+
+
+def error_lines(text, allow=()):
+    """-> (errors, allowed): error-looking lines, exact text; those matching a console_allow entry are split out."""
+    errs, allowed = [], []
+    for ln in text.splitlines():
+        if ERROR_LINE.search(ln):
+            hit = next((label for rx, label in allow if rx.search(ln)), None)
+            (allowed if hit else errs).append(ln.strip()[:400] + (f"  [allowed: {hit}]" if hit else ""))
+    return list(dict.fromkeys(errs)), list(dict.fromkeys(allowed))
+
+
+def git_out(root, *args):
+    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=False)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def logs_dir(root):
+    d = state_dir(root) / "logs"
+    d.mkdir(exist_ok=True)
+    return d
+
+
+def write_run(root, ticket, verb, rec):
+    """Record one evidence run (test verb or smoke) for the done gate, stamped with HEAD."""
+    rec = {"ticket": ticket, "verb": verb, "head": git_out(root, "rev-parse", "HEAD"), "ts": today(), **rec}
+    (logs_dir(root) / f"{ticket}-{verb}.json").write_text(json.dumps(rec, indent=1))
+    return rec
+
+
+def e2e_problems(root, body):
+    """Acceptance e2e specs must take `test` from the console guard, not straight from @playwright/test."""
+    if not harness(root).get("e2e_fixture"):
+        return []
+    out = []
+    for p in test_paths(body):
+        try:
+            src = (Path(root) / p).read_text()
+        except OSError:
+            continue
+        if re.search(r"import\s*\{[^}]*\btest\b[^}]*\}\s*from\s*['\"]@playwright/test['\"]", src):
+            out.append(f"{p}: imports `test` from @playwright/test; import it from the console guard "
+                       f"({harness(root)['e2e_fixture']}) so browser errors fail the test")
+    return out
+
+
+def port_busy(port):
+    """Something listens on the port, over IPv4 or IPv6 (dev servers on macOS often bind only ::1)."""
+    import socket
+    for fam, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        try:
+            with socket.socket(fam) as s:
+                s.settimeout(0.3)
+                if s.connect_ex((host, int(port))) == 0:
+                    return True
+        except OSError:
+            continue
+    return False
+
+
+def busy_ports(h):
+    """Harness `ports:` that already have a listener. Test runners that reuse an existing server (Playwright's
+    reuseExistingServer) would test whatever stale build is there."""
+    return [p for p in (h.get("ports") or []) if port_busy(p)]

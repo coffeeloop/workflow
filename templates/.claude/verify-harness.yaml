@@ -11,6 +11,36 @@ checks:
   dupes: ""        # e.g. npx jscpd --min-lines 5 --threshold 0 {files}
   mutate: ""       # e.g. mutmut run --paths-to-mutate {files}
 
+# Ports the test runners' servers use. run_verb.py refuses to run while something already listens on one
+# (a leftover dev/preview server would answer instead of the code under test).
+ports: []          # e.g. [5173, 4173]
+
+# Browser e2e (Playwright): the console guard every spec imports `test` from. A test fails on any
+# console.error, page error, or script served as HTML. Locked like the acceptance tests.
+e2e_fixture: ""    # e.g. tests/e2e/console-guard.ts (copied from the plugin's templates/e2e/)
+# Project-wide browser errors to tolerate. Only via /ticket with the user's approval; fix the cause first.
+console_allow: []
+#  - match: "favicon\\.ico"
+#    ticket: T014
+#    reason: no icon until the branding ticket
+
+# Built-site smoke (tools/smoke.py): build, serve the built output, load pages, fail on any browser error,
+# save screenshots. The verifier runs it on every ticket when configured; the done gate requires it.
+smoke: {}
+#  build: npm run build
+#  preview: npx vite preview --port {port} --strictPort
+#  port: 4173
+#  paths: [/]
+#  ready: "#app"     # optional selector that must appear
+#  settle_ms: 3000   # wait after load for late errors (workers, tiles)
+
+# Verbs whose run_verb.py evidence the done gate requires (default: test and e2e, when defined).
+gate_verbs: []
+
+# Tickets with `ui: true`: before merge, /build shows you the smoke screenshot and asks "looks right?".
+# off skips the question.
+ui_review: ask
+
 # After verify passes, /build merges the ticket's branch into main via /ship. false stops at done.
 auto_ship: true
 # Failed verify -> builder retries this many times before stopping for you.

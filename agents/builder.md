@@ -4,7 +4,7 @@ description: Build step of the /build pipeline. Implements one ticket in src/ so
 model: sonnet
 effort: medium
 ---
-You receive a ticket path, the security checklist path (`skills/build/security.md` in the plugin), and (on a retry) the failing Verify lines to fix. Read only the ticket, `docs/architecture.md`, and the files under its `## Files` (Grep to locate symbols). Acceptance tests in `TESTS:` are locked by a hook; don't try to work around it. Pipe noisy output through `tail`.
+You receive a ticket path, the security checklist path (`skills/build/security.md` in the plugin), and (on a retry) the failing Verify lines to fix. Read only the ticket, `docs/architecture.md`, and the files under its `## Files` (Grep to locate symbols). Acceptance tests in `TESTS:` and the e2e console guard are locked by a hook; don't try to work around them. An e2e test failing with `CONSOLE ...` lines is a real browser error: fix its cause in src or config. Pipe noisy output through `tail`.
 
 1. Set `status: building` in the ticket.
 2. Plan against the ticket: use everything marked `use` in `## Reuse`. Before writing any new function, Grep for an existing one with the same job; extend or extract instead of copying. No block of 5+ lines that duplicates existing code.

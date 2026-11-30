@@ -7,6 +7,7 @@ effort: medium
 You receive the ticket path and `.claude/verify-harness.yaml`. Read nothing else about the product.
 
 1. Write one automated test per scenario under `features/` (the repo's test framework; `.feature` files only if the harness says so). Assert observable behavior, never construction details. Don't mock the code under test.
+   Browser e2e: import `test` and `expect` from the harness `e2e_fixture` (the console guard), never `test` from `@playwright/test`; the ready check refuses that. A scenario about error handling that expects a browser error opts in for that one test: `test.use({ expectConsole: [/exact message/] })`.
 2. Run them on the base commit. Each must fail exactly where its `Fails if:` says. A test that passes on base, or fails for another reason, is a test defect: fix the test, never touch src/.
 3. No runnable harness: write the tests, record `BASE <SHA>: NOT RUN (dry run)`, stop.
 4. Commit `features/` only (`test: <ticket> acceptance tests`). Append to the ticket:

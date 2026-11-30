@@ -141,6 +141,32 @@ class GuardDeps(HookCase):
         self.assertEqual(self.bash("pip install 'requests>=2'"), "ask")
 
 
+class DesignGate(HookCase):
+    def design(self, status):
+        (self.root / "docs" / "design.md").write_text(f"---\nstatus: {status}\nmockup: https://claude.ai/artifact/x\n---\n# Design\n")
+
+    def test_new_backlog_denied_without_approved_design(self):
+        p = self.root / "docs" / "backlog.md"
+        self.assertEqual(self.pre("Write", file_path=str(p), content="# Backlog"), "deny")
+        self.design("draft")
+        self.assertEqual(self.pre("Write", file_path=str(p), content="# Backlog"), "deny")
+        self.assertEqual(self.bash("cp templates/backlog.md docs/backlog.md"), "deny")
+
+    def test_new_epic_denied_without_approved_design(self):
+        p = self.root / "docs" / "epics" / "E01-login.md"
+        self.assertEqual(self.pre("Write", file_path=str(p), content="# E01"), "deny")
+
+    def test_approved_design_allows_backlog_and_epics(self):
+        self.design("approved")
+        self.assertEqual(self.pre("Write", file_path=str(self.root / "docs" / "backlog.md"), content="# Backlog"), "allow")
+        self.assertEqual(self.pre("Write", file_path=str(self.root / "docs" / "epics" / "E01-a.md"), content="x"), "allow")
+
+    def test_existing_backlog_stays_editable(self):
+        p = self.root / "docs" / "backlog.md"
+        p.write_text("| T001 | planned |")
+        self.assertEqual(self.pre("Edit", file_path=str(p), old_string="planned", new_string="ticketed"), "allow")
+
+
 class Stuck(HookCase):
     def test_agent_cannot_clear_stuck(self):
         p = self.ticket(status="stuck")

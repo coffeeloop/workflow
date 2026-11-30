@@ -27,30 +27,32 @@ It also detects test changes, unsafe actions, missing dependencies, and repeated
 Each ticket runs in one session.
 `docs/backlog.md` hands work from `/roadmap` to `/ticket`.
 After that, the ticket file is the only handoff between steps.
-You take part in `/roadmap` and `/ticket`.
+You take part in `/design`, `/roadmap`, and `/ticket`.
 After you approve a ticket, the session builds, verifies, and ships it.
 Each automatic step is a subagent with a fresh context and its own model, so you never clear the session or switch models between steps.
 Hooks run under every session and every subagent.
 
 ```mermaid
 flowchart LR
-    B["brainstorming<br/><i>Opus</i>"] -->|design doc| R["/roadmap<br/><i>Opus</i><br/>backlog + epics"]
-    R -->|writes| BL[("docs/backlog.md<br/>ordered tickets")]
+    D["/design<br/><i>with you</i><br/>front-end mockup"] -->|artifact link| R["/roadmap<br/><i>Opus</i><br/>design.md + backlog + epics"]
+    R -->|"writes (hook: design approved first)"| BL[("docs/backlog.md<br/>ordered tickets")]
     BL -->|next planned row| T["/ticket<br/><i>Opus, with you</i><br/>draft → ready"]
     T -->|you approve| P
 
     subgraph P["/build pipeline · same session, no /clear"]
         direction LR
-        BU(["builder · Sonnet<br/>ready → verifying"]) --> V(["verifier · Sonnet<br/>guard, tests, checks"])
+        BU(["builder · Sonnet<br/>ready → verifying"]) --> V(["verifier · Sonnet<br/>guard, tests, full logs,<br/>built-site smoke, checks"])
         V -->|pass| BR(["breaker · Sonnet<br/>edge-case probes"])
         V -->|"fail (max 2 rounds)"| BU
         BR -->|BREAK| BU
     end
 
-    BR -->|"pass: ## Review, done"| S["/ship<br/>PR with review list,<br/>merge, pull main"]
+    BR -->|"pass: ## Review, done gate,<br/>screenshot look for ui tickets"| S["/ship<br/>PR with review list,<br/>merge, pull main"]
     S -->|"/clear, then"| T
 
     T -.->|split adds a row| BL
+    R -->|records, you approve| DS[("docs/design.md<br/>screens SC1..n")]
+    DS -.->|"ui tickets name SCn;<br/>look compares mockup"| P
     T -.spawns.-> EX(["explore · Haiku<br/>finds reuse candidates"])
     T -.spawns.-> BV(["base-validator · Sonnet<br/>commits failing tests"])
 
@@ -64,7 +66,7 @@ Run `/init-project` one time for each repository.
 | Hook | When | What it does |
 | --- | --- | --- |
 | `hooks/session_start.py` | SessionStart | Loads `docs/STATUS.md`. After compaction, it adds the active ticket constraints and architecture rules again. |
-| `hooks/pre_tool.py` | Before a tool call | Locks acceptance tests after `ready`. Protects `stuck` status. Blocks or asks before unsafe actions. Checks new dependencies. Refuses a ticket-branch push until the ledger is committed. Logs every intervention for the ledger. |
+| `hooks/pre_tool.py` | Before a tool call | Locks acceptance tests after `ready`. Protects `stuck` status. Refuses a new backlog or epic until `docs/design.md` is approved. Blocks or asks before unsafe actions. Checks new dependencies. Refuses a ticket-branch push until the ledger is committed. Logs every intervention for the ledger. |
 | `hooks/post_tool.py` | After a tool call | Records `[BLOCKED]` after the third identical failure. Refuses `ready` without approved assumptions and a `TEST SHA`. |
 | `hooks/require-handoff.sh` | PreCompact | Blocks a manual compaction if `docs/STATUS.md` is older than 15 minutes. |
 | `hooks/bg-handoff.sh` | SessionEnd on `/clear` | Writes a backup resume note with Haiku if `/wrap` did not run. |
@@ -130,6 +132,7 @@ It creates or updates these items:
 ```text
 docs/product.md
 docs/architecture.md
+docs/design.md
 docs/STATUS.md
 docs/epics/
 docs/tickets/
@@ -168,20 +171,28 @@ The workflow uses one ticket for one change.
 Each ticket must have observable acceptance scenarios.
 The ticket controls the build scope.
 
-### Phase 1: Plan the Roadmap
+### Phase 1: Design the Front End
 
-Start with a brainstorming session.
-Approve its design doc.
-Then run:
+Run Claude Code's `/design` skill.
+Think the idea through as a front-end mockup that meets your users' needs.
+Iterate on the artboards until you are happy with them.
+Keep the artifact link.
+
+### Phase 2: Plan the Roadmap
+
+Run:
 
 ```text
-/roadmap
+/roadmap <artifact link>
 ```
 
 The command does these actions:
 
-1. Reads the design doc, product, architecture, and decisions.
-2. Sizes the vision.
+1. Reads the mockup and records it in `docs/design.md`: users and needs, one `SC<n>` id for each screen, flows, decisions, and out of scope.
+   You approve the file, and the command sets `status: approved`.
+   A hook refuses a new `docs/backlog.md` or epic file until then.
+   A project without a UI uses `mockup: none` and records only the users and needs.
+2. Reads the design, product, architecture, and decisions, then sizes the vision.
 3. Proposes an ordered ticket list.
 4. Writes `docs/backlog.md` after your approval.
 5. For a large vision, also writes one `docs/epics/E<nn>-<slug>.md` for each journey group.
@@ -192,13 +203,15 @@ It gets only `docs/backlog.md`.
 A large vision has several independent journeys or more tickets.
 It gets epics, and `docs/backlog.md` also indexes them.
 
+A ticket that changes what the user sees names its `SC<n>` screens in its goal.
+Every screen is covered by a ticket or listed as out of scope.
 Each backlog row has an id, slug, one-line goal, epic, dependencies, line estimate, layers, and status.
 The roadmap does not contain scenarios, assumptions, or tests.
 `/ticket` writes those.
 Run `/roadmap` again to revise the backlog.
 It appends new rows and never renumbers existing rows.
 
-### Phase 2: Create a Ticket
+### Phase 3: Create a Ticket
 
 Run:
 
@@ -235,7 +248,7 @@ To revise an existing ticket, run:
 Use this command to answer `[CLARIFICATION NEEDED]` items.
 Use this command to revise a ticket after `[BLOCKED]`.
 
-### Phase 3: Build, Verify, and Ship (automatic)
+### Phase 4: Build, Verify, and Ship (automatic)
 
 You do not run a command for this phase.
 When you approve a ticket in `/ticket`, the same session runs `/build T001`.
@@ -253,8 +266,10 @@ It passes paths and result lines between the agents, never an agent's reasoning.
    It records uncertain areas under `## Build notes` and sets the status to `verifying`.
 2. **Verifier** (Sonnet, fresh context).
    It never sees the builder's reasoning.
-   It runs the diff guard, the ticket scenarios, the full suite, lint, type checks, and the configured `checks`.
-   It writes `RESULT` lines under `## Verify <date>`.
+   It runs the diff guard, then every test, lint, and type-check command through `tools/run_verb.py`, which keeps the full log.
+   An error line in a passing run (a browser `console.error`, a dev server's 504) fails verify; it is never a note.
+   It builds the app and loads the built site in a browser with `tools/smoke.py`, if `smoke:` is configured.
+   It runs the configured `checks` and writes `RESULT`, `RUN`, `SMOKE`, and `SHOT` lines under `## Verify <date>`.
 3. **Breaker** (Sonnet, fresh context).
    It probes edge cases that the acceptance tests miss.
 4. **Fix rounds.**
@@ -262,6 +277,9 @@ It passes paths and result lines between the agents, never an agent's reasoning.
    After `max_fix_rounds` (default 2), the pipeline stops and shows you the failures.
 5. **Pass.**
    The pipeline writes a risk-ranked `## Review` list of `file:line` items to the ticket.
+   It runs the done gate (`tools/gate.py`). A hook runs it again when the ticket is set to `done` and sets the status back if it fails.
+   The gate refuses `done` without fresh test and smoke evidence, while the Review or Verify reports an error, or while it leaves something to check that has no backlog row.
+   For a ticket with `ui: true`, it shows you the smoke screenshot and asks "Looks right?" before merging.
    It sets the ticket and backlog row to `done`.
    With `auto_ship: true` (the default), it runs `/ship`.
    The pull request description contains the goal, the review list, and the scenario results.
@@ -387,7 +405,7 @@ After compact, it restores the active ticket constraints and architecture rules.
 
 ## Verification
 
-The repository provides three verification tools.
+The repository provides these verification tools.
 
 ### Diff Guard
 
@@ -405,6 +423,7 @@ It fails on these conditions:
 - Added skip or only markers
 - Deleted test files
 - Mocks that target changed code
+- A changed e2e console guard, or an acceptance spec that imports `test` from `@playwright/test` instead of the guard
 
 It warns on these conditions:
 
@@ -452,6 +471,47 @@ The ticket files are the source of truth, so edits on the board are overwritten.
 `.claude/github-project.json` stores the project and issue numbers; commit it.
 Set `WF_NO_GITHUB=1` to turn the sync off.
 
+### Full Logs and Error Lines
+
+```bash
+python3 tools/run_verb.py e2e --ticket T001
+```
+
+`run_verb.py` runs one harness verb and keeps the whole output in `.claude/workflow-state/logs/`.
+It prints the tail and every error-looking line verbatim.
+A passing run with error lines is `unmatched`, which fails verify.
+It refuses to run while a harness `ports:` port already has a server listening, so a stale server can't answer for the code under test.
+
+### Console Guard
+
+`templates/e2e/console-guard.ts` is a Playwright fixture.
+Every e2e spec imports `test` from it.
+A test fails on any browser `console.error`, uncaught page error, or script served as HTML.
+One test that is about error handling can expect a specific error with `test.use({ expectConsole: [/message/] })`.
+Project-wide exceptions go in the harness `console_allow`, only through `/ticket` with your approval.
+The guard is locked like the acceptance tests.
+
+### Built-Site Smoke
+
+```bash
+python3 tools/smoke.py --ticket T001
+```
+
+`smoke.py` builds the app, serves the built output, and loads each `smoke.paths` page in headless Chromium using the project's own Playwright.
+It fails on console errors, page errors, failed requests, HTTP errors, and scripts served as HTML.
+It saves a screenshot per page to `.claude/workflow-state/shots/`.
+Production-only failures (worker and wasm bundling, dynamic imports, env vars, base paths) show up here and nowhere else.
+
+### Done Gate
+
+```bash
+python3 tools/gate.py docs/tickets/T001-x.md
+```
+
+The gate prints one `REASON` line per problem.
+A Review or Verify line that reports an error must be fixed, or marked `[accepted by user <date>]` by you.
+A line that leaves something to check must end with `-> T<nnn>`, a row in `docs/backlog.md`.
+
 ### Verification Harness
 
 Configure project commands in `.claude/verify-harness.yaml`.
@@ -465,6 +525,12 @@ checks:
   boundaries: ""
   dupes: ""
   mutate: ""
+ports: []
+e2e_fixture: ""
+console_allow: []
+smoke: {}        # build, preview ({port}), port, paths, ready, settle_ms
+gate_verbs: []   # default: test and e2e
+ui_review: ask
 auto_ship: true
 max_fix_rounds: 2
 ```
@@ -473,6 +539,10 @@ Use `verbs` for named test commands.
 Use `fixtures` for test data.
 Use `cleanup` for cleanup commands.
 Use `checks` for optional changed-file checks.
+Use `ports` for every port the test runners' servers use.
+Use `e2e_fixture` for the console guard path, and `smoke` for the built-site smoke.
+Use `ui_review: off` to skip the screenshot question for `ui: true` tickets.
+Run `/init-project` again in an existing repo to add missing harness keys and install the console guard.
 Use `auto_ship` to merge after a passing verify (`false` stops at `done`).
 Use `max_fix_rounds` to limit builder retries after a failed verify.
 Use `.claude/verify-harness.local.yaml` for local or secret configuration.
@@ -492,7 +562,7 @@ Each line is one JSON record with a unique `key`:
 | Kind | One line per | Fields |
 | --- | --- | --- |
 | `run` | Session or subagent, step, and ticket | agent, model, step, ticket, tokens (input, output, cache write, cache read), API calls, tool calls, start and end, result and message |
-| `event` | Hook intervention | event (`test_lock`, `action_deny`, `dep_deny`, `ask`, `blocked`, `stuck`, `reset`), tool, ticket, message |
+| `event` | Hook intervention | event (`test_lock`, `action_deny`, `dep_deny`, `design_missing`, `ask`, `blocked`, `stuck`, `reset`), tool, ticket, message |
 | `ticket` | Ticket file | scenarios passing, fix rounds, breaker BREAKs, clarifications, blocks, off-plan edits |
 | `ship` | Shipped ticket | commit, branch, files and lines changed versus the budget |
 | `estimate` | Ticket | the same API calls replayed as one plain Opus session, priced |
@@ -537,6 +607,13 @@ The guard denies direct writes to these tests.
 It also denies shell commands that modify locked test files.
 Use `/ticket T001` when an acceptance test is wrong.
 Do not change the test during implementation.
+
+### Design Gate
+
+The design gate denies a write that creates `docs/backlog.md` or a `docs/epics/E*.md` file until `docs/design.md` has `status: approved`.
+It covers file writes and shell commands.
+It does not affect edits to a backlog or epic that already exists, so `/ticket` and `/build` keep updating rows.
+It applies only to a repository initialized for Workflow.
 
 ### Action Guard
 
@@ -591,13 +668,16 @@ The repository has these main components:
 | `agents/` | Builder, verifier, breaker, base-validator, retro, and read-only explore agents |
 | `hooks/` | Tool guards and session hooks |
 | `tools/guard_diff.py` | Diff and test-theater guard |
+| `tools/run_verb.py` | Runs a harness verb with its full log; error lines in a passing run fail |
+| `tools/smoke.py`, `tools/smoke.mjs` | Builds and loads the built site in a browser; screenshots |
+| `tools/gate.py` | Done gate: runtime evidence, no untriaged errors |
 | `tools/render_status.py` | Status board and HTML renderer |
 | `tools/ghproject.py` | GitHub Project board setup and sync |
 | `tools/ledger.py` | Token ledger and `docs/RETRO.md` from session files |
 | `tools/replay.py` | Sampled plain-Claude re-run for `/retro replay` |
 | `tools/prices.json` | API list prices used for dollar figures |
 | `tools/wflib.py` | Ticket parser and shared hook functions |
-| `templates/` | Project, ticket, backlog, and epic templates |
+| `templates/` | Project, ticket, backlog, and epic templates, and the e2e console guard |
 | `tests/` | Plugin unit tests |
 
 The Python tools use the standard library.

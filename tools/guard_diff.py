@@ -2,7 +2,8 @@
 """Diff guard for the verifier agent (/build pipeline): compares the working tree to the ticket's TEST SHA.
 
 FAIL (exit 1) - test theater (P5): acceptance tests or features/ changed; assertions removed;
-               skip/only markers added; tests deleted; the code under test mocked.
+               skip/only markers added; tests deleted; the code under test mocked; the e2e console guard
+               changed, or an acceptance spec bypasses it.
 WARN          - scope (P3): files outside `## Files`, line budget exceeded.
 Last line     - CHANGED: <non-test files>, for expanding {files} in harness checks.
 
@@ -60,6 +61,12 @@ def check(root, ticket):
             out.append(("FAIL", f"{p}: acceptance test changed since {base} (tests are read-only after base validation)"))
         elif status[p] == "D":
             out.append(("FAIL", f"{p}: test file deleted"))
+
+    fixture = wf.harness(root).get("e2e_fixture")
+    if fixture and fixture in status:
+        out.append(("FAIL", (f"{fixture}: console guard changed since {base} (exceptions go in the harness "
+                            "`console_allow` via /ticket, never in the guard)")))
+    out += [("FAIL", msg) for msg in wf.e2e_problems(root, body)]
 
     stems = {Path(s).stem for s in src if Path(s).stem not in ("__init__", "index")}
     for p, (add, rem) in hunks(root, base, [t for t in tests if status[t] == "M" and t not in acceptance]).items():

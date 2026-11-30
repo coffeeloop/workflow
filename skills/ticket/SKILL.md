@@ -22,10 +22,11 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
    - `## Assumptions`: every gap you filled, as `- [ ]`. Ask the user to tick or correct each one.
    - `## Edge cases`: list the failure modes (empty, boundary, duplicate, concurrent, unauthorized, malformed). Each one maps to a scenario or is ruled out with a reason.
    - `## Files` + `budget:`: files you expect to change and a line budget (default 400). Too big? Split the ticket: add the new row to `docs/backlog.md` with the next free id and tell the user.
+   - `ui: true` frontmatter when any scenario changes what the user sees; /build then shows them a screenshot of the built site before merge.
    - `risk:` frontmatter for auth, input handling, file/network I/O, serialization, crypto, migrations.
    - `## Scenarios`: `Scenario: S<n> <title>`, Given/When/Then as observable behavior, plus a `Fails if:` line. Tag epic journeys `@E01-S2` (reference, don't copy). More than ~8 scenarios, or independent outcomes: split.
 4. **Base validation**: spawn `base-validator` with the ticket path and `.claude/verify-harness.yaml`.
-5. **Review** its tests: each fails on base *exactly* on its `Fails if:`, asserts behavior not construction, covers every scenario. Reject tests that pass on base or fail for another reason.
+5. **Review** its tests: each fails on base *exactly* on its `Fails if:`, asserts behavior not construction, covers every scenario. Reject tests that pass on base or fail for another reason. Browser specs import `test` from the console guard (the ready check refuses otherwise); any `expectConsole` opt-in must match a scenario about error handling.
 6. User approves assumptions and tests -> `status: ready`. (A hook resets it to draft if any `- [ ]` remains or `## Base validation` lacks `TEST SHA:`/`TESTS:`.) Set the backlog row's status to `ticketed`. Commit the ticket.
 7. Say in one line that approval starts build -> verify -> ship on its own (and merges to main when `auto_ship` is on), then invoke `/build T<nnn>` in this session. No /clear, no model switch.
 

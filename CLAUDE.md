@@ -4,12 +4,12 @@
 ## Project memory
 - Start every session from `docs/STATUS.md`. Don't re-explore the repo to rebuild context.
 - Source of truth: `docs/backlog.md`, `docs/tickets/*.md`, `docs/epics/*.md`, `features/*.feature`.
-  Planner context: `docs/product.md` and `docs/decisions/`.
+  Planner context: `docs/product.md`, `docs/design.md` and `docs/decisions/`.
 - Never edit STATUS.md or `docs/site/` by hand; /wrap and render_status.py own them (and the repo's GitHub Project board).
 - New repo without `docs/`? Suggest /init-project.
 
 ## Phases (one session per ticket; the ticket is the only handoff)
-- Brainstorm with superpowers:brainstorming, then /roadmap (Opus): design -> `docs/backlog.md` (+ epics if large).
+- Think the idea through in /design as a front-end mockup, then /roadmap (Opus): mockup -> `docs/design.md` (approved) -> `docs/backlog.md` (+ epics if large). A hook refuses a backlog or epic before the design is approved.
 - /ticket (Opus, with the user): next backlog row -> ticket with approved assumptions; base-validator commits failing tests.
 - Approval starts /build in the same session: builder -> verifier -> breaker agents (Sonnet, fresh context each), then /ship.
   The user's ticket approval is the approval to merge (`auto_ship`). Builder reuses before writing new code; acceptance tests are hook-locked.
@@ -24,7 +24,8 @@
 - Don't switch models mid-session; start a new session instead.
 
 ## Quality bar
-- Done = ticket scenarios pass + existing tests pass + lint/typecheck clean, with evidence shown.
+- Done = ticket scenarios pass + existing tests pass + lint/typecheck clean + no error lines in test or built-site logs, with evidence shown.
+- An error line is a failure until proven otherwise. Never call one "the known issue" without matching its exact text to a recorded line.
 - Small diffs; match existing patterns. Never claim something works without running it.
 - Ask before anything hard to reverse.
 

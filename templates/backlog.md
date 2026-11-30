@@ -1,6 +1,6 @@
 # Backlog
 Written by /roadmap, updated by /ticket. One row per ticket, in build order.
-Design: <path to design doc>
+Design: docs/design.md
 
 <!-- Large visions only: list epics here.
 | Epic | Journeys | Tickets |

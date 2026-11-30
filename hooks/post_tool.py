@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """PostToolUse dispatcher.
 
-track_ticket: remembers which ticket this session works on; gates `status: ready` (P8, P5).
+track_ticket: remembers which ticket this session works on; gates `status: ready` (P8, P5) and the move to
+              `status: done` (tools/gate.py: runtime evidence, no untriaged errors).
 loop_detect:  same failure 3x in one session or subagent -> [BLOCKED]; same fingerprint after a /ticket fix -> stuck + notify (P14).
 """
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -31,6 +33,8 @@ def track_ticket(inp, root):
     wf.remember_ticket(root, wf.actor(inp), rel)
     path = root / rel
     meta, body = wf.read(path)
+    if meta.get("status") == "done":
+        return gate_done(inp, root, rel, path, meta)
     if meta.get("status") != "ready":
         return
     secs = wf.sections(body)
@@ -42,10 +46,30 @@ def track_ticket(inp, root):
         problems.append("no `TEST SHA:` in ## Base validation")
     if not wf.test_paths(body) and "NOT RUN" not in bv:
         problems.append("no `TESTS:` lines in ## Base validation")
+    h = wf.harness(root)
+    if "e2e" in (h.get("verbs") or {}) and not h.get("e2e_fixture"):
+        problems.append("the harness has an e2e verb but no `e2e_fixture` (console guard); run /init-project")
+    problems += wf.e2e_problems(root, body)
     if problems:
         wf.set_field(path, "status", "draft")
         wf.log_event(root, inp, "reset", "; ".join(problems))
         block(f"{meta.get('id')} reset to draft: " + "; ".join(problems) + ". Fix these, then ask the user to approve.")
+
+
+def gate_done(inp, root, rel, path, meta):
+    """Only the edit that MOVES a ticket to done is gated (editing an already-done ticket isn't)."""
+    before = re.search(r"^status:\s*(\S+)", wf.git_out(root, "show", f"HEAD:{rel}"), re.MULTILINE)
+    if before and before.group(1) == "done":
+        return
+    r = subprocess.run([sys.executable, str(Path(wf.__file__).with_name("gate.py")), rel, "--root", str(root)],
+                       capture_output=True, text=True, check=False)
+    if r.returncode == 0:
+        return
+    prev = before.group(1) if before else "verifying"
+    wf.set_field(path, "status", prev)
+    reasons = [ln.removeprefix("REASON ") for ln in r.stdout.splitlines() if ln.startswith("REASON ")]
+    wf.log_event(root, inp, "gate", "; ".join(reasons)[:300])
+    block(f"{meta.get('id')} can't be done yet; status set back to {prev}. Done gate:\n- " + "\n- ".join(reasons))
 
 
 NOISE = re.compile(r"0x[0-9a-f]+|\d{4}-\d\d-\d\d[t ][\d:.]+|\d+(\.\d+)?\s*(ms|s|sec|seconds)\b")
