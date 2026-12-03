@@ -1,7 +1,7 @@
 ---
 id: T001
 epic: E00
-status: verifying
+status: done
 ui: false
 depends_on: []
 risk: [input]     # parses agent replies
@@ -232,3 +232,27 @@ BREAK gate unresolved P1: `- FINDING P1 a.py:1 x` in ## Verify -> expected refus
 BREAK merge reply path is a directory: IsADirectoryError traceback vs expected MALFORMED <name>: unreadable, exit 1
 HELD 8
 fix round 1 (after strict revision)
+
+## Verify 2026-12-02 (after fix round 3)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+Evidence: unittest discover tests -> Ran 94 tests, OK; tests.test_reviews + test_reviews_strict -> 26 tests OK; uvx ruff check . -> All checks passed!; no error lines. No typecheck verb in harness.
+Guard: 0 fail, 0 warn. CHANGED: tools/gate.py tools/reviews.py
+Checks: sast/boundaries/dupes/mutate not configured (empty), skipped.
+OUT empty --expect: merge with no reviewers -> pass; S1 rules this in (no changed files = no reviewers = pass)
+OUT duplicate REVIEWED terminator: count still matches, P3 non-blocking; outcome correct per A2/A3
+HELD 6
+
+## Review
+- skills/build/SKILL.md:15 - the fan-out step (parallel spawn, reply files, validator loop) is prompt text with no unit test; first real /build on another repo is its first run
+- agents/quality-reviewer.md - new reviewer prompt (A8/A9 scope, >=80 confidence, DRY); judge its findings on the first real ticket
+- tools/gate.py:72-77 - done gate now needs `REVIEW <own id>: pass` and refuses any P1 line; every in-flight ticket in other repos needs one re-verify
+- tools/reviews.py:44-57 - strict parsing: a reply line starting with "Break"/"Finding" in prose form is MALFORMED and fails the review
+- tests/test_runtime.py - off-plan edit: gate fixture gained `REVIEW T001: pass`
+- docs/tickets T001 ## Base validation - test lock re-baselined to 4f828e0 (guard_diff supports one TEST SHA)

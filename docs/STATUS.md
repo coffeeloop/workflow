@@ -7,7 +7,7 @@
 - Gotchas: installed plugin 0.6.1 < repo; /build ran the 0.6.1 flow. Repo CLAUDE.md = global ~/.claude/CLAUDE.md (symlink). After ship: update the workflow-map artifact.
 
 <!-- BOARD:START -->
-Board: 0/1 tickets done, 7/7 scenarios passing.
+Board: 1/1 tickets done, 8/8 scenarios passing.
 
-- **building**: T001 ⚠
+- **done**: T001
 <!-- BOARD:END -->
