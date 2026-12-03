@@ -1,0 +1,18 @@
+{
+  "owner": "coffeeloop",
+  "repo": "coffeeloop/workflow",
+  "number": 4,
+  "id": "PVT_kwHOCP1S2s4BuWw8",
+  "url": "https://github.com/users/coffeeloop/projects/4",
+  "status_field": "PVTSSF_lAHOCP1S2s4BuWw8zhsbrD8",
+  "options": {
+    "Backlog": "795b92f4",
+    "Ticketing": "31e78e2f",
+    "Ready": "3f99690e",
+    "Building": "40666524",
+    "Verifying": "1a8ac500",
+    "Done": "84b12515",
+    "Stuck": "fc4f4de6"
+  },
+  "items": {}
+}
