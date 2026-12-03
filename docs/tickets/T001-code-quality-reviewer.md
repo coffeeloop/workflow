@@ -1,7 +1,7 @@
 ---
 id: T001
 epic: E00
-status: verifying
+status: building
 ui: false
 depends_on: []
 risk: [input]     # parses agent replies
@@ -126,3 +126,22 @@ Least sure about:
 - tools/reviews.py:75 a REJECTED P1 drops only the P1 entries for that key; lower-priority entries from other reviewers on the same key stay.
 - tools/gate.py:77 the latest `REVIEW` line must be `pass`; a P1 line anywhere in the latest Verify refuses.
 - skills/build/SKILL.md:15 prompt text for the fan-out is untested until the first real /build.
+
+## Verify 2026-12-02
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+Evidence: unittest discover tests -> Ran 86 tests, OK; uvx ruff check . -> All checks passed!; no error lines.
+Guard: 0 fail, 1 warn. WARN .claude/github-project.json: not in ## Files.
+Note: builder edited tests/test_runtime.py (gate fixture + `REVIEW T001: pass`); not flagged by guard, not an acceptance file.
+Checks: sast/boundaries/dupes/mutate not configured (empty).
+BREAK silent drop of P1: BOM-prefixed or lowercase "finding P1 a.py:10 x" + valid REVIEWED terminator -> expected fail (S5) vs actual REVIEW pass (tools/reviews.py:36-39)
+BREAK bare BREAK: breaker reply "BREAK" + HELD 1 -> expected confirmed P1 vs actual ignored (tools/reviews.py:41)
+BREAK count unchecked: `REVIEWED <name>: <n> findings` count never compared with parsed FINDING lines, so dropped/truncated findings pass undetected
+BREAK path normalization: `./a.py:10` and `a.py:10` not deduped; CONFIRMED a.py:10 doesn't match ./a.py:10 (A6 key is path:line)
+HELD 5
+fix round 1
