@@ -1,7 +1,7 @@
 ---
 id: T001
 epic: E00
-status: ready
+status: verifying
 ui: false
 depends_on: []
 risk: [input]     # parses agent replies
@@ -119,3 +119,10 @@ RESULT S4: fail   (base; expected: BREAK not turned into P1, tool missing)
 RESULT S5: fail   (base; expected: missing/malformed output not reported, tool missing)
 RESULT S6: fail   (base; expected: gate passes without REVIEW line / with P1; P2 "make sure" line trips CHECK)
 RESULT S7: fail   (base; expected: agents land in step quality-reviewer, not review; no result)
+
+## Build notes
+Off-plan edits: tests/test_runtime.py (added `REVIEW T001: pass` to the gate fixture; the new done-gate requirement made 4 existing gate tests fail).
+Least sure about:
+- tools/reviews.py:75 a REJECTED P1 drops only the P1 entries for that key; lower-priority entries from other reviewers on the same key stay.
+- tools/gate.py:77 the latest `REVIEW` line must be `pass`; a P1 line anywhere in the latest Verify refuses.
+- skills/build/SKILL.md:15 prompt text for the fan-out is untested until the first real /build.

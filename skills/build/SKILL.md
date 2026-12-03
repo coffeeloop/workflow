@@ -1,6 +1,6 @@
 ---
 name: build
-description: Runs a ready ticket through build -> verify -> break -> ship without the user switching sessions or models. Each step is a fresh subagent (builder, verifier, breaker on Sonnet). /ticket starts it automatically on approval; run /build <ticket> to resume. Use for /build <ticket>.
+description: Runs a ready ticket through build -> verify -> review -> ship without the user switching sessions or models. Each step is a fresh subagent (builder, verifier, reviewers on Sonnet). /ticket starts it automatically on approval; run /build <ticket> to resume. Use for /build <ticket>.
 argument-hint: <ticket id, e.g. T001>
 ---
 # /build $ARGUMENTS
@@ -12,7 +12,9 @@ Each status change is mirrored on the repo's GitHub Project the next time `rende
 1. **Start**: refuse on `draft` (-> `/ticket $ARGUMENTS`), on `stuck` (only the user clears it), or if a `depends_on` ticket isn't `done`. On `main`: `git switch -c feat/<ticket file stem>`. Resume by status: `ready`/`building` -> 2, `verifying` -> 3, `done` -> 6.
 2. **Build**: spawn `builder` with the ticket path, `${CLAUDE_PLUGIN_ROOT}/skills/build/security.md`, and on a retry the failure lines from step 5. On anything but `BUILD ... done` go to 7.
 3. **Verify**: spawn `verifier` with the ticket path and three commands: guard `python3 ${CLAUDE_PLUGIN_ROOT}/tools/guard_diff.py <ticket path>`, run_verb `python3 ${CLAUDE_PLUGIN_ROOT}/tools/run_verb.py`, smoke `python3 ${CLAUDE_PLUGIN_ROOT}/tools/smoke.py --ticket <id>`. `clarification` -> 7.
-4. **Break** (only if verify passed): spawn `breaker` with the ticket path and the `CHANGED:` list. Append its lines under the ticket's latest `## Verify`. Each `BREAK` fails unless the ticket rules it out; `OUT` is report only. A BREAK that shows a missing requirement, not a code bug -> 7 as clarification.
+4. **Review** (only if verify passed): `python3 ${CLAUDE_PLUGIN_ROOT}/tools/reviews.py select <ticket path> --changed <CHANGED list>` prints `REVIEWERS <id>: ...`. Spawn all listed agents in one message (fresh context each; the `breaker` gets the ticket path and the `CHANGED:` list, the others the same). Write each reply verbatim to `.claude/workflow-state/reviews/<id>/<agent>.txt`, then run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/reviews.py merge <ticket path> <that dir> --expect <reviewers>`. Never filter findings yourself.
+   - `REVIEW <id>: validate`: spawn one `finding-validator` per `VALIDATE P1 <path>:<line> ...` line (parallel; ticket path + that line), append the replies verbatim to `validations.txt`, and run merge again.
+   - Append the merge output (every `FINDING`, `MISSING`, `MALFORMED` and `REVIEW` line) under the ticket's latest `## Verify`, and add the P2/P3 items to the `## Review` list in step 6. Only `REVIEW <id>: fail` blocks: P1 findings, a missing or malformed reply, and every breaker `BREAK`. A BREAK that shows a missing requirement, not a code bug -> 7 as clarification.
 5. **Fail**: set `status: building`, record `fix round <n>` under `## Verify`, and go to 2 with the failing lines. After `max_fix_rounds` failed rounds, stop at 7 with the latest failures.
 6. **Pass**:
    - Append `## Review` to the ticket: max 6 lines, highest risk first, each `file:line - why look`. Draw from `risk:` areas, layer-crossing imports or invariants (`docs/architecture.md`), `Least sure about`, off-plan edits, budget overruns, new dependencies, changed logic no test reaches. Use `git diff --stat` and the verifier's CHANGED list; read only those hunks.

@@ -5,6 +5,7 @@
 
 Refuses (exit 1, one REASON line each) when:
   - the latest `## Verify` has no RESULT lines, or any that isn't pass;
+  - the latest `## Verify` has no `REVIEW <id>: pass` line, or still holds a `FINDING P1`;
   - a harness test verb (`gate_verbs`, default test + e2e) has no run_verb.py record for this ticket, or its
     latest record isn't `pass` (unmatched error lines count as failure), or code changed since that run;
   - `smoke:` is configured and the latest smoke run isn't a fresh pass; or the ticket added an app entry
@@ -36,7 +37,8 @@ CHECK = re.compile(r"\bcheck (that|the|whether|if|it)\b|\bverify (that|the|wheth
                    re.IGNORECASE)
 ACCEPTED = re.compile(r"\[accepted by user [^\]]+\]", re.IGNORECASE)
 TRIAGED = re.compile(r"->\s*(T\d{3,})\b")
-QUIET = re.compile(r"^\s*(RESULT \S+: pass|HELD\b|OUT\b|ALLOWED |RUN \S+: pass|SMOKE \S+: pass|SHOT |LOOKED |fix round)")
+QUIET = re.compile(r"^\s*(RESULT \S+: pass|HELD\b|OUT\b|ALLOWED |RUN \S+: pass|SMOKE \S+: pass|SHOT |LOOKED |fix round|"
+                   r"FINDING P[23]\b|REVIEWED? \S+: )")
 APP_ENTRY = re.compile(r"(^|/)index\.html$")
 
 
@@ -66,6 +68,11 @@ def check(root, ticket):
     if not res:
         out.append("latest ## Verify has no RESULT lines")
     out += [f"RESULT {sid}: {r}" for sid, r in res if r.lower() != "pass"]
+
+    reviews = re.findall(r"^REVIEW \S+: (\w+)", verify, re.MULTILINE)
+    if not reviews or reviews[-1] != "pass":
+        out.append(f"no `REVIEW {tid}: pass` in the latest ## Verify: run the review fan-out (tools/reviews.py merge)")
+    out += [f"unresolved {ln.strip()}" for ln in verify.splitlines() if re.match(r"\s*FINDING P1\b", ln)]
 
     verbs = h.get("verbs") or {}
     for v in h.get("gate_verbs") or [v for v in ("test", "e2e") if v in verbs]:

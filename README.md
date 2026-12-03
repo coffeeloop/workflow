@@ -270,15 +270,19 @@ It passes paths and result lines between the agents, never an agent's reasoning.
    An error line in a passing run (a browser `console.error`, a dev server's 504) fails verify; it is never a note.
    It builds the app and loads the built site in a browser with `tools/smoke.py`, if `smoke:` is configured.
    It runs the configured `checks` and writes `RESULT`, `RUN`, `SMOKE`, and `SHOT` lines under `## Verify <date>`.
-3. **Breaker** (Sonnet, fresh context).
-   It probes edge cases that the acceptance tests miss.
+3. **Reviewers** (Sonnet, fresh context each, in parallel).
+   The breaker probes edge cases that the acceptance tests miss.
+   The `quality-reviewer` checks the diff for rule violations, ignored reuse, duplication, dead code and swallowed errors.
+   `tools/reviews.py` selects the reviewers and merges their replies into one deduped, ranked list.
+   Each P1 is confirmed by a separate `finding-validator` agent; only a confirmed P1 or a `BREAK` blocks.
+   P2 and P3 findings go to the `## Review` list and never block.
 4. **Fix rounds.**
-   A failed verify or a `BREAK` sends the failure lines back to a new builder.
+   A failed verify, a confirmed P1 or a `BREAK` sends the failure lines back to a new builder.
    After `max_fix_rounds` (default 2), the pipeline stops and shows you the failures.
 5. **Pass.**
    The pipeline writes a risk-ranked `## Review` list of `file:line` items to the ticket.
    It runs the done gate (`tools/gate.py`). A hook runs it again when the ticket is set to `done` and sets the status back if it fails.
-   The gate refuses `done` without fresh test and smoke evidence, while the Review or Verify reports an error, or while it leaves something to check that has no backlog row.
+   The gate refuses `done` without `REVIEW <id>: pass`, without fresh test and smoke evidence, while the Review or Verify reports an error, or while it leaves something to check that has no backlog row.
    For a ticket with `ui: true`, it shows you the smoke screenshot and asks "Looks right?" before merging.
    It sets the ticket and backlog row to `done`.
    With `auto_ship: true` (the default), it runs `/ship`.
@@ -366,7 +370,7 @@ Ticket frontmatter uses these statuses:
 | `draft` | The ticket is not approved. |
 | `ready` | Assumptions and tests are approved. |
 | `building` | The builder agent is working, or a fix round is due. |
-| `verifying` | The verifier and breaker agents are checking the change. |
+| `verifying` | The verifier and review agents are checking the change. |
 | `done` | Verification passed; the change is shipped or ready for `/ship`. |
 | `stuck` | The same failure returned after a ticket fix. |
 
@@ -665,8 +669,9 @@ The repository has these main components:
 | Path | Purpose |
 | --- | --- |
 | `skills/` | Slash-command instructions |
-| `agents/` | Builder, verifier, breaker, base-validator, retro, and read-only explore agents |
+| `agents/` | Builder, verifier, breaker, quality-reviewer, finding-validator, base-validator, retro, and read-only explore agents |
 | `hooks/` | Tool guards and session hooks |
+| `tools/reviews.py` | Review selection, merge, dedupe and P1 gate |
 | `tools/guard_diff.py` | Diff and test-theater guard |
 | `tools/run_verb.py` | Runs a harness verb with its full log; error lines in a passing run fail |
 | `tools/smoke.py`, `tools/smoke.mjs` | Builds and loads the built site in a browser; screenshots |
