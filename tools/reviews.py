@@ -13,6 +13,7 @@ Reply contract: reviewers send `FINDING P<1|2|3> <path>:<line> <text>` lines and
 """
 import argparse
 import fnmatch
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -26,6 +27,11 @@ FINDING = re.compile(r"^FINDING P([123]) (\S+:\d+) (.*\S)\s*$")
 VERDICT = re.compile(r"^(CONFIRMED|REJECTED) (\S+:\d+)\b")
 
 
+def norm_key(key):
+    path, _, line = key.rpartition(":")
+    return f"{posixpath.normpath(path)}:{line}"
+
+
 def select(changed):
     return [n for n, when in REGISTRY if changed and (when is None or any(
         fnmatch.fnmatch(f, g) for f in changed for g in when))]
@@ -34,16 +40,19 @@ def select(changed):
 def read_reply(path, name):
     """-> (findings [(prio, key, text)], breaks [text], malformed [line], done)."""
     findings, breaks, bad, done = [], [], [], False
-    term = re.compile(r"^HELD \d+\b" if name == "breaker" else rf"^REVIEWED {re.escape(name)}: \d+ findings?\b")
-    for ln in path.read_text().splitlines():
-        ln = ln.strip()
-        if term.match(ln):
-            done = True
-        elif ln.startswith("FINDING"):
+    term = re.compile(r"^HELD (\d+)\b" if name == "breaker" else rf"^REVIEWED {re.escape(name)}: (\d+) findings?\b")
+    claimed = None
+    for ln in path.read_text(encoding="utf-8-sig").splitlines():
+        ln = ln.strip().lstrip("\ufeff")
+        if m := term.match(ln):
+            done, claimed = True, int(m.group(1))
+        elif ln.upper().startswith("FINDING"):
             m = FINDING.match(ln)
-            findings.append((int(m.group(1)), m.group(2), m.group(3))) if m else bad.append(ln)
-        elif name == "breaker" and ln.startswith("BREAK "):
-            breaks.append(ln[6:])
+            findings.append((int(m.group(1)), norm_key(m.group(2)), m.group(3))) if m else bad.append(ln)
+        elif name == "breaker" and (ln == "BREAK" or ln.startswith("BREAK ")):
+            breaks.append(ln[5:].strip() or "(no detail)")
+    if name != "breaker" and done and claimed != len(findings) + len(bad):
+        bad.append(f"count: said {claimed}, found {len(findings) + len(bad)}")
     return findings, breaks, bad, done
 
 
@@ -71,7 +80,7 @@ def merge(tid, rdir, expect):
     vf = Path(rdir) / "validations.txt"
     for ln in vf.read_text().splitlines() if vf.exists() else []:
         if m := VERDICT.match(ln.strip()):
-            verdicts[m.group(2)] = m.group(1)
+            verdicts[norm_key(m.group(2))] = m.group(1)
     rows, pending = [], False
     for key, items in found.items():
         brk = key.startswith("break:")

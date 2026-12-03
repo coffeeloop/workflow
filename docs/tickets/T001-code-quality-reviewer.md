@@ -1,7 +1,7 @@
 ---
 id: T001
 epic: E00
-status: building
+status: verifying
 ui: false
 depends_on: []
 risk: [input]     # parses agent replies
@@ -145,3 +145,7 @@ BREAK count unchecked: `REVIEWED <name>: <n> findings` count never compared with
 BREAK path normalization: `./a.py:10` and `a.py:10` not deduped; CONFIRMED a.py:10 doesn't match ./a.py:10 (A6 key is path:line)
 HELD 5
 fix round 1
+
+Fix round 1: lowercase/BOM FINDING now MALFORMED, bare BREAK counted, REVIEWED count checked, paths normalized.
+Least sure about:
+- tools/reviews.py:44 count check treats MALFORMED lines as findings in the tally
