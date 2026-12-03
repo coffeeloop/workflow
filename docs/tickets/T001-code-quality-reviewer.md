@@ -149,3 +149,20 @@ fix round 1
 Fix round 1: lowercase/BOM FINDING now MALFORMED, bare BREAK counted, REVIEWED count checked, paths normalized.
 Least sure about:
 - tools/reviews.py:44 count check treats MALFORMED lines as findings in the tally
+
+## Verify 2026-12-02 (after fix round 1)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+Evidence: unittest discover tests -> Ran 86 tests, OK; uvx ruff check . -> All checks passed!; no error lines.
+Guard: 0 fail, 1 warn. WARN .claude/github-project.json: not in ## Files.
+Checks: sast/boundaries/dupes/mutate not configured (empty), skipped.
+OUT empty --expect: merge with no reviewers -> REVIEW pass; ruled out by S1 (no changed files = no reviewers = pass)
+BREAK key normalization: `FINDING P1 a.py:010` + `CONFIRMED a.py:10` -> expected confirmed vs actual stays VALIDATE (line number not int-normalized)
+BREAK pseudo-key collision: `FINDING P1 break:1 x` (path named "break") -> expected needs validation (A4) vs actual treated as BREAK, fails without validation
+BREAK verdict ordering: validations `CONFIRMED a.py:1` then `REJECTED a.py:1 no` -> expected fail-safe (confirmed wins) vs actual last-wins, P1 dropped, REVIEW pass
+HELD 6
