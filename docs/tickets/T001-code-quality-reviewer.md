@@ -19,12 +19,12 @@ first new reviewer, `quality-reviewer`, built on Anthropic's code-review method.
 
 ## Assumptions
 - [x] A1 Order: verifier stays a sequential pass/fail gate; then all selected reviewers run in parallel (one message, fresh context each). The breaker joins the fan-out unchanged (same prompt, same BREAK/HELD/OUT reply).
-- [x] A2 Reviewer reply contract: zero or more `FINDING P<1|2|3> <path>:<line> <text>` lines, then a last line `REVIEWED <name>: <n> findings`. Other lines are ignored. The breaker keeps its own format: `BREAK ...` = confirmed P1 (probe evidence), `HELD <n>` = done marker, `OUT ...` = ignored.
+- [x] A2 Reviewer reply contract: zero or more `FINDING P<1|2|3> <path>:<line> <text>` lines, then a last line `REVIEWED <name>: <n> findings`. The breaker keeps its own format: `BREAK ...` = confirmed P1 (probe evidence), `HELD <n>` = done marker, `OUT ...` = ignored. Strict parsing (revised after 3 breaker rounds): a line whose first word, after stripping markdown decoration (`-*>#`_` and spaces) and a trailing colon, is `finding` or `break` in any case, but which doesn't match the exact format, is `MALFORMED <name>: <line>` and fails the review. Other prose lines are still ignored. A reply file that can't be decoded as UTF-8 is `MALFORMED <name>: unreadable`, never a traceback.
 - [x] A3 Only P1 blocks. P1 = must fix, sends the build back to the builder as a fix round (counts toward `max_fix_rounds`). P2/P3 are recorded under `## Verify` and fed into the `## Review` look list; they never block.
 - [x] A4 Every non-breaker P1 is checked by a separate `finding-validator` agent (one per P1, in parallel) before it counts. Replies: `CONFIRMED <path>:<line>` or `REJECTED <path>:<line> <reason>`. A rejected P1 is dropped; P2/P3 are not validated.
 - [x] A5 The orchestrator writes each agent reply verbatim to `.claude/workflow-state/reviews/<id>/<agent>.txt` (validator replies appended to `validations.txt`) and runs `tools/reviews.py`; it never filters findings itself.
 - [x] A6 Dedupe key is `<path>:<line>`. Same key from several reviewers -> one line, highest priority wins, all reviewer names listed. BREAK lines have no file:line and are never deduped.
-- [x] A7 The done gate now requires `REVIEW <id>: pass` in the latest `## Verify`. Tickets verified before this version need one re-verify (acceptable: no in-flight tickets).
+- [x] A7 The done gate now requires `REVIEW <id>: pass` with the ticket's own id (another id doesn't count) in the latest `## Verify`. Tickets verified before this version need one re-verify (acceptable: no in-flight tickets).
 - [x] A8 `quality-reviewer` (Sonnet, effort medium) scope: project-rule compliance (CLAUDE.md / docs/architecture.md, quoting the exact rule), DRY: ignored `## Reuse` entries, new code duplicating an existing helper, and repeated logic within the diff itself (copy-pasted blocks that should be one function), mismatch with the surrounding code's patterns, dead/unused code added by the diff, swallowed errors / silent fallbacks, unrequested scope beyond the ticket. Not in scope (owned elsewhere): functional bugs (verifier/breaker), security, lint/format, pre-existing issues, style nitpicks.
 - [x] A9 `quality-reviewer` method taken from Anthropic's `code-review` command and `pr-review-toolkit` `code-reviewer` agent: 0-100 confidence, report only >= 80, their false-positive list (pre-existing, linter-catchable, pedantic, explicitly silenced, looks-wrong-but-correct), diff-only scope. Priority: P1 = quoted rule violation, or ignored `## Reuse` / duplicated existing helper; P2 also covers duplication within the diff; P2 = pattern mismatch, swallowed error, dead code; P3 = minor. Source files: `~/.claude/plugins/marketplaces/claude-plugins-official/plugins/{code-review/commands/code-review.md,pr-review-toolkit/agents/code-reviewer.md}` (adapt, don't copy verbatim; keep the agent under ~40 lines).
 - [x] A10 `finding-validator` (Sonnet) gets one finding plus the ticket path, reads only the cited code and rule, and must reply CONFIRMED only when it can point to the exact line and rule/helper; when unsure, REJECTED.
@@ -37,6 +37,7 @@ first new reviewer, `quality-reviewer`, built on Anthropic's code-review method.
 - breaker BREAK without file:line -> S4
 - a selected reviewer's reply missing, or missing its `REVIEWED`/`HELD` terminator -> S5
 - malformed FINDING (bad priority, no `:line`) -> S5
+- FINDING/BREAK written with a colon, bullet, bold or other case; undecodable reply bytes; another ticket's REVIEW line -> S8
 - finding text containing "make sure"/"verify that" tripping the gate's CHECK rule -> S6
 - concurrent writes to the reviews dir -> out of scope: the orchestrator writes each file after its agent returns
 - unauthorized -> out of scope: local CLI, no auth surface
@@ -108,6 +109,16 @@ Scenario: S7 Ledger counts review agents
   When the ledger scans them
   Then those calls are attributed to step `review`, and a `REVIEWED quality-reviewer: 2 findings` reply records result `review`
   Fails if: they land in another step or are dropped from the ticket's totals
+
+Scenario: S8 Strict parsing and own-id gate
+  Given a quality-reviewer reply with `- FINDING P1 a.py:1 x`, or `**FINDING P1 a.py:1 x**`, or `finding P1 a.py:1 x`, plus `REVIEWED quality-reviewer: 0 findings`
+  Or a breaker reply with `BREAK: empty -> x vs y` or `Break empty` plus `HELD 1`
+  Or a quality-reviewer.txt containing the bytes `\xff\xfe`
+  When merge runs
+  Then each case prints a `MALFORMED <name>: ` line and `REVIEW <id>: fail`, exits 1, with no traceback
+  And a prose line such as `This could break callers.` in a reply is ignored (no MALFORMED)
+  And gate.py on T001 refuses when the only review line is `REVIEW T999: pass`
+  Fails if: any variant yields REVIEW pass, the tool crashes, prose mentioning "break" fails the review, or another ticket's REVIEW line satisfies the gate
 
 ## Base validation
 TEST SHA: 38898d22cf16ee27451ce13ab4c7f70da50bcc4a
@@ -186,4 +197,4 @@ BREAK non-UTF8 reply: `\xff\xfe` bytes in quality-reviewer.txt -> expected MALFO
 BREAK gate review id: gate.py:72 accepts `REVIEW \S+: pass` for any id; `REVIEW T999: pass` satisfies T001's gate
 HELD 5
 
-[CLARIFICATION NEEDED] A2 says unrecognized lines are ignored, so every new spelling of FINDING/BREAK (colon, bullet, bold, case) passes silently. Three breaker rounds have found a new variant each time. Proposed A2 change: any line containing `finding` or `break` (case-insensitive) as a word that doesn't parse exactly is MALFORMED -> review fails. Plus: gate must match the ticket's own id; unreadable reply files -> MALFORMED, not a traceback.
+[CLARIFICATION RESOLVED 2026-12-02] A2 made strict, A7 own id, S8 added.
