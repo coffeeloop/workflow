@@ -29,7 +29,7 @@ VERDICT = re.compile(r"^(CONFIRMED|REJECTED) (\S+:\d+)\b")
 
 def norm_key(key):
     path, _, line = key.rpartition(":")
-    return f"{posixpath.normpath(path)}:{line}"
+    return f"{posixpath.normpath(path)}:{int(line)}"
 
 
 def select(changed):
@@ -75,15 +75,17 @@ def merge(tid, rdir, expect):
         for prio, key, text in findings:
             found.setdefault(key, []).append((prio, name, text))
         for text in breaks:
-            found.setdefault(f"break:{len(found)}", []).append((1, name, text))
+            found.setdefault((len(found),), []).append((1, name, text))
     verdicts = {}
     vf = Path(rdir) / "validations.txt"
     for ln in vf.read_text().splitlines() if vf.exists() else []:
         if m := VERDICT.match(ln.strip()):
-            verdicts[norm_key(m.group(2))] = m.group(1)
+            k = norm_key(m.group(2))
+            if verdicts.get(k) != "CONFIRMED":  # fail-safe: confirmed wins
+                verdicts[k] = m.group(1)
     rows, pending = [], False
     for key, items in found.items():
-        brk = key.startswith("break:")
+        brk = isinstance(key, tuple)
         if not brk and verdicts.get(key) == "REJECTED":
             items = [i for i in items if i[0] != 1]
         elif not brk and any(i[0] == 1 for i in items) and verdicts.get(key) != "CONFIRMED":
