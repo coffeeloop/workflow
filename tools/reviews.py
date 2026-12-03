@@ -24,6 +24,7 @@ import wflib as wf
 # (name, `when` globs or None = always). Later tickets add one reviewer each.
 REGISTRY = [("breaker", None), ("quality-reviewer", None)]
 FINDING = re.compile(r"^FINDING P([123]) (\S+:\d+) (.*\S)\s*$")
+DECOR = "-*>#`_ \t"
 VERDICT = re.compile(r"^(CONFIRMED|REJECTED) (\S+:\d+)\b")
 
 
@@ -42,15 +43,24 @@ def read_reply(path, name):
     findings, breaks, bad, done = [], [], [], False
     term = re.compile(r"^HELD (\d+)\b" if name == "breaker" else rf"^REVIEWED {re.escape(name)}: (\d+) findings?\b")
     claimed = None
-    for ln in path.read_text(encoding="utf-8-sig").splitlines():
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return findings, breaks, ["unreadable"], True
+    for ln in text.splitlines():
         ln = ln.strip().lstrip("\ufeff")
+        words = ln.strip(DECOR).split(None, 1)
+        word = words[0].rstrip(":").lower() if words else ""
         if m := term.match(ln):
             done, claimed = True, int(m.group(1))
-        elif ln.upper().startswith("FINDING"):
+        elif word == "finding":
             m = FINDING.match(ln)
             findings.append((int(m.group(1)), norm_key(m.group(2)), m.group(3))) if m else bad.append(ln)
-        elif name == "breaker" and (ln == "BREAK" or ln.startswith("BREAK ")):
-            breaks.append(ln[5:].strip() or "(no detail)")
+        elif word == "break":
+            if name == "breaker" and (ln == "BREAK" or ln.startswith("BREAK ")):
+                breaks.append(ln[5:].strip() or "(no detail)")
+            else:
+                bad.append(ln)
     if name != "breaker" and done and claimed != len(findings) + len(bad):
         bad.append(f"count: said {claimed}, found {len(findings) + len(bad)}")
     return findings, breaks, bad, done
@@ -78,7 +88,7 @@ def merge(tid, rdir, expect):
             found.setdefault((len(found),), []).append((1, name, text))
     verdicts = {}
     vf = Path(rdir) / "validations.txt"
-    for ln in vf.read_text().splitlines() if vf.exists() else []:
+    for ln in vf.read_text(encoding="utf-8", errors="replace").splitlines() if vf.exists() else []:
         if m := VERDICT.match(ln.strip()):
             k = norm_key(m.group(2))
             if verdicts.get(k) != "CONFIRMED":  # fail-safe: confirmed wins

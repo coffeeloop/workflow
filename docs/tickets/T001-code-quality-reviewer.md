@@ -1,7 +1,7 @@
 ---
 id: T001
 epic: E00
-status: ready
+status: verifying
 ui: false
 depends_on: []
 risk: [input]     # parses agent replies
@@ -200,3 +200,9 @@ BREAK gate review id: gate.py:72 accepts `REVIEW \S+: pass` for any id; `REVIEW 
 HELD 5
 
 [CLARIFICATION RESOLVED 2026-12-02] A2 made strict, A7 own id, S8 added.
+
+## Build notes (revision: strict parsing, own-id gate)
+Least sure about:
+- tools/reviews.py:51 any line whose first decorated word is `break` in a non-breaker reply, or a prose line starting with "Break", is MALFORMED (per A2).
+- tools/reviews.py:46 undecodable reply returns done=True so only `unreadable` is reported, no extra MISSING.
+- Lint: RUF100 on locked tests/test_reviews_strict.py:8 (unused noqa) is not fixable by the builder.
