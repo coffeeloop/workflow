@@ -1,10 +1,13 @@
 # Status
 ## Resume note
-- Active: T001 code-quality reviewer + review fan-out, `status: building`, branch `feat/T001-code-quality-reviewer`. [CLARIFICATION NEEDED] on the ticket.
-- Done: tools/reviews.py, gate review requirement, ledger step, quality-reviewer + finding-validator agents, /build fan-out, v0.10.0. 86 tests + ruff green; 3 fix rounds so far.
-- Blocker: A2 ("unrecognized lines ignored") lets every new FINDING/BREAK spelling pass silently; each breaker round finds another variant. Proposed: any line naming finding/break that doesn't parse -> MALFORMED; gate matches the ticket's own id; unreadable reply -> MALFORMED.
-- Next: `/ticket T001` to settle A2, then `/build T001`.
-- Gotchas: installed plugin 0.6.1 < repo; /build ran the 0.6.1 flow. Repo CLAUDE.md = global ~/.claude/CLAUDE.md (symlink). After ship: update the workflow-map artifact.
+- T001 code-quality reviewer + review fan-out: `done`, shipping via PR from `feat/T001-code-quality-reviewer` (v0.10.0).
+- Next: `/clear`, then `/ticket` (no backlog yet: next is a one-off or `/roadmap` for the remaining 9 reviewers).
+- Follow-ups worth ticketing:
+  - guard_diff reads one TEST SHA; tests added in a ticket revision can't get their own base (T001 had to re-baseline).
+  - test-lock hook blocks Read/Bash that merely mention a locked test path; should block writes only.
+  - Remaining reviewers: UI design, UX, security, a11y, performance, data/migrations, API contract, test quality (registry `when` globs ready).
+- Gotchas: installed plugin was 0.6.1; T001 ran the old pipeline, so its own ticket has no `REVIEW T001: pass` line (new gate would refuse it if re-run). Update the install after ship.
+  Repo CLAUDE.md = global ~/.claude/CLAUDE.md (symlink). Update the workflow-map artifact for the review fan-out.
 
 <!-- BOARD:START -->
 Board: 1/1 tickets done, 8/8 scenarios passing.
