@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_reviews import TICKET, TICKET_REL, Repo  # noqa: E402
+from test_reviews import TICKET, TICKET_REL, Repo
 
 OK_REVIEWED = "REVIEWED quality-reviewer: 0 findings\n"
 
