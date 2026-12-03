@@ -1,0 +1,121 @@
+---
+id: T001
+epic: E00
+status: ready
+ui: false
+depends_on: []
+risk: [input]     # parses agent replies
+---
+## Goal
+After the verifier passes, /build fans out to review agents in parallel instead of running the breaker alone.
+This ticket adds the plumbing (select reviewers, merge/dedupe/rank findings, validate P1s, gate on them) and the
+first new reviewer, `quality-reviewer`, built on Anthropic's code-review method. Later tickets add one reviewer each.
+
+## Out of scope
+- The other 9 reviewers (UI design, UX, security, a11y, performance, data, API contract, test quality).
+- Conditional (glob-routed) reviewers: the registry supports a `when` glob list, but nothing uses one yet.
+- Posting review comments to GitHub PRs.
+- Changing the verifier or what the breaker probes.
+
+## Assumptions
+- [x] A1 Order: verifier stays a sequential pass/fail gate; then all selected reviewers run in parallel (one message, fresh context each). The breaker joins the fan-out unchanged (same prompt, same BREAK/HELD/OUT reply).
+- [x] A2 Reviewer reply contract: zero or more `FINDING P<1|2|3> <path>:<line> <text>` lines, then a last line `REVIEWED <name>: <n> findings`. Other lines are ignored. The breaker keeps its own format: `BREAK ...` = confirmed P1 (probe evidence), `HELD <n>` = done marker, `OUT ...` = ignored.
+- [x] A3 Only P1 blocks. P1 = must fix, sends the build back to the builder as a fix round (counts toward `max_fix_rounds`). P2/P3 are recorded under `## Verify` and fed into the `## Review` look list; they never block.
+- [x] A4 Every non-breaker P1 is checked by a separate `finding-validator` agent (one per P1, in parallel) before it counts. Replies: `CONFIRMED <path>:<line>` or `REJECTED <path>:<line> <reason>`. A rejected P1 is dropped; P2/P3 are not validated.
+- [x] A5 The orchestrator writes each agent reply verbatim to `.claude/workflow-state/reviews/<id>/<agent>.txt` (validator replies appended to `validations.txt`) and runs `tools/reviews.py`; it never filters findings itself.
+- [x] A6 Dedupe key is `<path>:<line>`. Same key from several reviewers -> one line, highest priority wins, all reviewer names listed. BREAK lines have no file:line and are never deduped.
+- [x] A7 The done gate now requires `REVIEW <id>: pass` in the latest `## Verify`. Tickets verified before this version need one re-verify (acceptable: no in-flight tickets).
+- [x] A8 `quality-reviewer` (Sonnet, effort medium) scope: project-rule compliance (CLAUDE.md / docs/architecture.md, quoting the exact rule), DRY: ignored `## Reuse` entries, new code duplicating an existing helper, and repeated logic within the diff itself (copy-pasted blocks that should be one function), mismatch with the surrounding code's patterns, dead/unused code added by the diff, swallowed errors / silent fallbacks, unrequested scope beyond the ticket. Not in scope (owned elsewhere): functional bugs (verifier/breaker), security, lint/format, pre-existing issues, style nitpicks.
+- [x] A9 `quality-reviewer` method taken from Anthropic's `code-review` command and `pr-review-toolkit` `code-reviewer` agent: 0-100 confidence, report only >= 80, their false-positive list (pre-existing, linter-catchable, pedantic, explicitly silenced, looks-wrong-but-correct), diff-only scope. Priority: P1 = quoted rule violation, or ignored `## Reuse` / duplicated existing helper; P2 also covers duplication within the diff; P2 = pattern mismatch, swallowed error, dead code; P3 = minor. Source files: `~/.claude/plugins/marketplaces/claude-plugins-official/plugins/{code-review/commands/code-review.md,pr-review-toolkit/agents/code-reviewer.md}` (adapt, don't copy verbatim; keep the agent under ~40 lines).
+- [x] A10 `finding-validator` (Sonnet) gets one finding plus the ticket path, reads only the cited code and rule, and must reply CONFIRMED only when it can point to the exact line and rule/helper; when unsure, REJECTED.
+- [x] A11 Version bump to 0.10.0; README map + /build step text updated. Agent prompt quality is not unit-tested; it is checked by the first real /build run (this ticket's own review step uses the new pipeline only after it ships).
+
+## Edge cases
+- no changed files -> S1 (no reviewers, pass)
+- same file:line from two reviewers -> S2
+- P1 not yet validated / validation for an unknown key -> S3
+- breaker BREAK without file:line -> S4
+- a selected reviewer's reply missing, or missing its `REVIEWED`/`HELD` terminator -> S5
+- malformed FINDING (bad priority, no `:line`) -> S5
+- finding text containing "make sure"/"verify that" tripping the gate's CHECK rule -> S6
+- concurrent writes to the reviews dir -> out of scope: the orchestrator writes each file after its agent returns
+- unauthorized -> out of scope: local CLI, no auth surface
+
+## Files
+budget: 400
+- tools/reviews.py (new)
+- tools/gate.py
+- tools/ledger.py
+- agents/quality-reviewer.md (new)
+- agents/finding-validator.md (new)
+- skills/build/SKILL.md
+- README.md
+- .claude-plugin/plugin.json
+
+## Reuse
+- tools/wflib.py `parse()`, `sections()`, `harness()`, `state_dir()` -> use for ticket id, Verify section, state dir
+- tools/gate.py:43 `last_section()` -> reuse for latest `## Verify`; `QUIET` regex -> extend for `FINDING P2|P3`, `REVIEW ...: pass`, `REVIEWED`
+- tools/ledger.py:34 `STEP_OF_AGENT`, :116 `agent_result()` -> extend, don't fork
+- skills/build/SKILL.md step 4 (breaker) -> becomes the fan-out step
+
+## Dependencies
+none
+
+## Scenarios
+Scenario: S1 Select the always-on reviewers
+  Given a ticket and a non-empty list of changed files
+  When `reviews.py select <ticket> --changed <files>` runs
+  Then it prints `REVIEWERS <id>: breaker quality-reviewer` and exits 0
+  And with no changed files it prints `REVIEWERS <id>: none`
+  Fails if: a reviewer is missing from the list, or reviewers are selected when nothing changed
+
+Scenario: S2 Merge ranks and dedupes findings
+  Given reply files where quality-reviewer reports `P2 a.py:10` and `P3 b.py:5`, and another reviewer reports `P1 a.py:10` (already CONFIRMED)
+  When `reviews.py merge <ticket> <dir> --expect <reviewers>` runs
+  Then output lists one line for `a.py:10` as P1 naming both reviewers, then `b.py:5` as P3, in P1 -> P3 order
+  Fails if: a.py:10 appears twice, keeps the lower priority, drops a reviewer name, or order isn't by priority
+
+Scenario: S3 P1 needs validation before it blocks
+  Given quality-reviewer reports `FINDING P1 a.py:10 ...`
+  When merge runs with no validations -> it prints `VALIDATE P1 a.py:10 ...`, `REVIEW <id>: validate`, exits 2
+  When `validations.txt` has `CONFIRMED a.py:10` -> `FINDING P1 a.py:10 ...`, `REVIEW <id>: fail`, exits 1
+  When it has `REJECTED a.py:10 <reason>` -> the P1 is gone, `REVIEW <id>: pass`, exits 0
+  And a CONFIRMED/REJECTED line for a key no reviewer reported changes nothing
+  Fails if: an unvalidated or rejected P1 fails the review, or a confirmed one passes
+
+Scenario: S4 Breaker BREAK lines are confirmed P1s
+  Given the breaker reply has one `BREAK empty name: "" -> error vs crash` line and `HELD 3`
+  When merge runs
+  Then it prints a P1 line naming the breaker with the BREAK text and `REVIEW <id>: fail`, without asking for validation
+  And a breaker reply with only `OUT ...` and `HELD 2` lines adds no finding
+  Fails if: BREAK needs validation, is dropped, or OUT counts as a finding
+
+Scenario: S5 Missing or malformed output never passes silently
+  Given `--expect breaker quality-reviewer` and no quality-reviewer.txt, or one without a `REVIEWED` line, or one with `FINDING P7 a.py ...`
+  When merge runs
+  Then it prints `MISSING quality-reviewer` or `MALFORMED quality-reviewer: <line>` and `REVIEW <id>: fail`, exits 1
+  Fails if: any of these yields `REVIEW <id>: pass`
+
+Scenario: S6 Done gate enforces the review
+  Given a ticket whose latest `## Verify` passes every existing gate check
+  When gate.py runs
+  Then it refuses (REASON) when there is no `REVIEW <id>: pass` line, or when a `FINDING P1` line is present
+  And `FINDING P2 a.py:1 (quality-reviewer) make sure the helper is reused` lines plus `REVIEW <id>: pass` give `GATE <id>: pass`
+  Fails if: a ticket without a passing review, or with a P1, gets `GATE pass`; or a P2/P3 line trips the gate
+
+Scenario: S7 Ledger counts review agents
+  Given transcripts with `quality-reviewer` and `finding-validator` subagent calls for T001
+  When the ledger scans them
+  Then those calls are attributed to step `review`, and a `REVIEWED quality-reviewer: 2 findings` reply records result `review`
+  Fails if: they land in another step or are dropped from the ticket's totals
+
+## Base validation
+TEST SHA: 38898d22cf16ee27451ce13ab4c7f70da50bcc4a
+TESTS: tests/test_reviews.py
+RESULT S1: fail   (base; expected: reviewers not selected, tool missing)
+RESULT S2: fail   (base; expected: a.py:10 not merged, tool missing)
+RESULT S3: fail   (base; expected: no validate/fail/pass handling, tool missing)
+RESULT S4: fail   (base; expected: BREAK not turned into P1, tool missing)
+RESULT S5: fail   (base; expected: missing/malformed output not reported, tool missing)
+RESULT S6: fail   (base; expected: gate passes without REVIEW line / with P1; P2 "make sure" line trips CHECK)
+RESULT S7: fail   (base; expected: agents land in step quality-reviewer, not review; no result)
