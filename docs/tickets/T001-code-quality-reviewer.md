@@ -167,3 +167,23 @@ BREAK pseudo-key collision: `FINDING P1 break:1 x` (path named "break") -> expec
 BREAK verdict ordering: validations `CONFIRMED a.py:1` then `REJECTED a.py:1 no` -> expected fail-safe (confirmed wins) vs actual last-wins, P1 dropped, REVIEW pass
 HELD 6
 fix round 2
+
+## Verify 2026-12-02 (after fix round 2)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+Evidence: unittest discover tests -> Ran 86 tests, OK; uvx ruff check . -> All checks passed!; no error lines. No typecheck verb in harness.
+Guard: 0 fail, 1 warn. WARN .claude/github-project.json: not in ## Files.
+CHANGED: .claude-plugin/plugin.json .claude/github-project.json README.md agents/finding-validator.md agents/quality-reviewer.md skills/build/SKILL.md tools/gate.py tools/ledger.py tools/reviews.py
+Checks: sast/boundaries/dupes/mutate not configured (empty), skipped.
+BREAK breaker format drift: `BREAK: empty -> x vs y` or `Break empty` + HELD 1 -> expected P1/fail (S5) vs actual REVIEW pass, BREAK ignored (tools/reviews.py:57)
+BREAK decorated finding: `- FINDING P1 a.py:1 x` or `**FINDING P1 ...**` + `REVIEWED quality-reviewer: 0 findings` -> expected MALFORMED/fail vs actual pass (reviews.py:53-55)
+BREAK non-UTF8 reply: `\xff\xfe` bytes in quality-reviewer.txt -> expected MALFORMED line vs actual UnicodeDecodeError traceback, no REVIEW line; validations.txt BOM drops first verdict (both fail safe)
+BREAK gate review id: gate.py:72 accepts `REVIEW \S+: pass` for any id; `REVIEW T999: pass` satisfies T001's gate
+HELD 5
+
+[CLARIFICATION NEEDED] A2 says unrecognized lines are ignored, so every new spelling of FINDING/BREAK (colon, bullet, bold, case) passes silently. Three breaker rounds have found a new variant each time. Proposed A2 change: any line containing `finding` or `break` (case-insensitive) as a word that doesn't parse exactly is MALFORMED -> review fails. Plus: gate must match the ticket's own id; unreadable reply files -> MALFORMED, not a traceback.
