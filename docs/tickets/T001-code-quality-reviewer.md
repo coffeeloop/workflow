@@ -1,7 +1,7 @@
 ---
 id: T001
 epic: E00
-status: verifying
+status: building
 ui: false
 depends_on: []
 risk: [input]     # parses agent replies
@@ -214,3 +214,21 @@ GUARD FAIL: the S8 acceptance test file changed since 38898d22 (read-only after 
 WARN .claude/github-project.json: not in ## Files
 WARN 440 changed lines in non-test files, budget 400
 CHANGED: .claude-plugin/plugin.json .claude/github-project.json README.md agents/finding-validator.md agents/quality-reviewer.md skills/build/SKILL.md tools/gate.py tools/ledger.py tools/reviews.py
+
+## Verify 2026-12-02 (re-baselined lock)
+GUARD: 0 fail, 0 warn (CHANGED list empty after re-baseline; changed vs 38898d2: .claude-plugin/plugin.json README.md agents/finding-validator.md agents/quality-reviewer.md skills/build/SKILL.md tools/gate.py tools/ledger.py tools/reviews.py)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+EVIDENCE tests.test_reviews: Ran 18, OK. Full suite (unittest discover tests): Ran 94, OK. uvx ruff check .: All checks passed. No typecheck configured.
+CHECKS sast/boundaries/dupes/mutate: not configured (empty), skipped.
+BREAK gate review line: `REVIEW T001: pass-not` -> expected not a pass vs actual accepted (tools/gate.py review regex has no end anchor)
+BREAK gate unresolved P1: `- FINDING P1 a.py:1 x` in ## Verify -> expected refused vs actual not matched by `^\s*FINDING P1\b`
+BREAK merge reply path is a directory: IsADirectoryError traceback vs expected MALFORMED <name>: unreadable, exit 1
+HELD 8
+fix round 1 (after strict revision)
