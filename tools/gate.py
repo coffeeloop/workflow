@@ -69,10 +69,10 @@ def check(root, ticket):
         out.append("latest ## Verify has no RESULT lines")
     out += [f"RESULT {sid}: {r}" for sid, r in res if r.lower() != "pass"]
 
-    reviews = re.findall(rf"^REVIEW {re.escape(tid)}: (\w+)", verify, re.MULTILINE)
+    reviews = re.findall(rf"^REVIEW {re.escape(tid)}: (\w+)[ \t]*$", verify, re.MULTILINE)
     if not reviews or reviews[-1] != "pass":
         out.append(f"no `REVIEW {tid}: pass` in the latest ## Verify: run the review fan-out (tools/reviews.py merge)")
-    out += [f"unresolved {ln.strip()}" for ln in verify.splitlines() if re.match(r"\s*FINDING P1\b", ln)]
+    out += [f"unresolved {ln.strip()}" for ln in verify.splitlines() if re.match(r"[\s>*`_-]*FINDING P1\b", ln)]
 
     verbs = h.get("verbs") or {}
     for v in h.get("gate_verbs") or [v for v in ("test", "e2e") if v in verbs]:

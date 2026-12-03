@@ -45,7 +45,7 @@ def read_reply(path, name):
     claimed = None
     try:
         text = path.read_bytes().decode("utf-8-sig")
-    except UnicodeDecodeError:
+    except (UnicodeDecodeError, OSError):
         return findings, breaks, ["unreadable"], True
     for ln in text.splitlines():
         ln = ln.strip().lstrip("\ufeff")
@@ -88,7 +88,7 @@ def merge(tid, rdir, expect):
             found.setdefault((len(found),), []).append((1, name, text))
     verdicts = {}
     vf = Path(rdir) / "validations.txt"
-    for ln in vf.read_text(encoding="utf-8", errors="replace").splitlines() if vf.exists() else []:
+    for ln in vf.read_text(encoding="utf-8", errors="replace").splitlines() if vf.is_file() else []:
         if m := VERDICT.match(ln.strip()):
             k = norm_key(m.group(2))
             if verdicts.get(k) != "CONFIRMED":  # fail-safe: confirmed wins
