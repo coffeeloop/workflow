@@ -1,7 +1,7 @@
 ---
 id: T001
 epic: E00
-status: building
+status: verifying
 ui: false
 depends_on: []
 risk: [input]     # parses agent replies
