@@ -1,0 +1,25 @@
+# Architecture
+Short, machine-checkable rules. /ticket and /build read this; after compaction the hook re-injects
+Layers, Invariants and Don't. Record the reasoning behind a rule in docs/decisions/, not here.
+
+## Layers
+Who may import whom, top to bottom. A layer may only import layers below it.
+- skills/*/SKILL.md, agents/*.md: prose; call tools by `python3 ${CLAUDE_PLUGIN_ROOT}/tools/<x>.py`, never inline logic
+- hooks/*.py: may import tools/wflib.py only
+- tools/*.py: CLI scripts; may import tools/wflib.py, not each other
+- tools/wflib.py: shared parsing (ticket frontmatter, sections, harness, git); imports stdlib only
+
+## Invariants
+- Python standard library only in hooks/ and tools/; tests use unittest, no third-party deps.
+- Tools print one result line per finding in a fixed `WORD <id>: value` / `REASON ...` style and use exit codes; skills parse those lines, not prose.
+- Agents get paths and result lines only, never another agent's reasoning.
+- Hooks must not fail open on parse errors that would unlock acceptance tests.
+- Plugin paths go through `${CLAUDE_PLUGIN_ROOT}`; nothing hardcodes the cache or repo path.
+
+## Don't
+- Don't add rules as more prompt text when a hook or tool check can enforce them.
+- Don't hand-edit docs/STATUS.md or docs/site/ (owned by /wrap and render_status.py).
+
+## Boundary check
+Optional command that enforces Layers (e.g. `lint-imports`, `npx depcruise src`). Put it in
+`.claude/verify-harness.yaml` under `checks.boundaries`.

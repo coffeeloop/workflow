@@ -1,3 +1,4 @@
 .DS_Store
 __pycache__/
 .claude/workflow-state/
+.claude/verify-harness.local.yaml
