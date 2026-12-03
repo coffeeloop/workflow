@@ -166,3 +166,4 @@ BREAK key normalization: `FINDING P1 a.py:010` + `CONFIRMED a.py:10` -> expected
 BREAK pseudo-key collision: `FINDING P1 break:1 x` (path named "break") -> expected needs validation (A4) vs actual treated as BREAK, fails without validation
 BREAK verdict ordering: validations `CONFIRMED a.py:1` then `REJECTED a.py:1 no` -> expected fail-safe (confirmed wins) vs actual last-wins, P1 dropped, REVIEW pass
 HELD 6
+fix round 2
