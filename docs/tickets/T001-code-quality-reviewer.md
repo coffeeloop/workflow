@@ -206,3 +206,5 @@ Least sure about:
 - tools/reviews.py:51 any line whose first decorated word is `break` in a non-breaker reply, or a prose line starting with "Break", is MALFORMED (per A2).
 - tools/reviews.py:46 undecodable reply returns done=True so only `unreadable` is reported, no extra MISSING.
 - Lint: RUF100 on locked tests/test_reviews_strict.py:8 (unused noqa) is not fixable by the builder.
+
+[CLARIFICATION NEEDED] `uvx ruff check .` fails: RUF100 unused noqa at the S8 test file line 8 (base-validation commit 83980a0). Fix = delete that noqa comment only; no assertion changes. Needs the user's OK to unlock the test.
