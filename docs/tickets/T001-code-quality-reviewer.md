@@ -121,8 +121,8 @@ Scenario: S8 Strict parsing and own-id gate
   Fails if: any variant yields REVIEW pass, the tool crashes, prose mentioning "break" fails the review, or another ticket's REVIEW line satisfies the gate
 
 ## Base validation
-TEST SHA: 38898d22cf16ee27451ce13ab4c7f70da50bcc4a
-TEST SHA: 83980a00c3f757ca87431d61f343d14882a94abc (S8)
+TEST SHA: 4f828e0
+Re-baselined 2026-12-02 after the user-approved noqa removal (guard_diff reads only one TEST SHA, so later-added S8 tests can't share the old base): original base 38898d2 (S1-S7); S8 tests added at 83980a0; unused noqa removed at 4f828e0 (no assertion change). test_reviews.py unchanged since 38898d2.
 TESTS: tests/test_reviews.py tests/test_reviews_strict.py
 RESULT S1: fail   (base; expected: reviewers not selected, tool missing)
 RESULT S2: fail   (base; expected: a.py:10 not merged, tool missing)
@@ -208,3 +208,9 @@ Least sure about:
 - Lint: RUF100 on locked tests/test_reviews_strict.py:8 (unused noqa) is not fixable by the builder.
 
 [CLARIFICATION RESOLVED 2026-12-02, user approved noqa removal] `uvx ruff check .` fails: RUF100 unused noqa at the S8 test file line 8 (base-validation commit 83980a0). Fix = delete that noqa comment only; no assertion changes. Needs the user's OK to unlock the test.
+
+## Verify 2026-12-02 (after strict-parsing revision)
+GUARD FAIL: the S8 acceptance test file changed since 38898d22 (read-only after base validation; commit 4f828e0 dropped unused noqa, claimed user-approved). Verify stopped; tests not run.
+WARN .claude/github-project.json: not in ## Files
+WARN 440 changed lines in non-test files, budget 400
+CHANGED: .claude-plugin/plugin.json .claude/github-project.json README.md agents/finding-validator.md agents/quality-reviewer.md skills/build/SKILL.md tools/gate.py tools/ledger.py tools/reviews.py
