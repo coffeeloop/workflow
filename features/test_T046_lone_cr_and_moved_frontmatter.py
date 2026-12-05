@@ -173,13 +173,13 @@ class LoneCrAndMovedFrontmatter(unittest.TestCase):
         return p, old
 
     def test_s3_moved_frontmatter_is_lifted(self):
-        p, old = self.moved_setup()
+        p, _old = self.moved_setup()
         calls, r = self.pull()
         self.assertEqual(r.returncode, 0, r.stderr)
         text = p.read_text()
         self.assertTrue(text.startswith(head("T001")), text)
-        self.assertEqual(len(re.findall(r"^status:", text, re.M)), 1, text)
-        self.assertEqual(len(re.findall(r"^id: T001$", text, re.M)), 1, text)
+        self.assertEqual(len(re.findall(r"^status:", text, re.MULTILINE)), 1, text)
+        self.assertEqual(len(re.findall(r"^id: T001$", text, re.MULTILINE)), 1, text)
         bv = text[text.index("## Base validation"):]
         self.assertNotIn("\n---\n", "\n" + bv)
         self.assertNotIn("REFUSED", r.stdout + r.stderr)
@@ -189,7 +189,7 @@ class LoneCrAndMovedFrontmatter(unittest.TestCase):
         self.second_pull_noop(p, text.encode())
 
     def test_s4_moved_frontmatter_changed_status_keeps_local(self):
-        p, old = self.moved_setup(lambda t: t.replace("status: ready", "status: done"))
+        p, _old = self.moved_setup(lambda t: t.replace("status: ready", "status: done"))
         _, r = self.pull()
         self.assertEqual(r.returncode, 0, r.stderr)
         out = (r.stdout + r.stderr).splitlines()
@@ -197,7 +197,7 @@ class LoneCrAndMovedFrontmatter(unittest.TestCase):
                          ["REFUSED T001: status is set by the pipeline, kept ready"], out)
         text = p.read_text()
         self.assertTrue(text.startswith("---\n"), text)
-        self.assertEqual(re.findall(r"^status:.*$", text, re.M), ["status: ready"], text)
+        self.assertEqual(re.findall(r"^status:.*$", text, re.MULTILINE), ["status: ready"], text)
         self.assertNotIn("status: done", text)
 
     def test_s5_horizontal_rule_before_moved_frontmatter(self):
@@ -209,7 +209,7 @@ class LoneCrAndMovedFrontmatter(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         text = p.read_text()
         self.assertTrue(text.startswith(head("T001")), text)
-        self.assertEqual(len(re.findall(r"^id: T001$", text, re.M)), 1, text)
+        self.assertEqual(len(re.findall(r"^id: T001$", text, re.MULTILINE)), 1, text)
         self.assertTrue(text.endswith("## Notes\na\n---\nb\n"), text)
         self.assertNotIn("REFUSED", r.stdout + r.stderr)
 
