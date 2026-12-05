@@ -1,16 +1,16 @@
 # Status
 ## Resume note
-- T041 done on feat/T041-no-final-newline, shipping via PR: `merge_ticket` join (tools/ghproject.py:239) inserts the unit's own line ending (`\r\n` if it has CRLF, else `\n`) after a non-last unit lacking a final newline; last unit untouched. Verify pass round 1.
-- Breaker: 1 hole -> T046 (bare trailing `\r` in a CRLF unit becomes `\r\r\n`).
-- Next by backlog: T042 (protected-part bypasses, absorbs T043-T045), then T039 (depends on T041, T042), T040, T046.
+- T042 done on feat/T042-protected-part-bypasses, shipping via PR: `merge_ticket` (tools/ghproject.py) refuses GitHub edits that delete/duplicate `status:`, delete the frontmatter, or delete/recase/add/duplicate `## Base validation` pairs; local kept, pushed back. Verify passed after fix round 1 (protected section was placed before the frontmatter when GitHub deleted it; T047 dropped as fixed).
+- Breaker: 1 hole -> T048 (GitHub moving `## Base validation` above the frontmatter leaves frontmatter displaced).
+- Next by backlog: T039 (pull-before-read), then T040, T046, T048.
 - Still open: update ~/.claude/CLAUDE.md (says ticket approval = merge approval) and the workflow-map artifact; local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint.
+- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint. Acceptance tests asserting only presence can miss ordering bugs: breaker catches them.
 
 <!-- BOARD:START -->
-Board: 17/17 tickets done, 82/82 scenarios passing.
+Board: 18/18 tickets done, 89/89 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T041
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
