@@ -1,12 +1,12 @@
 # Status
 ## Resume note
-- T052 done on feat/T052-break-word-boundary-base, shipping via PR: DRY_RUN (tools/wflib.py:20) matches only a one-line `BASE <sha>: NOT RUN` followed by end of line or a non-word char; NOT RUNNING/NOT RUNNABLE and split lines keep the ready checks and test lock (absorbed T053).
-- Tests: features/test_T052_dry_run_line.py, TEST SHA eaf0c5a, S1-S4 fail on base, pass after build; features 156 OK, tests/ 72 OK; ruff clean. Breaker: no findings.
-- Next by backlog: T029, T051, T055, T056, T057, T058.
+- T059 done on feat/T059-sync-closes-dropped, shipping via PR: tools/ghproject.py:87 treats `dropped` like `obsolete` (issue closed as "not planned", no create for never-synced rows, revive reopens). The next render after merge closes ~21 open dropped-row issues.
+- Tests: features/test_T059_sync_closes_dropped.py, TEST SHA d945ee9, S1-S3 fail on base, pass after build; features 164 OK, tests/ 72 OK; ruff clean. Breaker: 8 probes held, no findings.
+- Next by backlog: T057, T055, T029, T051.
 - Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: ruff not on PATH, use `uvx ruff check features/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line.
+- Gotchas: ruff not on PATH, use `uvx ruff check features/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session (issue still has the row body): harmless.
 
 <!-- BOARD:START -->
 Board: 32/32 tickets done, 148/148 scenarios passing.
