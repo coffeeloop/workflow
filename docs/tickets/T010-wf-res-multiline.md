@@ -1,7 +1,7 @@
 ---
 id: T010
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # the done gate parses ## Verify text to decide whether a ticket may ship
@@ -68,3 +68,19 @@ RESULT S2: fail   (base; expected: gate.py exits 0 or omits the S2 or S3 line; o
 ## Build notes
 Least sure about:
 - tools/wflib.py:17 `^\s*` under MULTILINE can match across blank lines; harmless for findall since RESULT still must start a line.
+
+## Verify 2026-12-04
+RESULT S1: pass
+RESULT S2: pass
+GUARD: 0 fail, 1 warn
+WARN 81 changed lines in non-test files, budget 30
+RUN test: pass (71 tests OK)
+RUN lint: pass
+SMOKE T010: not configured (exit 2 path; no smoke in harness)
+checks: sast/boundaries/dupes/mutate all empty, skipped
+SECURITY: risk [input]; diff is one flag on RES regex (tools/wflib.py:17), no new input path, no ReDoS-prone nesting. No issues.
+BREAKER: 0 BREAK, 1 OUT (bullet-prefixed `- RESULT` not matched; predates T010, format out of scope), 6 HELD
+
+## Review
+- tools/wflib.py:17 - RES gains re.MULTILINE; gate.py:65 findall now sees every line-start RESULT (risk: input, decides done)
+- tools/wflib.py:96 - parse() uses RES.match per line; MULTILINE is a no-op there (render path)

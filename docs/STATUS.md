@@ -7,7 +7,7 @@
 - Gotchas: acceptance tests in features/ sit outside the `test` verb (`discover tests`); verifier runs them directly. /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
-Board: 2/2 tickets done, 12/12 scenarios passing.
+Board: 3/3 tickets done, 14/14 scenarios passing.
 
-- **done**: T001, T007
+- **done**: T001, T007, T010
 <!-- BOARD:END -->
