@@ -348,13 +348,15 @@ def pull(root, only=None, active=False):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    only = None
-    if "--pull" in sys.argv:
-        i = sys.argv.index("--pull") + 1
-        if i < len(sys.argv) and not sys.argv[i].startswith("--"):
-            only = sys.argv[i]
-            args.remove(only)
-    root = Path(args[0] if args else ".").resolve()
+    dirs = [a for a in args if Path(a).is_dir()]
+    others = [a for a in args if not Path(a).is_dir()]
+    pulling = "--pull" in sys.argv
+    if len(dirs) > 1 or len(others) > (1 if pulling else 0):
+        print(f"ERROR args: ambiguous arguments {args}: expected at most one root directory"
+              + (" and one ticket id" if pulling else ""), file=sys.stderr)
+        sys.exit(2)
+    only = others[0] if others else None
+    root = Path(dirs[0] if dirs else ".").resolve()
     if "--pull" in sys.argv:
         sys.exit(pull(root, only, "--active" in sys.argv))
     if "--init" in sys.argv:
