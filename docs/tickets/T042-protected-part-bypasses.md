@@ -1,7 +1,7 @@
 ---
 id: T042
 epic: -
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -92,3 +92,14 @@ Scenario: S7 Second Base validation section added on GitHub
   When `ghproject.py --pull` runs
   Then it prints the pairs REFUSED line, the file has exactly one `## Base validation` heading, and `TEST SHA: evil` is in neither the file nor the pushed body
   Fails if: the second section reaches the file, or no REFUSED line is printed
+
+## Base validation
+TEST SHA: 33ec2918159ef0c4d927e5ca6126da3679f21fa1
+TESTS: features/test_T042_protected_part_bypasses.py
+RESULT S1: fail   (base; expected: no REFUSED line printed)
+RESULT S2: fail   (base; expected: no REFUSED line printed)
+RESULT S3: fail   (base; expected: no REFUSED line printed)
+RESULT S4: fail   (base; expected: no REFUSED line printed)
+RESULT S5: fail   (base; expected: no REFUSED line printed)
+RESULT S6: fail   (base; expected: no REFUSED line printed)
+RESULT S7: fail   (base; expected: no REFUSED line printed)
