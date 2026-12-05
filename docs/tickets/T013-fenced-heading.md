@@ -1,7 +1,7 @@
 ---
 id: T013
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # ticket markdown is parsed into sections that gates and the test lock read
@@ -109,3 +109,25 @@ RESULT S6: fail   (base; expected: X inserted inside/after the fenced line)
 Least sure about:
 - tools/wflib.py:41 `heading_mask`: backtick-fence info-string rule and closing-fence regex
 - tools/wflib.py:122 `append_section`: exact-match head now restricted to unfenced lines
+
+## Verify 2026-12-05
+GUARD: 0 fail, 0 warn
+CHANGED: tools/wflib.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RUN test: pass (71 tests OK; log .claude/workflow-state/logs/T013-test.log)
+RUN lint: pass (log .claude/workflow-state/logs/T013-lint.log)
+SMOKE: not configured (exit 0, fine)
+CHECKS: sast, boundaries, dupes, mutate all empty in harness; skipped
+SECURITY (risk: input): no issue on changed lines; FENCE regex is linear, no path/shell/deserialization use
+BREAK append_section onto file ending in unclosed fence: the new section lands inside the open fence, invisible to sections() -> T025
+HELD 9 (CRLF, closer with trailing spaces/info string, shorter closer, 4-space indent, backtick in info string, append_section variants)
+
+## Review
+- tools/wflib.py:41 - `FENCE`/`heading_mask` now decides every section boundary that gates and the test lock read (`sections()` feeds post_tool.py, gate.py and guard_diff.py), so a wrong fence rule changes what those see
+- tools/wflib.py:98 - rotate_verify's `## end` sentinel is masked out after an unclosed fence, so the last Verify span never closes and fewer rounds rotate (A2: safe, untested)
+- tools/wflib.py:122 - append_section on a file ending in an open fence writes the new section inside the fence -> T025
