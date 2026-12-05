@@ -188,7 +188,10 @@ class TrackTicket(HookCase):
         self.assertEqual(self.post_edit(p)["decision"], "block")
 
     def test_ready_ok_and_session_mapped(self):
-        p = self.ticket(status="ready")
+        (self.root / "features" / "test_login.py").write_text("x")
+        subprocess.run("git add -A && git -c user.email=t@t -c user.name=t commit -q -m t", shell=True, cwd=self.root, check=True)
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=self.root, capture_output=True, text=True, check=True).stdout.strip()
+        p = self.ticket(status="ready", bv=f"TEST SHA: {sha}\nTESTS: features/test_login.py")
         self.assertIsNone(self.post_edit(p))
         self.assertEqual((self.root / ".claude/workflow-state" / f"ticket-{SID}").read_text(), "docs/tickets/T001-login.md")
 

@@ -1,7 +1,7 @@
 ---
 id: T012
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # TESTS: lines are parsed into the set of files the lock hook protects
@@ -75,3 +75,9 @@ TESTS: features/test_T012_path_with_spaces.py
 RESULT S1: fail   (base; expected: spaced path comes back as fragments `features/te`, `st.py`)
 RESULT S2: fail   (base; expected: edit survives and hook does not block)
 RESULT S3: fail   (base; expected: ticket stays ready)
+
+## Build notes
+Off-plan edits: tests/test_hooks.py (test_ready_ok_and_session_mapped used a fake TEST SHA; now commits the test file so the new existence gate passes).
+Least sure about:
+- tools/wflib.py:133 `_split_paths` regex split with backticks; unbalanced-backtick handling.
+- hooks/post_tool.py:116 gate skips existence check only when `NOT RUN` appears anywhere in base validation.

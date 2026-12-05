@@ -18,6 +18,7 @@ You receive the ticket path and `.claude/verify-harness.yaml`. Read nothing else
    RESULT S1: fail   (base; expected: <Fails if>)
    ```
    On a revision that adds or changes tests, append a new `TEST SHA:` + `TESTS:` pair below the old ones; never edit or remove earlier pairs.
+   Backtick any `TESTS:` path containing whitespace (`` `features/te st.py` ``).
    `TESTS:` matters: hooks lock exactly those files once the ticket leaves `ready`.
 
 Return 5 lines: test SHA, expected failures vs unexpected, anything ambiguous.
