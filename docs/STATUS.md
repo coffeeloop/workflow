@@ -1,13 +1,13 @@
 # Status
 ## Resume note
-- T011 done: lock_restore unlinks a symlink at a locked test path before writing the baseline, and refuses + reports when the test's parent dir resolves outside the repo. Shipping via PR on feat/T011-symlink-escape.
-- Verify round 1 failed on lint only: unused `# noqa: E402` in the locked test (E402 not enabled). User approved dropping it; TEST SHA 9c6f092 -> 46727d9.
-- Breaker -> T022 (hardlink at test path writes through the shared inode; risk: io, do soon), T023 (in-repo symlinked parent, e.g. features/ -> src/, overwrites src files).
+- T022 done: lock_restore unconditionally unlinks the entry at a locked test path before writing the baseline, so hard links (and symlinks) get a fresh inode; the other file is untouched. Shipping via PR on feat/T022-hardlink-at-test.
+- Verify passed first round; breaker held 4 probes, no new backlog rows.
+- Guard budget WARN (97 vs 30) is docs/STATUS/site churn; code diff is 3 lines.
 - Installed plugin cache is 0.10.3; check the version after ship.
 - Branch archive/T002-test-lock-precision-v1 (local only) can be deleted: ask the user first.
-- Planned: T022 (do soon), T012, T013, T014-T021, T023.
+- Planned: T012, T013, T014-T021, T023.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Locked tests: don't add `# noqa` for rules not enabled (RUF100). ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only.
+- Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Locked tests: don't add `# noqa` for rules not enabled (RUF100). ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem (mkdtemp(dir=root.parent)).
 
 <!-- BOARD:START -->
 Board: 10/10 tickets done, 49/49 scenarios passing.
