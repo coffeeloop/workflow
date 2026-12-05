@@ -1,13 +1,14 @@
 # Status
 ## Resume note
-- T060 done on feat/T060-break-empty-string-arg, shipping via PR: tools/ghproject.py main() refuses any blank or whitespace-only non-flag arg (`ERROR args: blank argument ...`, exit 2, no gh call), with or without --pull.
-- Tests: features/test_T060_break_empty_string_arg.py, TEST SHA 1fb4a3d; features 193 OK, tests/ 72 OK; ruff clean. No fix rounds.
-- BREAK -> T064: zero-width space arg (U+200B) is not stripped, so it still exits 0 silently.
-- Next by backlog: T061, T062, T063, T064.
-- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught, autorun clean stops), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- T065 done on feat/T065-audit-metrics, shipping via PR: new tools/audit.py <root> (stdlib) -> FINDING lines for file-size (>400), function-size (>60), duplicate (6-line windows), layer (```layers block in docs/architecture.md, added for this repo), check:<name>; writes docs/AUDIT.md (Metrics table with Change vs last audit, Findings, Hotspots, Checks). Exit 0 clean / 1 findings / 2 ERROR.
+- Tests: features/test_T065_audit_metrics.py, TEST SHA 28aa3e7; features 201 OK, tests/ 72 OK; ruff clean. No fix rounds.
+- BREAK -> T067 (splitlines splits on \x0c etc., miscounts lines), T068 (previous_metrics reads `|` lines from the check-output block).
+- Running audit.py on this repo already flags ledger.py and wflib.py over 400 lines plus long functions; no AUDIT.md committed yet (T066 /audit will own that).
+- Next by backlog: T066 (/audit skill, depends on T065), T061-T064, T067, T068.
+- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught, autorun clean stops, /audit once T066 ships), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless. Subagent hand-back can arrive as "placeholder": check git log + ticket yourself. Builder may report "no lint": tell verifier the ruff command.
+- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless. Subagent hand-back can arrive as "placeholder": check git log + ticket yourself. Builder may report "no lint": tell verifier the ruff command. Don't leave docs/AUDIT.md behind when probing audit.py on this repo.
 
 <!-- BOARD:START -->
 Board: 38/38 tickets done, 178/178 scenarios passing.
