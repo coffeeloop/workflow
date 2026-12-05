@@ -66,7 +66,12 @@ def lock_restore(inp, root):
                 msgs.append(f"{rel} is new inside the locked tests of {tid}; it is not part of the acceptance baseline.")
                 continue
             dest = Path(root) / rel
+            if wf.rel_to(Path(root).resolve(), dest.parent) is None:  # a symlinked parent leads outside the repo
+                msgs.append(f"{rel} ({tid}) differs from {sha} and could not be restored: its directory resolves outside the repo")
+                continue
             try:
+                if dest.is_symlink():  # drop the link only; writing through it would hit its target
+                    dest.unlink()
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(r.stdout)
             except OSError as e:

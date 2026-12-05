@@ -1,7 +1,7 @@
 ---
 id: T011
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io]        # lock_restore writes files after every Bash call; a symlink can redirect the write
@@ -87,3 +87,7 @@ RESULT S1: fail   (base; expected: outside file now holds the baseline, or test 
 RESULT S2: fail   (base; expected: src/x.py now holds the baseline, or test still a symlink)
 RESULT S3: fail   (base; expected: file created at the outside path, or test still a symlink)
 RESULT S4: fail   (base; expected: outside test_x.py now holds the baseline)
+
+## Build notes
+Least sure about:
+- hooks/post_tool.py:62 parent-escape check uses rel_to on dest.parent; the final component is not resolved, so only directory links matter.
