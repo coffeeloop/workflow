@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T021: An unterminated token-start quote whose trailing comment contains the same quote character inside a word (`note: 'abc   # it's`) still has its comment stripped: wf.read(), wf.parse_yaml() and wf.set_field() see `'abc`, not `'abc   # it's`.
 - 2026-12-05 T019: /retro (`tools/ledger.py`) no longer crashes on an event with a malformed timestamp: such an event counts in the all-time `Count` column only and is left out of the `Last N tickets` window, as T006's edge cases promised.
 - 2026-12-05 T040: Decision 0004 is accepted and the docs say so: a ticket's GitHub issue is its record, docs/tickets/*.md is the local copy pulled from it.
 - 2026-12-05 T039: Ticket edits made on GitHub reach the pipeline before it reads a ticket: session start pulls every open ticket, /ticket and /build pull the ticket they work on, and gate.py pulls its ticket before checking it.

@@ -345,13 +345,18 @@ def _scalar(v):
     return int(v) if re.fullmatch(r"-?\d+", v) else v
 
 
+def _closes(line, i):
+    """True if the quote at line[i] can close a span: end of line, whitespace or one of `,]}:` follows."""
+    return i + 1 >= len(line) or line[i + 1] in " \t,]}:"
+
+
 def _strip_comment(line):
-    """Drop a trailing `# comment`. A quote opens a span only at a token start and only if it closes on the line."""
+    """Drop a trailing `# comment`. A quote opens a span only at a token start and only if a closing quote follows on the line."""
     out, q = [], None
     for i, ch in enumerate(line):
         if q:
-            q = None if ch == q else q
-        elif ch in "'\"" and (i == 0 or line[i - 1] in " \t[{,") and ch in line[i + 1:]:
+            q = None if ch == q and _closes(line, i) else q
+        elif ch in "'\"" and (i == 0 or line[i - 1] in " \t[{,") and any(line[j] == ch and _closes(line, j) for j in range(i + 1, len(line))):
             q = ch
         elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
             break
