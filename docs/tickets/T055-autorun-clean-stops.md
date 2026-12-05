@@ -1,7 +1,7 @@
 ---
 id: T055
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io, input]
@@ -86,3 +86,22 @@ RESULT S4: fail   (base; skill has no `no claude binary` next step; expected: re
 Least sure about:
 - tools/autorun.py:98 unmet-deps branch re-reads backlog; planned list includes any `planned` row regardless of cause.
 - tools/autorun.py:109 OSError catch wraps only subprocess.run; row counted as started.
+
+## Verify 2026-12-05
+GUARD: 0 fail, 0 warn
+CHANGED: skills/autorun/SKILL.md tools/autorun.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RUN test: pass (72 tests, tests/)
+features: python3 -m unittest discover -s features: 191 tests OK
+lint: uvx ruff check features/ tools/: All checks passed
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+checks: sast/boundaries/dupes/mutate all empty in harness, none run
+SECURITY: io/input diff reviewed against checklist; no issue (command is a fixed argv list, no shell; ids come from backlog and are only printed)
+
+## Review
+- tools/autorun.py:108 - OSError catch wraps only the claude start; a missing `git` still raises in `git()` (breaker: out of scope)
+- tools/autorun.py:98 - unmet-deps lists every `planned` row, not only the blocked ones' causes; exit 1 replaces the old exit 0
+- skills/autorun/SKILL.md:12 - relay step now maps `no claude binary` and `unmet deps`; keep reason and next step on one line (S4 test reads it per line)
