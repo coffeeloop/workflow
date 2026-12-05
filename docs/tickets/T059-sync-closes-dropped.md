@@ -1,7 +1,7 @@
 ---
 id: T059
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: []
@@ -69,3 +69,7 @@ TESTS: features/test_T059_sync_closes_dropped.py
 RESULT S1: fail   (base; no issue close call for T002)
 RESULT S2: fail   (base; issue created for T002)
 RESULT S3: fail   (base; no issue reopen call for issue 2)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:87 one-line change; relies on backlog status being lowercased.
