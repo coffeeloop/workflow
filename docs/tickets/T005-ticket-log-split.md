@@ -1,7 +1,7 @@
 ---
 id: T005
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io]
@@ -105,3 +105,8 @@ RESULT S4: fail   (base; expected: Verify 1 stays, ticket unchanged)
 RESULT S5: pass   (base; no-op scenario, passes trivially; guards against over-eager rotation)
 RESULT S6: fail   (base; expected: WARN 321 changed lines, docs/ counted)
 RESULT S7: fail   (base; expected: count 371 includes docs/ lines)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:rotate_verify: span detection treats any `## ` heading as the end of a Verify section; log header/blank-line spacing.
+- hooks/post_tool.py:track_ticket: rotation rewrites the ticket on every Edit/Write before status checks.

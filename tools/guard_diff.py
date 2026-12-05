@@ -104,11 +104,12 @@ def check(root, ticket):
     for p in src:
         if files and not any(p == f or (f.endswith("/") and p.startswith(f)) for f in files) and not p.startswith("docs/"):
             out.append(("WARN", f"{p}: not in ## Files"))
+    counted = [p for p in src if not p.startswith("docs/")]
     lines = 0
-    for row in git(root, "diff", "--numstat", base, "--", *src).splitlines() if src else []:
+    for row in git(root, "diff", "--numstat", base, "--", *counted).splitlines() if counted else []:
         a, d, _ = row.split("\t", 2)
         lines += int(a) + int(d) if a != "-" else 0
-    lines += sum(len((root / p).read_text(errors="ignore").splitlines()) for p in src if p in untracked)
+    lines += sum(len((root / p).read_text(errors="ignore").splitlines()) for p in counted if p in untracked)
     if lines > budget:
         out.append(("WARN", f"{lines} changed lines in non-test files, budget {budget}"))
     return out, [p for p in src if not p.startswith("docs/") and status[p] != "D"]

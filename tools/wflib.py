@@ -65,6 +65,32 @@ def set_field(path, key, value):
     p.write_text(f"---\n{fm}\n---\n{text[m.end():]}")
 
 
+VERIFY_HEAD = re.compile(r"## Verify(\s|$)")
+
+
+def rotate_verify(path, tid, root):
+    """Move every `## Verify...` section but the last from the ticket to docs/logs/<tid>.md (appended, oldest first)."""
+    p = Path(path)
+    lines = p.read_text().splitlines(keepends=True)
+    spans, start = [], None
+    for i, ln in enumerate(lines + ["## end\n"]):
+        if ln.startswith("## "):
+            if start is not None:
+                spans.append((start, i))
+            start = i if VERIFY_HEAD.match(ln) else None
+    if len(spans) < 2:
+        return
+    old = [("".join(lines[a:b]).rstrip("\n") + "\n\n") for a, b in spans[:-1]]
+    log = Path(root) / "docs" / "logs" / f"{tid}.md"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    prev = log.read_text() if log.exists() else f"# {tid} verify log\n\n"
+    if not prev.endswith("\n\n"):
+        prev = prev.rstrip("\n") + "\n\n"
+    log.write_text(prev + "".join(old))
+    drop = {i for a, b in spans[:-1] for i in range(a, b)}
+    p.write_text("".join(ln for i, ln in enumerate(lines) if i not in drop))
+
+
 def append_section(path, name, line):
     """Append `line` under `## name`, creating the section at the end if missing."""
     p = Path(path)
