@@ -1,7 +1,7 @@
 ---
 id: T029
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -92,9 +92,6 @@ Scenario: S6 /roadmap revising runs the review before proposing
   And it still says rows are never renumbered
   Fails if: the Revising section names neither `backlog.py review` nor `backlog.py merge`
 
-## Clarification
-Answered 2026-12-05: the test is wrong, not the tool. Backlog ids are `T<nnn>` (3+ digits); the fixture must build T014..T018 (`f"T{n:03d}"`, test lines 47, 77, 85). Tool keeps ignoring 2-digit ids. New tests -> new TEST SHA pair below.
-
 ## Base validation
 TEST SHA: cc402a96d27c3564fdda01c0c3c7f58a44e9ca7f
 TESTS: features/test_T029_roadmap_review.py
@@ -113,3 +110,11 @@ RESULT S3: fail   (base; expected: output differs, exit code not 0 / 1)
 RESULT S4: fail   (base; expected: merge unsupported, no row dropped)
 RESULT S5: fail   (base; expected: no REASON line / exit code not 1)
 RESULT S6: fail   (base; expected: Revising names neither backlog.py review nor merge)
+## Clarification
+Answered 2026-12-05: the test is wrong, not the tool. Backlog ids are `T<nnn>` (3+ digits); the fixture must build T014..T018 (`f"T{n:03d}"`, test lines 47, 77, 85). Tool keeps ignoring 2-digit ids. New tests -> new TEST SHA pair below.
+
+
+## Build notes
+Least sure about:
+- tools/backlog.py (review/merge): row-id parsing only accepts T<nnn>; 2-digit ids ignored by design.
+- skills/roadmap Revising section: wording must keep naming backlog.py review and merge (S6).
