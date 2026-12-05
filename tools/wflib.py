@@ -17,7 +17,7 @@ SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+(?!(?i:outline)\b)([A-
 RES = re.compile(r"^\s*(?:[-*]\s+)?RESULT\s+(\S+?):\s*(pass|fail|not run)(?![\w-])", re.IGNORECASE | re.MULTILINE)
 TESTS = re.compile(r"^\s*TESTS?:\s*(.+)$", re.MULTILINE)
 TEST_SHA = re.compile(r"^\s*TEST SHA:\s*([0-9a-f]{7,40})", re.MULTILINE | re.IGNORECASE)
-DRY_RUN = re.compile(r"^\s*BASE\s+\S+:\s*NOT RUN", re.MULTILINE | re.IGNORECASE)
+DRY_RUN = re.compile(r"^[ \t]*BASE[ \t]+\S+:[ \t]*NOT RUN(?!\w)", re.MULTILINE | re.IGNORECASE)
 BLOCKED = re.compile(r"\[BLOCKED\]\s+fp=([0-9a-f]+)")
 MARKERS = ("[CLARIFICATION NEEDED]", "[BLOCKED]")
 

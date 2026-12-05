@@ -1,7 +1,7 @@
 ---
 id: T052
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -62,7 +62,7 @@ Scenario: S3 A dry-run line split across lines is not a dry run
   Fails if: the ticket stays `ready`
 
 Scenario: S4 Lookalike line does not unlock acceptance tests
-  Given a `status: building` ticket with a valid `TEST SHA:` and `TESTS:` path committed at that SHA, and a `BASE abc1234: NOT RUNNABLE` line in ## Base validation
+  Given a `status: verifying` ticket with a valid `TEST SHA:` and `TESTS:` path committed at that SHA, and a `BASE abc1234: NOT RUNNABLE` line in ## Base validation
   When its acceptance test file is modified and the post-tool hook runs
   Then the hook blocks and restores the test file to its TEST SHA content
   Fails if: the modified test file is left as edited (lock skipped)
@@ -74,3 +74,7 @@ RESULT S1: fail   (base; expected: the NOT RUNNING ticket stays ready)
 RESULT S2: fail   (base; expected: the ticket stays ready)
 RESULT S3: fail   (base; expected: the ticket stays ready)
 RESULT S4: fail   (base; expected: the modified test file is left as edited)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:20 `(?!\w)` rejects `NOT RUN_x` by design (A1/edge cases).
