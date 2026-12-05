@@ -1,7 +1,7 @@
 ---
 id: T049
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -82,3 +82,7 @@ RESULT S2: fail   (base; expected: T002's issue is fetched during the gate run)
 RESULT S3: fail   (base; expected: a form fetches a different set; root-omitted `--pull T001a` fetches nothing/all)
 RESULT S4: fail   (base; expected: issues fetched; test uses unknown id T999a, since T999 already passes on base)
 RESULT S5: fail   (base; expected: body contains "overwritten")
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:351 id is the token right after --pull (any non-flag), root is the remaining arg.

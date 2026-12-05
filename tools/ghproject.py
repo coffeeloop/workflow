@@ -91,8 +91,8 @@ def desired(root):
         title = f"{tid}: {name}" if len(name) <= 90 else f"{tid}: {name[:87]}..."
         where = f"`{ticket.relative_to(root)}`" if ticket else "`docs/backlog.md` (no ticket yet)"
         epic = f"\nEpic: {row['epic']}" if row["epic"] not in ("", "-") else ""
-        body_text = (f"{goal}\n\nTicket: {where}{epic}\n\n_Managed by the workflow plugin from the repo's docs; "
-                     f"edits on this issue's board card are overwritten._")
+        body_text = (f"{goal}\n\nTicket: {where}{epic}\n\n_Generated from docs/backlog.md by the workflow plugin. "
+                     f"Once /ticket writes the ticket, this issue becomes its record._")
         if ticket:
             body_text = ticket_body(tid, ticket.read_bytes().decode("utf-8")) or body_text
         out[tid] = {"title": title, "stage": BY_STATUS.get(status, "Backlog"), "flag": flag,
@@ -348,8 +348,12 @@ def pull(root, only=None, active=False):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    only = next((a for a in args if re.fullmatch(r"T\d+", a)), None) if "--pull" in sys.argv else None
-    args = [a for a in args if a != only]
+    only = None
+    if "--pull" in sys.argv:
+        i = sys.argv.index("--pull") + 1
+        if i < len(sys.argv) and not sys.argv[i].startswith("--"):
+            only = sys.argv[i]
+            args.remove(only)
     root = Path(args[0] if args else ".").resolve()
     if "--pull" in sys.argv:
         sys.exit(pull(root, only, "--active" in sys.argv))
