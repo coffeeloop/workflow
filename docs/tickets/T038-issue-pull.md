@@ -1,7 +1,7 @@
 ---
 id: T038
 epic: -
-status: draft
+status: ready
 depends_on: [T037]
 ui: false
 risk: [io, serialization, input]
@@ -108,3 +108,15 @@ Scenario: S8 Unreadable issue leaves the file alone
   When `--pull` runs
   Then stdout has `WARN T001: issue body has no ticket markers, kept local` and `WARN T003: pull failed: <gh message>`, both files are byte-identical, no `gh issue edit` runs, and the exit code is 1
   Fails if: a file is changed or emptied, a body is pushed, a WARN line is missing, or the exit code is 0
+
+## Base validation
+TEST SHA: 60a8d8b6718d9786f272d068736a4c16d3cc6547
+TESTS: features/test_T038_issue_pull.py
+RESULT S1: fail   (base; expected: file keeps the old Goal)
+RESULT S2: fail   (base; expected: either side's edit lost, no push-back)
+RESULT S3: fail   (base; expected: local version wins the conflict)
+RESULT S4: fail   (base; expected: no REFUSED line)
+RESULT S5: fail   (base; expected: no REFUSED line)
+RESULT S6: fail   (base; expected: T003 not pulled)
+RESULT S7: fail   (base; expected: Goal not replaced in T003)
+RESULT S8: fail   (base; expected: no WARN lines, exit code 0)
