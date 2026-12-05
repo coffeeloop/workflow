@@ -10,10 +10,9 @@
 - Gotchas: base-validator tests must pass `uvx ruff check features/` (it didn't lint). `## Files` one path per line. harness `test` only discovers tests/; run `python3 -m unittest discover -s features -p "test_*.py"`. New tools/*.py need chmod +x.
 
 <!-- BOARD:START -->
-Board: 28/29 tickets done, 136/136 scenarios passing.
+Board: 29/29 tickets done, 136/136 scenarios passing.
 
-- **ready**: T046
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T054 ⚠
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T054 ⚠
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

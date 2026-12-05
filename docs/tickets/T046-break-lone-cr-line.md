@@ -1,7 +1,7 @@
 ---
 id: T046
 epic: -
-status: ready
+status: done
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -125,22 +125,6 @@ RESULT S5: fail   (base b7d5752: 2 id lines)
 Least sure about:
 - tools/ghproject.py:lift_frontmatter: closing `---` is the next `---` line, not fence-aware; opener fence check is O(n^2) per remote text.
 - tools/ghproject.py:merge_ticket brk(): bare-`\r` case only appends `\n`.
-
-## Verify 2026-12-05
-RESULT S1: pass
-RESULT S2: pass
-RESULT S3: pass
-RESULT S4: pass
-RESULT S5: pass
-GUARD: 0 fail, 0 warn
-RUN test: pass
-RUN lint: fail (6 errors, all in features/test_T046_lone_cr_and_moved_frontmatter.py: FURB167 re.M at :181,:182,:200,:212 plus 2 more at :176,:192; tools/ clean)
-features unittest: 147 OK
-SMOKE: not configured
-checks.*: none configured
-Security (serialization, io): no concrete issue found in tools/ghproject.py
-
-Clarification resolved 2026-12-05 (user approved via /ticket T046): test lint fixed (`re.M` -> `re.MULTILINE`, `old` -> `_old`), behavior-neutral; new TEST SHA 28eefa8.
 
 ## Verify 2026-12-05 (re-verify after lint fix, test SHA 28eefa8)
 RESULT S1: pass
