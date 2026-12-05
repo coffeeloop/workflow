@@ -12,7 +12,7 @@
 - Think the idea through in /design as a front-end mockup, then /roadmap (Opus): mockup -> `docs/design.md` (approved) -> `docs/backlog.md` (+ epics if large). A hook refuses a backlog or epic before the design is approved.
 - /ticket (Opus, with the user): next backlog row -> ticket with approved assumptions; base-validator commits failing tests.
 - Approval starts /build in the same session: builder -> verifier -> breaker agents (Sonnet, fresh context each), then /ship.
-  The user's ticket approval is the approval to merge (`auto_ship`). Builder reuses before writing new code; acceptance tests are hook-locked.
+  Running /ticket is the approval to merge (`auto_ship`). Builder reuses before writing new code; acceptance tests are hook-locked.
 - Ambiguous or conflicting scenario: stop and add [CLARIFICATION NEEDED] to the ticket. Never force a pass.
 - Hook says [BLOCKED]: stop, summarize, go to /ticket. `status: stuck`: only the user clears it.
 - After a ticket ships: /clear, then /ticket. Before a manual /clear or /compact: run /wrap.

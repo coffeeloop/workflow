@@ -191,9 +191,14 @@ class TrackTicket(HookCase):
         (self.root / "features" / "test_login.py").write_text("x")
         subprocess.run("git add -A && git -c user.email=t@t -c user.name=t commit -q -m t", shell=True, cwd=self.root, check=True)
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=self.root, capture_output=True, text=True, check=True).stdout.strip()
-        p = self.ticket(status="ready", bv=f"TEST SHA: {sha}\nTESTS: features/test_login.py")
+        p = self.ticket(status="ready", bv=f"TEST SHA: {sha}\nTESTS: features/test_login.py\nRESULT S1: fail")
         self.assertIsNone(self.post_edit(p))
         self.assertEqual((self.root / ".claude/workflow-state" / f"ticket-{SID}").read_text(), "docs/tickets/T001-login.md")
+
+
+    def test_ready_dry_run_skips_result_check(self):
+        p = self.ticket(status="ready", bv="NOT RUN (dry run)")
+        self.assertIsNone(self.post_edit(p))
 
 
 class LoopDetect(HookCase):

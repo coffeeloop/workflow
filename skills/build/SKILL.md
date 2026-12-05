@@ -1,6 +1,6 @@
 ---
 name: build
-description: Runs a ready ticket through build -> verify -> review -> ship without the user switching sessions or models. Each step is a fresh subagent (builder, verifier, reviewers on Sonnet). /ticket starts it automatically on approval; run /build <ticket> to resume. Use for /build <ticket>.
+description: Runs a ready ticket through build -> verify -> review -> ship without the user switching sessions or models. Each step is a fresh subagent (builder, verifier, reviewers on Sonnet). /ticket starts it automatically once the ticket is ready; run /build <ticket> to resume. Use for /build <ticket>.
 argument-hint: <ticket id, e.g. T001>
 ---
 # /build $ARGUMENTS

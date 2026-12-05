@@ -28,7 +28,7 @@ Each ticket runs in one session.
 `docs/backlog.md` hands work from `/roadmap` to `/ticket`.
 After that, the ticket file is the only handoff between steps.
 You take part in `/design`, `/roadmap`, and `/ticket`.
-After you approve a ticket, the session builds, verifies, and ships it.
+Once /ticket has validated a ticket, the session builds, verifies, and ships it.
 Each automatic step is a subagent with a fresh context and its own model, so you never clear the session or switch models between steps.
 Hooks run under every session and every subagent.
 
@@ -235,9 +235,10 @@ The command does these actions:
 If a ticket exceeds its line budget, the command splits it.
 It adds the new row to `docs/backlog.md`.
 
-The user must approve every unchecked assumption.
-The ticket status changes to `ready` only after approval.
-Approval is also your approval to merge: the session then builds, verifies, and ships the ticket.
+Claude ticks its own assumptions.
+The ticket becomes `ready` once every scenario fails on base, with no question.
+Only `[CLARIFICATION NEEDED]`, `[BLOCKED]` or a base-validation mismatch stops for you.
+Running `/ticket` is also your approval to merge: the session then builds, verifies, and ships the ticket.
 To revise an existing ticket, run:
 
 ```text
@@ -250,7 +251,7 @@ Use this command to revise a ticket after `[BLOCKED]`.
 ### Phase 4: Build, Verify, and Ship (automatic)
 
 You do not run a command for this phase.
-When you approve a ticket in `/ticket`, the same session runs `/build T001`.
+Once `/ticket` marks a ticket ready, the same session runs `/build T001`.
 Run `/build T001` yourself only to resume a ticket.
 The pipeline starts at the step that matches the ticket status.
 

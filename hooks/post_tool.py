@@ -100,7 +100,7 @@ def track_ticket(inp, root):
     secs = wf.sections(body)
     problems = []
     if "- [ ]" in secs.get("assumptions", ""):
-        problems.append("unapproved items in ## Assumptions")
+        problems.append("unticked `- [ ]` items in ## Assumptions")
     bv = secs.get("base validation", "")
     if not (wf.test_sha(body) or "NOT RUN" in bv):
         problems.append("no `TEST SHA:` in ## Base validation")
@@ -112,10 +112,15 @@ def track_ticket(inp, root):
     problems += wf.e2e_problems(root, body)
     if "NOT RUN" not in bv:
         problems += [f"TESTS path missing at its TEST SHA: {p}" for p in wf.missing_at_sha(root, body)]
+    bad = [] if "NOT RUN" in bv else wf.base_not_failing(body)
+    if bad:
+        problems.append("base validation does not show these scenarios failing: " + ", ".join(bad))
     if problems:
         wf.set_field(path, "status", "draft")
         wf.log_event(root, inp, "reset", "; ".join(problems))
-        block(f"{meta.get('id')} reset to draft: " + "; ".join(problems) + ". Fix these, then ask the user to approve.")
+        tail = (" Base-validation mismatch: stop and ask the user." if bad
+                else " Fix these yourself (resolve and tick each assumption), then set ready again.")
+        block(f"{meta.get('id')} reset to draft: " + "; ".join(problems) + "." + tail)
 
 
 def gate_done(inp, root, rel, path, meta):
