@@ -1,7 +1,7 @@
 ---
 id: T057
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -76,3 +76,7 @@ RESULT S1: fail   (base; expected: <root> taken as ticket id, nothing/cwd ticket
 RESULT S2: fail   (base; expected: T001 taken as root, or every ticket pulled)
 RESULT S3: fail   (base; expected: <root> ignored / T002 taken as root / wrong set pulled)
 RESULT S4: fail   (base; expected: exits 0 silently instead of exit 2 with ERROR args:)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:349 main(): ids that equal an existing dir name in cwd are treated as root (A1).
