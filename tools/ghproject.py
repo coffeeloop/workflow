@@ -236,7 +236,10 @@ def merge_ticket(tid, local, remote, base):
     for k, l in L.items():
         if k not in R and not (B is not None and l == B.get(k)):
             out[k] = l  # added locally, or changed locally while GitHub removed it
-    merged = "".join(t for t in out.values() if t is not None)
+    parts = [t for t in out.values() if t]
+    # a unit without a final newline must not swallow the next heading: break with its own line ending
+    merged = "".join(t if i == len(parts) - 1 or t.endswith("\n") else t + ("\r\n" if "\r\n" in t else "\n")
+                     for i, t in enumerate(parts))
     name = lambda k: "frontmatter" if k is None else k[0].lower()
     return merged, [name(k) for k in dict.fromkeys([*out, *L]) if out.get(k) != L.get(k)]
 

@@ -1,7 +1,7 @@
 ---
 id: T041
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -69,3 +69,7 @@ TESTS: features/test_T041_no_final_newline.py
 RESULT S1: fail   (base; expected: heading glued as remote## Extra)
 RESULT S2: fail   (base; expected: keep## Added)
 RESULT S3: fail   (base; expected: remote## Extra glued)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:239 join drops empty units (`if t`) and breaks only non-last units lacking a newline; CRLF detected via `\r\n in t`.
