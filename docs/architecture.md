@@ -9,6 +9,12 @@ Who may import whom, top to bottom. A layer may only import layers below it.
 - tools/*.py: CLI scripts; may import tools/wflib.py, not each other
 - tools/wflib.py: shared parsing (ticket frontmatter, sections, harness, git); imports stdlib only
 
+```layers
+hooks/*.py -> tools/wflib.py
+tools/wflib.py ->
+tools/*.py -> tools/wflib.py
+```
+
 ## Invariants
 - Python standard library only in hooks/ and tools/; tests use unittest, no third-party deps.
 - Tools print one result line per finding in a fixed `WORD <id>: value` / `REASON ...` style and use exit codes; skills parse those lines, not prose.
