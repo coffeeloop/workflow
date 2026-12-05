@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T030: /ticket no longer asks the user to approve assumptions or tests; Claude ticks its own assumptions, and once base validation shows every scenario failing on base, the ticket goes `ready` and /build starts with no question.
 - 2026-12-05 T014: `tools/ledger.py --window N` accepts only a positive integer, in both `--window N` and `--window=N` form.
 - 2026-12-05 T013: A `## ` line inside a fenced code block is text, not a heading: Verify-round rotation, section parsing and section appends no longer cut or misread fences.
 - 2026-12-05 T012: An acceptance test whose path contains spaces is locked like any other: a backtick-quoted span on a `TESTS:` line is one path, and the ready gate refuses a `TESTS:` path missing at its TEST SHA.
