@@ -1,7 +1,7 @@
 ---
 id: T007
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # frontmatter status decides the design gate and which tickets lock tests
