@@ -44,7 +44,7 @@ none
 
 ## Scenarios
 Scenario: S1 `NOT RUNNING` is not a dry run
-  Given two tickets set to `status: ready` with no `TEST SHA:` and no `TESTS:` line: one whose ## Base validation is `BASE abc1234: NOT RUNNING on CI`, one whose is `BASE abc1234: NOT RUN (dry run)`, and a third with bare `BASE abc1234: NOT RUN`
+  Given three tickets set to `status: ready` with no `TEST SHA:` and no `TESTS:` line: one whose ## Base validation is `BASE abc1234: NOT RUNNING on CI`, one whose is `BASE abc1234: NOT RUN (dry run)`, and a third with bare `BASE abc1234: NOT RUN`
   When the post-tool hook runs on each ticket edit
   Then the first is reset to `draft` with a reason naming the missing `TEST SHA:`, and the other two stay `ready`
   Fails if: the `NOT RUNNING` ticket stays `ready`
