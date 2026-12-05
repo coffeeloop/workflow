@@ -101,3 +101,6 @@ RESULT S3: fail   (base; expected: output differs, exit code not 0 / 1)
 RESULT S4: fail   (base; expected: merge unsupported, no row dropped)
 RESULT S5: fail   (base; expected: no REASON line / exit code not 1)
 RESULT S6: fail   (base; expected: Revising names neither backlog.py review nor merge)
+
+## Clarification
+[CLARIFICATION NEEDED] S1 and S4: features/test_T029_roadmap_review.py builds rows with `f"T{n}" for n in range(14, 19)`, which yields ids `T14`..`T18` (two digits), but the scenarios and assertions expect `T014`..`T018`. Backlog ids are `T<nnn>` (3+ digits, as in `add` and ghproject ROW), so the tool correctly sees no rows with those ids. Question: fix the test to use `f"T{n:03d}"` (also in S4's `[f"T{n}" ...]` id assertion), or should the tool accept 2-digit ids? S2, S3, S5, S6 pass; S1 and S4 fail only because of this. Implementation of review/merge and the SKILL.md Revising edit is done and uncommitted-free of other issues.

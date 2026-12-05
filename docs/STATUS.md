@@ -9,7 +9,8 @@
 - Gotchas: ruff not on PATH, use `uvx ruff check features/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session (issue still has the row body): harmless.
 
 <!-- BOARD:START -->
-Board: 32/32 tickets done, 148/148 scenarios passing.
+Board: 32/33 tickets done, 148/154 scenarios passing.
 
+- **ready**: T029
 - **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T052, T054 ⚠, T059
 <!-- BOARD:END -->
