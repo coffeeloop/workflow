@@ -7,7 +7,7 @@
 - Gotchas: guard_diff's budget counts docs/ churn (T005 fixes). Bullet-prefixed `- RESULT` lines are not matched by RES. Acceptance tests in features/ sit outside the `test` verb; verifier runs them directly. base-validator once returned an empty report: check its commit and RESULT lines yourself. /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
-Board: 4/4 tickets done, 17/17 scenarios passing.
+Board: 5/5 tickets done, 24/24 scenarios passing.
 
-- **done**: T001, T002, T007, T010
+- **done**: T001, T002, T004 ⚠, T007, T010
 <!-- BOARD:END -->

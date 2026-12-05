@@ -1,7 +1,7 @@
 ---
 id: T004
 epic: E00
-status: verifying
+status: done
 depends_on: [T002]
 ui: false
 risk: [io]        # the hook rewrites files in the working tree from git; a slip restores the wrong content or deletes work
@@ -122,3 +122,32 @@ Off-plan edits: tests/test_hooks.py (LoopDetect fixture now commits and uses a r
 Least sure about:
 - hooks/post_tool.py:lock_restore: `git diff --name-only <sha> -- <paths>` for dir locks (features/) also reports tracked files added after the SHA as "new", never deleted.
 - hooks/post_tool.py:lock_entries: e2e_fixture is locked only when the ticket has explicit TESTS lines (matches wf.locked_tests via first sha).
+
+## Verify 2026-12-04
+GUARD: 0 fail, 0 warn
+CHANGED: hooks/post_tool.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+(acceptance: `python3 -m unittest features/test_T004_post_hoc_lock.py` Ran 9 tests OK; the harness test verb only discovers tests/, so features/ was run directly)
+RUN test: pass (71 tests OK)
+RUN lint: pass (All checks passed!)
+typecheck, e2e: no verb in harness
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+checks.*: all empty, skipped
+SECURITY (risk: io): no issue. Restore paths come from `git diff --name-only` against the baseline SHA (repo-relative), written via git-show bytes, no shell. NOTE: none.
+BREAK symlink escape: locked test replaced by a symlink to an outside file -> write_bytes follows it and overwrites the outside file -> T011
+BREAK path with spaces in TESTS: never locked (wflib._split_paths splits on whitespace; predates T004) -> T012
+HELD 17
+
+## Review
+- hooks/post_tool.py:71 - `write_bytes` follows a symlinked test path out of the repo (risk: io; BREAK -> T011)
+- hooks/post_tool.py:65 - any `git show` failure counts as "new file": a transient git error reports instead of restoring (no delete, so fails safe)
+- hooks/post_tool.py:47 - `e2e_fixture` locked only when the ticket has `TESTS:` lines; the `features/` fallback leaves it unlocked (builder: least sure)
+- hooks/post_tool.py:32 - runs on every Bash call: one ticket parse per ticket, git calls only when a ticket is locked (A6)
+- tests/test_hooks.py:203 - off-plan: LoopDetect fixture now commits a real TEST SHA, since a fake one now blocks per A5
+- features/ acceptance tests sit outside the harness `test` verb (`discover tests`); the verifier ran them directly
