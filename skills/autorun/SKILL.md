@@ -9,4 +9,4 @@ disable-model-invocation: true
 Runs `/ticket` headless for each eligible `planned` backlog row, in order. Each session sets `WF_AUTORUN=1` (no one to ask). It stops at the first row that doesn't ship.
 
 1. Run in the background: `python3 ${CLAUDE_PLUGIN_ROOT}/tools/autorun.py . $ARGUMENTS`
-2. When it ends, relay its `STOP` and `SUMMARY` lines in plain words, plus the one next step: `blocked`/`clarification`/`stuck` -> `/ticket <id>`; `ship failed` -> `/build <id>`; `dirty tree` -> commit or stash first.
+2. When it ends, relay its `STOP` and `SUMMARY` lines in plain words, plus the one next step: `blocked`/`clarification`/`stuck` -> `/ticket <id>`; `ship failed` -> `/build <id>`; `dirty tree` -> commit or stash first; `no claude binary` -> install Claude Code or put `claude` on PATH; `unmet deps` -> fix those rows' `Depends on` in docs/backlog.md.

@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T055: `tools/autorun.py` never ends in a traceback or a misleading clean stop: a `claude` it can't start gives `STOP T<nnn>: no claude binary` plus SUMMARY, exit 1; planned rows that remain but can never run give `STOP: unmet deps (<ids>)` plus SUMMARY, exit 1, instead of `STOP: no planned rows`, exit 0.
 - 2026-12-05 T051: `/retro` shows how many bugs the workflow caught that plain Claude would likely have missed.
 - 2026-12-05 T057: `ghproject.py --pull` reads the root path and the ticket id correctly whatever order they come in: `--pull /some/root` pulls every ticket of /some/root; `--pull --active T1` pulls only T1.
 - 2026-12-05 T029: When /roadmap runs on an existing backlog (design approved, no new link), it reviews the planned rows: `backlog.py review` lists groups of alike planned rows, /roadmap proposes merges, drops and a new order, and on the user's OK `backlog.py merge` marks the merged rows `dropped` with "merged into T<nnn>" and widens the surviving row's goal.
