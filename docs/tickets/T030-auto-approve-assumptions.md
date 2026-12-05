@@ -19,7 +19,7 @@ mismatch stop.
 - Updating the workflow-map artifact (done after ship, per memory).
 
 ## Assumptions
-- [x] A1 The `- [ ]` ready check stays; only its message changes: it tells Claude to resolve and tick each assumption itself, never to ask the user.
+- [x] A1 The unticked-box ready check stays; only its message changes: it tells Claude to resolve and tick each assumption itself, never to ask the user.
 - [x] A2 "Base validation shows every test failing" is enforced by the ready hook: every scenario id in `## Scenarios` needs a `RESULT S<n>: fail` line in `## Base validation`; the last RESULT line per id wins (revisions append new pairs).
 - [x] A3 A scenario whose last base RESULT is `pass` or `not run`, or that has no RESULT line, is a mismatch: the hook resets to draft and its message says to stop and ask the user. This is the one hook-detected stop.
 - [x] A4 `NOT RUN (dry run)` tickets skip the RESULT check, as they already skip TEST SHA/TESTS.
@@ -88,8 +88,32 @@ RESULT S1: fail   (base; expected: block message contains "ask the user"/"approv
 RESULT S2: fail   (base; expected: tickets stay ready, hook does not block)
 RESULT S3: fail   (base; expected: tickets stay ready, hook does not block)
 RESULT S4: fail   (base; expected: listed phrases found, e.g. skills/ticket/SKILL.md "Ask the user to tick or correct each one")
+TEST SHA: dc9630a
+TESTS: features/test_T030_auto_approve.py
+RESULT S1: fail   (base b5666fe src; revision: list -> tuple constants for RUF012, assertions unchanged)
+RESULT S2: fail   (base; tickets stay ready, hook does not block)
+RESULT S3: fail   (base; tickets stay ready, hook does not block)
+RESULT S4: fail   (base; listed phrases found)
 
 ## Build notes
 Least sure about:
 - tools/wflib.py:base_not_failing: scenario ids come from the `## Scenarios` section only; last RESULT per id in `## Base validation` wins.
 - hooks/post_tool.py track_ticket: mismatch message branch (`bad`) vs tick-yourself message.
+
+## Verify 2026-12-05
+GUARD: 0 fail, 7 warn
+WARN .claude/github-project.json, CLAUDE.md, README.md, skills/build/SKILL.md, skills/ship/SKILL.md, skills/ticket/SKILL.md, templates/ticket.md: not in ## Files
+CHANGED: .claude/github-project.json CLAUDE.md README.md hooks/post_tool.py skills/build/SKILL.md skills/ship/SKILL.md skills/ticket/SKILL.md templates/ticket.md tools/wflib.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RUN test: pass
+RUN lint: fail
+ERROR RUF012 Mutable default value for class attribute --> features/test_T030_auto_approve.py:97:13 (FILES)
+ERROR RUF012 Mutable default value for class attribute --> features/test_T030_auto_approve.py:99:15 (PHRASES)
+Full log: .claude/workflow-state/logs/T030-lint.log
+SMOKE: not configured (exit 2)
+Checks: none configured. Security: risk empty, skipped.
+FAIL: lint errors are in the locked acceptance test file; builder cannot edit it. Needs a test fix (ClassVar annotation or tuple) via /ticket.
+fix round 1: lint RUF012 in locked test features/test_T030_auto_approve.py:97,99; fixed by /ticket revision dc9630a (tuples), re-validated failing on base
