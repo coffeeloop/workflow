@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_T004_post_hoc_lock import EDIT, ORIG, LockCase  # noqa: E402
+from test_T004_post_hoc_lock import EDIT, ORIG, LockCase
 
 OUTSIDE = "outside content\n"
 
