@@ -24,6 +24,8 @@ STAGES = [("Backlog", "GRAY"), ("Ticketing", "BLUE"), ("Ready", "PURPLE"), ("Bui
 BY_STATUS = {"planned": "Backlog", "ticketed": "Ticketing", "draft": "Ticketing", "ready": "Ready",
              "building": "Building", "verifying": "Verifying", "done": "Done", "stuck": "Stuck"}
 LABEL = "needs-you"
+BODY_LIMIT = 65536
+T_START, T_END = "<!-- workflow:ticket:start -->\n", "\n<!-- workflow:ticket:end -->"
 ROW = re.compile(r"^\|\s*(T\d+)\s*\|")
 
 
@@ -76,10 +78,18 @@ def desired(root):
         title = f"{tid}: {name}" if len(name) <= 90 else f"{tid}: {name[:87]}..."
         where = f"`{ticket.relative_to(root)}`" if ticket else "`docs/backlog.md` (no ticket yet)"
         epic = f"\nEpic: {row['epic']}" if row["epic"] not in ("", "-") else ""
+        body_text = (f"{goal}\n\nTicket: {where}{epic}\n\n_Managed by the workflow plugin from the repo's docs; "
+                     f"edits on this issue's board card are overwritten._")
+        if ticket:
+            full = ticket.read_bytes().decode("utf-8")
+            note = "\n\n_The text between the markers is the ticket file, managed by the workflow plugin._"
+            if len(T_START + full + T_END + note) > BODY_LIMIT:
+                print(f"WARN {tid}: ticket too large for issue body ({len(full)} chars)")
+            else:
+                body_text = T_START + full + T_END + note
         out[tid] = {"title": title, "stage": BY_STATUS.get(status, "Backlog"), "flag": flag,
                     "closed": "completed" if status == "done" else None,
-                    "body": f"{goal}\n\nTicket: {where}{epic}\n\n_Managed by the workflow plugin from the repo's docs; "
-                            f"edits on this issue's board card are overwritten._"}
+                    "body": body_text}
     return out
 
 
