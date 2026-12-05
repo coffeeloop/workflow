@@ -196,6 +196,14 @@ class TrackTicket(HookCase):
 class LoopDetect(HookCase):
     FAIL: ClassVar[dict] = {"stdout": "FAILED tests/test_login.py::test_ok - AssertionError: 401 != 200 (0.03s)", "stderr": ""}
 
+    def setUp(self):
+        super().setUp()
+        subprocess.run("git -c user.email=t@t -c user.name=t commit -q --allow-empty -m base", shell=True, cwd=self.root, check=True)
+
+    def ticket(self, **kw):  # the post-hoc test lock needs a TEST SHA git can resolve
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=self.root, capture_output=True, text=True, check=True).stdout.strip()
+        return super().ticket(**{"bv": f"TEST SHA: {sha}\nTESTS: features/test_login.py", **kw})
+
     def run_tests(self, sid, n, out=None):
         res = None
         for i in range(n):

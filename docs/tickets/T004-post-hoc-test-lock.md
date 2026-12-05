@@ -1,7 +1,7 @@
 ---
 id: T004
 epic: E00
-status: ready
+status: verifying
 depends_on: [T002]
 ui: false
 risk: [io]        # the hook rewrites files in the working tree from git; a slip restores the wrong content or deletes work
@@ -116,3 +116,9 @@ RESULT S4: pass   (base; hook is already silent, so this guards against regressi
 RESULT S5: pass   (base; hook is already silent, so this guards against regressions, not a defect)
 RESULT S6: fail   (base; expected: hook silent, new file not reported)
 RESULT S7: fail   (base; expected: hook silent, does not fail open)
+
+## Build notes
+Off-plan edits: tests/test_hooks.py (LoopDetect fixture now commits and uses a resolvable TEST SHA; the old fake `abc1234` correctly blocks under A5).
+Least sure about:
+- hooks/post_tool.py:lock_restore: `git diff --name-only <sha> -- <paths>` for dir locks (features/) also reports tracked files added after the SHA as "new", never deleted.
+- hooks/post_tool.py:lock_entries: e2e_fixture is locked only when the ticket has explicit TESTS lines (matches wf.locked_tests via first sha).

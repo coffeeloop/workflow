@@ -22,8 +22,62 @@ FAIL = re.compile(r"\b(FAIL(ED)?|ERROR|[Ee]rror:?|Traceback|AssertionError|panic
 OK_SUMMARY = re.compile(r"\b0 (failed|errors?)\b", re.IGNORECASE)
 
 
+PENDING = []  # lock-restore reasons, emitted ahead of any later block from the same call
+
+
 def block(reason):
-    wf.emit({"decision": "block", "reason": reason})
+    wf.emit({"decision": "block", "reason": "\n".join([*PENDING, reason])})
+
+
+def lock_entries(root):
+    """-> ([(path_or_dir, sha, ticket_id)], [problem]) for every locked ticket (NOT RUN dry runs skipped)."""
+    entries, problems = [], []
+    for t in wf.tickets(root):
+        meta, body = wf.read(t)
+        if meta.get("status") not in wf.LOCKED or "NOT RUN" in wf.sections(body).get("base validation", ""):
+            continue
+        tid = meta.get("id", t.stem.split("-")[0])
+        first = wf.test_sha(body)
+        if not first or not wf.git_out(root, "rev-parse", "--verify", "-q", f"{first}^{{commit}}"):
+            problems.append(f"{tid} is {meta.get('status')} but its TEST SHA ({first or 'none'}) is missing or unknown to git; "
+                            "the acceptance tests cannot be checked. Stop and report it.")
+            continue
+        base = wf.test_baselines(body)
+        entries += [(p, sha, tid) for p, sha in base.items()] if base else [("features/", first, tid)]
+        if base and (fx := wf.harness(root).get("e2e_fixture")):
+            entries.append((fx, first, tid))
+    return entries, problems
+
+
+def lock_restore(inp, root):
+    """Restore changed/deleted locked acceptance tests from their own TEST SHA; return the block reason or None."""
+    entries, msgs = lock_entries(root)
+    by_sha = {}
+    for path, sha, tid in entries:
+        by_sha.setdefault(sha, {})[path] = tid
+    for sha, paths in by_sha.items():
+        diff = wf.git_out(root, "diff", "--name-only", "-z", sha, "--", *paths).split("\0")
+        dirs = [p for p in paths if p.endswith("/")]
+        untracked = wf.git_out(root, "ls-files", "-z", "--others", "--exclude-standard", "--", *dirs).split("\0") if dirs else []
+        for rel in dict.fromkeys(f for f in diff + untracked if f):
+            tid = wf.is_under(rel, paths)
+            r = subprocess.run(["git", "show", f"{sha}:{rel}"], cwd=root, capture_output=True, check=False)
+            if r.returncode != 0:  # not in the baseline: a new file; report, never delete
+                msgs.append(f"{rel} is new inside the locked tests of {tid}; it is not part of the acceptance baseline.")
+                continue
+            dest = Path(root) / rel
+            try:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(r.stdout)
+            except OSError as e:
+                msgs.append(f"{rel} ({tid}) differs from {sha} and could not be restored: {e}")
+                continue
+            msgs.append(f"{rel} is an acceptance test for {tid}, which is past ready; restored it from {sha}. "
+                        f"Tests are read-only; if a test is wrong, add [CLARIFICATION NEEDED] to {tid} and stop.")
+    if msgs:
+        wf.log_event(root, inp, "test_lock", "; ".join(msgs))
+        return "\n".join(msgs)
+    return None
 
 
 def track_ticket(inp, root):
@@ -122,7 +176,11 @@ def main():
     inp = wf.hook_input()
     root = wf.project_root(inp)
     if inp.get("tool_name") == "Bash":
+        if reason := lock_restore(inp, root):
+            PENDING.append(reason)
         loop_detect(inp, root)
+        if PENDING:
+            block(PENDING.pop())
     else:
         track_ticket(inp, root)
 
