@@ -1,16 +1,16 @@
 # Status
 ## Resume note
-- T040 done on feat/T040-issue-record-docs, shipping via PR: decision 0004 accepted; ghproject.py docstring, README board section and CLAUDE.md now say the GitHub issue is the ticket record and docs/tickets/*.md the local copy (status/TEST SHA/TESTS edits on GitHub refused; WF_NO_GITHUB=1 kept). Verify passed first round.
-- Breaker: 1 hole -> T050 (ghproject.py:94 fallback issue body still says board edits are overwritten).
-- Next by backlog: T046, T048, T049, T050.
+- T019 done on feat/T019-malformed-event-ts, shipping via PR: tools/ledger.py `inwin` treats a missing/unparseable event ts as out of window (all-time only), so a bad ts no longer crashes /retro. Verify passed first round; breaker HELD 15 probes, no BREAK.
+- Review note: a malformed run ts/end still raises at tools/ledger.py:362/366 (ruled out of scope; runs are ledger-written).
+- Next by backlog: T020, T021, T023, T024 (then T046, T048-T050).
 - ~/.claude/CLAUDE.md is a symlink to the repo CLAUDE.md, so repo edits change the global agreement. Still open: its "ticket approval = merge" wording and the workflow-map artifact; local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests with `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. The verifier's CHANGED list omits docs/ files.
+- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests with `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. The verifier's CHANGED list omits docs/ files. A new ticket's GitHub issue has no ticket markers until synced, so `--pull` prints a WARN and keeps local.
 
 <!-- BOARD:START -->
-Board: 20/20 tickets done, 100/100 scenarios passing.
+Board: 21/21 tickets done, 102/102 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T039, T040, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T022, T030 ⚠, T037, T038, T039, T040, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
