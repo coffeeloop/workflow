@@ -1,7 +1,7 @@
 ---
 id: T051
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io]
@@ -116,3 +116,26 @@ RESULT S6: fail   (base; expected: section/Replay line missing)
 Least sure about:
 - tools/replay.py:scenario_results: line-based ok/FAIL matching on verbose output; other runners' formats may not match.
 - tools/ledger.py `## Bugs caught` block: a replay line with only `not run` findings shows neither a Replay line nor the caveat.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+GUARD: 0 fail, 0 warn
+RUN test: pass (72 tests, tests/)
+features: 183 tests OK; ruff: All checks passed
+SMOKE: not configured (exit 0)
+checks.*: all empty, skipped
+Security (risk io): replay.py test paths are shlex-quoted into --test-cmd; no concrete issue.
+BREAK finding with unreachable TEST SHA: backlog row done `(from T001)` whose ticket TEST SHA is not in the repo -> left out or `not run` vs actual: the unchecked `git checkout` in tools/replay.py main() fails, the test command fails, finding recorded `missed`, inflating the RETRO.md miss count -> T062
+BREAK scenario_results docstring/skip formats: unittest -v with docstrings (`test_s1_a (m.C)` then `Doc ... ok` on the next line) -> pass vs actual `unknown`; `test_s1_a ... skipped 'ok'` -> not pass vs actual `pass` (tools/replay.py scenario_results) -> T063
+
+## Review
+- tools/replay.py:132 - finding test checkout is unchecked; a missing TEST SHA records `missed` -> T062
+- tools/replay.py:42 - scenario_results matches one line per test; docstring/skip formats misread -> T063
+- tools/replay.py:129 - `{tests}` substitution into a shell command (risk io); paths are shlex-quoted
+- tools/wflib.py:503 - backlog table() moved here from backlog.py; backlog.py review/merge now call it
+- tools/ledger.py:377 - Bugs caught block: a replay with zero measured findings is omitted, by design (no count to show)
