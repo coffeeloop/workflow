@@ -14,7 +14,7 @@ Who may import whom, top to bottom. A layer may only import layers below it.
 - Tools print one result line per finding in a fixed `WORD <id>: value` / `REASON ...` style and use exit codes; skills parse those lines, not prose.
 - Agents get paths and result lines only, never another agent's reasoning.
 - Hooks must not fail open on parse errors that would unlock acceptance tests.
-- After every Bash call hooks/post_tool.py restores changed or deleted locked acceptance tests from their own TEST SHA (working tree only) and blocks; it never deletes files.
+- After every Bash call hooks/post_tool.py restores changed or deleted locked acceptance tests from their own TEST SHA (working tree only) and blocks; it never deletes files (except a symlink at a locked path, whose target is never touched).
 - Plugin paths go through `${CLAUDE_PLUGIN_ROOT}`; nothing hardcodes the cache or repo path.
 
 ## Don't
