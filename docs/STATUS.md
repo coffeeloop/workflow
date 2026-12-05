@@ -1,10 +1,12 @@
 # Status
 ## Resume note
-- T026 done on feat/T026-break-lenient-int-parse, shipping via PR: `ledger.py --window` takes only ASCII `[0-9]+` >= 1 (`re.fullmatch` in `positive_int`), parser has `allow_abbrev=False`. Verify passed first round; breaker held 12 probes, no BREAKs.
-- Next by backlog: T054 autorun (first planned row), then T032, T046.
-- Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md (symlink to repo CLAUDE.md), the workflow-map artifact, local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- T054 done on feat/T054-autorun, shipping via PR: `/autorun` + `tools/autorun.py` run one headless `claude -p "/workflow:ticket T<nnn>"` per eligible planned row (default `--permission-mode auto`, env `WF_AUTORUN=1`), stop on blocked/clarification/stuck/ship failed/dirty tree. Verify passed after 1 lint fix round.
+- Not yet tried for real: a headless /ticket -> /build -> /ship run. First real /autorun should use `--max 1`.
+- Breaker found 2 issues, now backlog rows: T055 (missing `claude` -> traceback), T056 (rows held by missing/cyclic deps end as `no planned rows`, exit 0).
+- Next by backlog: T032, T046, T055, T056.
+- Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md, the workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. ruff lints features/; harness `test` only discovers tests/, run `python3 -m unittest discover -s features -p "test_*.py"`. gate.py flags any Review line containing NOT RUN/confirm wording unless it ends `-> T<nnn>`. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). render_status.py rewrites .claude/github-project.json, so guard_diff WARNs it as off-plan; expected.
+- Gotchas: list `## Files` one path per line. harness `test` only discovers tests/; run `python3 -m unittest discover -s features -p "test_*.py"`. New tools/*.py need chmod +x (ruff EXE001). A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local).
 
 <!-- BOARD:START -->
 Board: 27/27 tickets done, 127/127 scenarios passing.
