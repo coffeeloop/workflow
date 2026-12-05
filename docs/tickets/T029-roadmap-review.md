@@ -1,7 +1,7 @@
 ---
 id: T029
 epic: -
-status: building
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -136,3 +136,28 @@ Checks: sast/boundaries/dupes/mutate not configured, skipped
 Security (risk: input): no issue; CLI reads only <root>/docs/backlog.md, ids matched by ^T\d{3,}$, no shell/eval/deserialization.
 BREAKER: 13/14 probes held, no BREAK lines; OUT: --goal value starting with "--" rejected by argparse (cosmetic)
 fix round 1: skills/roadmap/SKILL.md:37 calls `python3 tools/backlog.py`; docs/architecture.md invariant requires `python3 ${CLAUDE_PLUGIN_ROOT}/tools/backlog.py` (repo-relative path does not exist in user projects)
+
+## Verify 2026-12-05 (re-verify after fix round 1)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+GUARD: 0 fail, 0 warn
+CHANGED: skills/roadmap/SKILL.md tools/backlog.py
+RUN test: pass
+RUN lint: pass
+Acceptance features.test_T029_roadmap_review: 8 ok; full features discover: 172 ok; ruff: All checks passed
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml) (exit 2)
+Checks: none configured
+Security (risk: input): no issue in prior verify; fix round only changed skill path text
+Architecture: skills/roadmap/SKILL.md:37 now uses ${CLAUDE_PLUGIN_ROOT}/tools/backlog.py (matches docs/architecture.md:7,18)
+BREAKER: round-1 probes (13/14 held, no BREAK) cover tools/backlog.py unchanged since; fix round 1 changed only skill path text.
+
+## Review
+- tools/backlog.py:90-118 merge - rewrites docs/backlog.md in place (risk: input); all refusals run before the write, CRLF normalized to LF on rewrite (breaker note).
+- tools/backlog.py:103 --goal - argparse rejects a value starting with `--`; whitespace-only goal silently skips the widen (breaker notes, cosmetic).
+- tools/backlog.py:73 review - path/source keys are exact-match heuristics; /roadmap's model filters false groups.
+- skills/roadmap/SKILL.md:37 - one added line; uses ${CLAUDE_PLUGIN_ROOT} after fix round 1 (architecture invariant).
+- tools/backlog.py table() - header-keyed split copied from ghproject.backlog_rows (tools may not import each other); duplicate of that pattern.
