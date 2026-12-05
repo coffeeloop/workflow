@@ -1,10 +1,11 @@
 # Status
 ## Resume note
-- T023 done on feat/T023-in-repo-symlinked-parent, shipping via PR: hooks/post_tool.py `lock_restore` restores only when the test's resolved parent equals resolved root + its relative parent; any symlinked component (in or outside the repo) or a symlink loop refuses with "could not be restored". Verify passed first round; breaker HELD 6 probes.
-- Next by backlog: T024 (then T025, T026, T032, T046, T048-T051).
-- Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md (a symlink to the repo CLAUDE.md), and the workflow-map artifact. The local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
+- T024 done on feat/T024-not-run-match, shipping via PR: new `wf.dry_run()` (tools/wflib.py) matches only a `BASE <sha>: NOT RUN` line in ## Base validation; all five `"NOT RUN" in ...` checks in hooks/post_tool.py use it (lock + ready gate). Verify passed first round.
+- Breaker found 2 regex gaps -> T052 (no word boundary: `NOT RUNNING` counts) and T053 (`\s` spans lines); both in backlog.
+- Next by backlog: T025 (then T026, T032, T046, T048-T053).
+- Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md (symlink to repo CLAUDE.md), the workflow-map artifact, local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. ruff lints features/; the harness `test` verb only discovers tests/, so run `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). Subagent hand-backs can arrive empty ("placeholder"): check git/ticket state directly.
+- Gotchas: list `## Files` one path per line. ruff lints features/; harness `test` only discovers tests/, run `python3 -m unittest discover -s features -p "test_*.py"`. gate.py flags any Review line containing NOT RUN/confirm wording unless it ends `-> T<nnn>`. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). Subagent hand-backs can arrive empty: check git/ticket state directly.
 
 <!-- BOARD:START -->
 Board: 24/24 tickets done, 112/112 scenarios passing.
