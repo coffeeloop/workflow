@@ -1,10 +1,10 @@
 # Status
 ## Resume note
-- T005 done: hooks/post_tool.py moves all but the latest `## Verify` of an edited ticket to docs/logs/<id>.md (wflib.rotate_verify); guard_diff budget ignores docs/ (decision 0001 D5). Shipping via PR on feat/T005-ticket-log-split.
-- Older tickets (T001: 6 Verify rounds) rotate on their next Edit/Write; Bash writes to tickets don't rotate.
-- Breaker finding -> T013 (fenced `## Verify` line splits a code fence). Verifier note: log path from frontmatter `id` is unconfined (trusted author).
+- T006 done: tools/ledger.py RETRO.md "Problems controlled" gains a `Last N tickets` column; new `## Removal candidates` lists zero-fire controls (flag only, D4). `--window N` (default 5). agents/retro.md relays them. Shipping via PR on feat/T006-retro-prune-flag.
+- Breaker -> T014-T018 (`--window` 0/negative/non-int/missing/`=` form unvalidated). Review -> T019 (malformed event ts crashes report), T020 (guard_diff counts features/ tests toward budget: 209 vs 65 real lines).
+- Installed plugin cache is 0.10.3, so T005's Verify rotation isn't active in sessions yet (T006 kept 2 Verify rounds). /ship's plugin update should fix it; check the version after ship.
 - Branch archive/T002-test-lock-precision-v1 (local only) can be deleted: ask the user first.
-- Roadmap order (decision 0002): T006 next. T008, T009, T011 (risk: io, do soon), T012, T013 planned.
+- Planned: T008, T009, T011 (risk: io, do soon), T012, T013, T014-T020.
 - Next: `/clear`, then `/ticket`.
 - Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Test fixtures with a locked ticket need a real, resolvable TEST SHA. ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only.
 
