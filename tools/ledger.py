@@ -364,7 +364,11 @@ def report(root, rows, table, window=5):
     enough = len(done) >= window
     if last:
         start = min(instant(r["ts"]) for t in last for r in by_t[t])
-        inwin = lambda r: bool(r.get("ts")) and instant(r["ts"]) >= start
+        def inwin(r):
+            try:
+                return instant(r["ts"]) >= start
+            except (KeyError, TypeError, ValueError):  # missing/malformed ts: all-time only
+                return False
         wc = count([e for e in evs if inwin(e)], [r for r in runs if inwin(r)], [tix[t] for t in last])
     else:
         wc = defaultdict(int)

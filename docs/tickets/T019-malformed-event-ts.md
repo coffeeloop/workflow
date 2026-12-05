@@ -1,7 +1,7 @@
 ---
 id: T019
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -58,3 +58,7 @@ TEST SHA: c8cfe8d6d62360f37a6935a7bfd4d4e87857bfd8
 TESTS: features/test_T019_malformed_event_ts.py
 RESULT S1: fail   (base; expected: report raises ValueError, non-zero exit)
 RESULT S2: fail   (base; expected: report raises TypeError, non-zero exit)
+
+## Build notes
+Least sure about:
+- tools/ledger.py:367 inwin now swallows KeyError/TypeError/ValueError; also applies to run records (same as before for missing ts).
