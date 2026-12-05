@@ -1,7 +1,7 @@
 ---
 id: T025
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -68,3 +68,7 @@ TESTS: features/test_T025_append_section_fence.py
 RESULT S1: fail   (base; expected: sections() has no log key. got: 'log' not found in {'a': ...})
 RESULT S2: fail   (base; expected: sections() lacks log. got: 'log' not found in {'a': ...})
 RESULT S3: fail   (base; expected: heading_mask() marks zero ## Log headings. got: 0 != 1)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:130 append_section: rstrip then fence close; closing run is the opener run verbatim.
