@@ -1,5 +1,5 @@
 # 0004 GitHub issue is the ticket record
-status: proposed (user, 2026-12-05); accepted by T040
+status: accepted (user, 2026-12-05)
 
 ## Context
 Tickets live only in docs/tickets/*.md and the board mirrors them one way; edits on GitHub are overwritten (tools/ghproject.py). The user wants to read and edit tickets on GitHub.

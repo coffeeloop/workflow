@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T040: Decision 0004 is accepted and the docs say so: a ticket's GitHub issue is its record, docs/tickets/*.md is the local copy pulled from it.
 - 2026-12-05 T039: Ticket edits made on GitHub reach the pipeline before it reads a ticket: session start pulls every open ticket, /ticket and /build pull the ticket they work on, and gate.py pulls its ticket before checking it.
 - 2026-12-05 T042: `ghproject.py --pull` never lets a GitHub edit change the ticket's `status:` or its `## Base validation` TEST SHA/TESTS pairs, whatever the edit's shape.
 - 2026-12-05 T041: `ghproject.py --pull` never glues a `## ` heading onto the previous line when a merged section lacks a final newline.

@@ -1,16 +1,16 @@
 # Status
 ## Resume note
-- T039 done on feat/T039-pull-before-read, shipping via PR: session start pulls open tickets (`ghproject.py --pull --active`, 30 s cap, lines injected under `GitHub pull:`), gate.py pulls its ticket before checking, /build and /ticket (revising) pull first. Offline: `WARN pull: using the local copy for <ids>`; WF_NO_GITHUB=1 with a board: `WARN pull: WF_NO_GITHUB=1, using the local copy`. Verify passed first round.
-- Breaker: 1 hole -> T049 (ids not matching `T\d+` widen `--pull <id>` to every ticket).
-- Next by backlog: T040 (issue-record docs, accepts decision 0004), then T046, T048, T049.
-- Still open: update ~/.claude/CLAUDE.md (says ticket approval = merge approval) and the workflow-map artifact; local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
+- T040 done on feat/T040-issue-record-docs, shipping via PR: decision 0004 accepted; ghproject.py docstring, README board section and CLAUDE.md now say the GitHub issue is the ticket record and docs/tickets/*.md the local copy (status/TEST SHA/TESTS edits on GitHub refused; WF_NO_GITHUB=1 kept). Verify passed first round.
+- Breaker: 1 hole -> T050 (ghproject.py:94 fallback issue body still says board edits are overwritten).
+- Next by backlog: T046, T048, T049, T050.
+- ~/.claude/CLAUDE.md is a symlink to the repo CLAUDE.md, so repo edits change the global agreement. Still open: its "ticket approval = merge" wording and the workflow-map artifact; local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests with `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint.
+- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests with `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. The verifier's CHANGED list omits docs/ files.
 
 <!-- BOARD:START -->
-Board: 19/19 tickets done, 95/95 scenarios passing.
+Board: 20/20 tickets done, 100/100 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T039, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T039, T040, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

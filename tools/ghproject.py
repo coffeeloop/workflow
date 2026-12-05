@@ -10,7 +10,8 @@
 
 Config (committed): .claude/github-project.json  {owner, repo, number, id, status_field, options, items}
 Last pushed state (gitignored): .claude/workflow-state/github-sync.json, so a sync only calls gh for changes.
-The files are the source of truth; edits made on the board are overwritten. WF_NO_GITHUB=1 disables sync.
+A ticket's GitHub issue is its record; docs/tickets/*.md is the local copy, refreshed by --pull. WF_NO_GITHUB=1 disables sync
+(file-only mode).
 """
 import json
 import os
