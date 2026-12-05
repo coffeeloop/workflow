@@ -1,12 +1,10 @@
 # Status
 ## Resume note
-- Active: T003 review-converges, `planned` (no ticket file yet). On local `main`, 3 unpushed docs commits ride along in T003's PR.
-- Done this session: architecture review -> `docs/decisions/0001-convergent-review-and-growth-caps.md`; `docs/design.md` approved (mockup: none); `docs/backlog.md` written. Order: T003 -> T002 (narrowed) -> T004 -> T005 -> T006 -> T007.
-- Root cause of rework: review has no stop rule (every BREAK blocks, unvalidated, not compared with main) + parser tickets with unbounded edge surface.
-- T002 (`building`, branch `feat/T002-test-lock-precision`, unmerged): to be narrowed via `/ticket T002` to the guard_diff per-SHA half (S1-S3); its Bash-parser half and S4-S8 move to T004 (post-hoc lock). Do this after T003.
-- D3 (limit on number of hooks/checks/agents/skills) deferred by user; per-file size caps dropped.
-- Next: `/clear`, then `/workflow:ticket T003`.
-- Gotchas: `wflib.read()` keeps inline `# comments` in frontmatter values (T007); design.md comments removed as workaround. /roadmap and /ticket can't be model-invoked; the user types them. Update the workflow-map artifact when T003 changes the review flow.
+- Direction change (user, 2026-12-04): `docs/decisions/0002-single-verify-gate.md` supersedes 0001 D1. Flow: design -> roadmap -> ticket -> build -> verify (fail x3 -> build) -> ship. One /verify verdict on hard checks only; breaker advisory (findings -> backlog rows); quality-reviewer, finding-validator and review fan-out removed; /ship appends a changelog.
+- T003 not shipped: branch `feat/T003-review-converges` (status building, max fix rounds hit) kept for salvage (validator removal, backlog-row writer). /roadmap closes or replaces it.
+- On local `main`: unpushed docs commits ride along in the next ticket's PR.
+- Next: `/clear`, then `/workflow:roadmap` to re-plan the backlog from decision 0002 (T003 drop/replace; T004 post-hoc lock still stands; then narrow T002).
+- Gotchas: review/verify run on the installed plugin, so a flow change can't apply to itself until shipped. Bash test-lock hook blocks commands that merely name a locked test path (T004). `wflib.read()` keeps inline `# comments` in frontmatter (T007). /roadmap and /ticket are user-typed only. Update the workflow-map artifact when the new flow ships.
 
 <!-- BOARD:START -->
 Board: 1/1 tickets done, 8/8 scenarios passing.
