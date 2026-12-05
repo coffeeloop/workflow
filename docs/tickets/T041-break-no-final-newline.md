@@ -1,7 +1,7 @@
 ---
 id: T041
 epic: -
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -62,3 +62,10 @@ Scenario: S3 CRLF ticket gets a CRLF break
   When `ghproject.py --pull` runs
   Then the file contains `remote\r\n## Extra` and no bare `\n` that is not preceded by `\r`, and still ends without a final line break
   Fails if: the heading is glued (`remote## Extra`), or a bare `\n` is inserted, or a final line break is added
+
+## Base validation
+TEST SHA: a32da19
+TESTS: features/test_T041_no_final_newline.py
+RESULT S1: fail   (base; expected: heading glued as remote## Extra)
+RESULT S2: fail   (base; expected: keep## Added)
+RESULT S3: fail   (base; expected: remote## Extra glued)
