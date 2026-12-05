@@ -9,9 +9,9 @@
 - Gotchas: list `## Files` one path per line (guard warns on comma lists). Acceptance tests in features/ are linted by ruff (via `uvx ruff`); use tuples/ClassVar for class constants. /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
-Board: 14/14 tickets done, 67/67 scenarios passing.
+Board: 15/15 tickets done, 71/71 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

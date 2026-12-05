@@ -1,7 +1,7 @@
 ---
 id: T037
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io, serialization]
@@ -92,3 +92,25 @@ RESULT S5: fail   (base; no WARN line printed)
 Least sure about:
 - tools/ghproject.py:~85 oversize check counts the whole body (markers + note) against 65536, while the WARN prints the file's char count.
 - tools/ghproject.py:~88 WARN prints on every sync while the ticket stays oversized (desired() runs each time).
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+(acceptance run: python3 -m unittest features.test_T037_issue_full_body -> 4 tests OK; features/ is not in the harness test verb's `discover tests`)
+GUARD: 0 fail, 1 warn
+WARN .claude/github-project.json: not in ## Files
+RUN test: pass
+RUN lint: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml) (exit 2 acceptable)
+Checks: sast/boundaries/dupes/mutate all empty, skipped.
+Security (risk io, serialization): tools/ghproject.py desired() reads a ticket file under repo root, body passed as a gh argument; no concrete issue.
+NOTE: WARN for oversized ticket repeats on every sync (builder-noted); reported oversize check counts body+markers but WARN prints file chars.
+
+## Review
+- tools/ghproject.py:85 - risk io/serialization: `read_bytes().decode("utf-8")` is the byte-exact contract T038 relies on; a non-UTF-8 file already crashes earlier in `wf.read()` (pre-existing, out of scope)
+- tools/ghproject.py:86 - marker strings and the trailing note define the format T038 must parse; changing either breaks pull-back
+- tools/ghproject.py:88 - WARN prints from inside `desired()` on every sync while a ticket stays oversized, and reports the file's length, not the body's (builder's least-sure item)
+- tools/ghproject.py:81 - the "edits ... are overwritten" footer now only appears on goal+link bodies; T040 rewrites that wording
+- .claude/github-project.json - off-plan: issue-number bookkeeping written by render_status's sync, not code
