@@ -44,6 +44,11 @@ FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)$")
 
 def heading_mask(lines):
     """Per line: True if it is a `## ` heading outside a fenced code block (CommonMark fences; unclosed runs to EOF)."""
+    return fence_scan(lines)[0]
+
+
+def fence_scan(lines):
+    """(heading mask, opening fence run still open at EOF or None); the one fence scan."""
     out, fence = [], None
     for ln in lines:
         ln = ln.rstrip("\r\n")
@@ -57,7 +62,7 @@ def heading_mask(lines):
             out.append(False)
         else:
             out.append(ln.startswith("## "))
-    return out
+    return out, fence
 
 
 def sections(body):
@@ -132,10 +137,11 @@ def append_section(path, name, line):
     p = Path(path)
     lines = p.read_text().splitlines()
     head = f"## {name}"
-    mask = heading_mask(lines)
+    mask, fence = fence_scan(lines)
     at = [j for j, ln in enumerate(lines) if mask[j] and ln == head]
     if not at:
-        p.write_text("\n".join(lines).rstrip() + f"\n\n{head}\n{line}\n")
+        close = f"\n{fence}" if fence else ""
+        p.write_text("\n".join(lines).rstrip() + f"{close}\n\n{head}\n{line}\n")
         return
     i = at[0] + 1
     while i < len(lines) and not mask[i]:
