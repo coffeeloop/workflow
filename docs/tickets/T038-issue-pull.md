@@ -1,7 +1,7 @@
 ---
 id: T038
 epic: -
-status: ready
+status: verifying
 depends_on: [T037]
 ui: false
 risk: [io, serialization, input]
@@ -120,3 +120,8 @@ RESULT S5: fail   (base; expected: no REFUSED line)
 RESULT S6: fail   (base; expected: T003 not pulled)
 RESULT S7: fail   (base; expected: Goal not replaced in T003)
 RESULT S8: fail   (base; expected: no WARN lines, exit code 0)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:merge_ticket: status/Base validation protection only runs when GitHub's unit differs from local and base; a pipeline-appended local pair with an unchanged remote section is kept by A4, not refused.
+- tools/ghproject.py:units: line split on `\n` only so CR stays in each unit; heading_mask strips CR for the check.
