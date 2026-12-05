@@ -10,9 +10,9 @@
 - Gotchas: ruff not on PATH, use `uvx ruff check features/`; base-validator tests must pass it. run_verb `test` runs tests/ only (72); run features via `python3 -m unittest discover -s features -p "test_*.py"`. Builder may claim a status commit it didn't make; check `status:` before setting done. zsh: quote `"$SHA:path"`. `## Files` one path per line.
 
 <!-- BOARD:START -->
-Board: 30/30 tickets done, 141/141 scenarios passing.
+Board: 31/31 tickets done, 145/145 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T054 ⚠
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T052, T054 ⚠
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

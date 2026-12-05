@@ -1,7 +1,7 @@
 ---
 id: T052
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -78,3 +78,24 @@ RESULT S4: fail   (base; expected: the modified test file is left as edited)
 ## Build notes
 Least sure about:
 - tools/wflib.py:20 `(?!\w)` rejects `NOT RUN_x` by design (A1/edge cases).
+
+## Verify 2026-12-05
+GUARD: 0 fail, 0 warn
+CHANGED: tools/wflib.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RUN test: pass (72 tests)
+RUN lint: pass (ruff, all checks passed)
+RUN features suite: pass (156 tests, incl. 4 in test_T052_dry_run_line.py)
+RUN typecheck/e2e: not in harness
+SMOKE: not configured (exit 0)
+Checks: sast/boundaries/dupes/mutate all empty in harness, skipped
+Security (risk: input): tools/wflib.py:20 regex uses `[ \t]` and `(?!\w)`, no nested quantifiers, no ReDoS; no issue.
+BREAK: none (breaker held 6 probes: CRLF, NOT RUN_X/NOT RUN1/NOT RUNé, split BASE/sha, indented lowercase, trailing nbsp/-)
+
+## Review
+- tools/wflib.py:20 - `(?!\w)` is Unicode-aware: `NOT RUNé` and `NOT RUN_x` are no longer dry runs; intended per edge cases
+- tools/wflib.py:20 - double-space and bulleted dry-run lines behave as on base (breaker probed); callers write the documented single-space form
+- hooks/post_tool.py:37,111 - unchanged callers; lock and ready check now apply to lookalike lines (S2, S4)
