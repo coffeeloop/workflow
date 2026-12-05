@@ -8,9 +8,9 @@
 - Gotchas: list `## Files` one path per line. ruff lints features/; the harness `test` verb only discovers tests/, so run `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). render_status.py may write unrelated board mappings to .claude/github-project.json (guard WARN, harmless).
 
 <!-- BOARD:START -->
-Board: 22/22 tickets done, 106/106 scenarios passing.
+Board: 23/23 tickets done, 108/108 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T030 ⚠, T037, T038, T039, T040, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T030 ⚠, T037, T038, T039, T040, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

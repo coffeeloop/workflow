@@ -1,7 +1,7 @@
 ---
 id: T023
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io]        # lock_restore unlinks and writes files after every Bash call; a symlinked parent redirects both
@@ -76,3 +76,22 @@ RESULT S2: fail   (base; expected: src/test_x.py is created holding the baseline
 ## Build notes
 Least sure about:
 - hooks/post_tool.py:69 resolve-failure path (symlink loop) is untested; relies on the except branch
+
+## Verify 2026-12-05
+GUARD: 0 fail, 0 warn
+CHANGED: hooks/post_tool.py
+RESULT S1: pass
+RESULT S2: pass
+RUN test: pass (tests/, 72 tests)
+RUN lint: pass
+acceptance: python3 -m unittest discover -s features -p "test_*.py" -> 108 tests OK (includes T011, T004, T023)
+typecheck/e2e: not defined in harness
+SMOKE: not configured
+checks (sast/boundaries/dupes/mutate): all empty, skipped
+SECURITY (risk: io): hooks/post_tool.py resolve + compare before unlink/write; loop/OSError refuses; no concrete issue. NOTE: check-then-write race is declared out of scope.
+BREAK: none (held 6: dangling in-repo symlink parent, self-referential loop, nested symlink to sibling dir, deleted features/, regular file at features/, unrelated alias symlink to features/)
+
+## Review
+- hooks/post_tool.py:74 - resolved-parent equality now gates every restore; a false mismatch (case-insensitive FS, odd root) would silently stop restoring and only block
+- hooks/post_tool.py:71-73 - symlink-loop branch (OSError/RuntimeError) has no acceptance test; breaker probed it and it held
+- docs/architecture.md:17 - invariant unchanged; still accurate (no path other than the locked entry is touched)
