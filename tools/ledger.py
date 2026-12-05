@@ -24,6 +24,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -277,7 +278,13 @@ CONTROL = [("test_lock", "Tried to edit a locked acceptance test"), ("guard_fail
            ("off_plan", "Tickets with edits outside ## Files")]
 
 
-def report(root, rows, table):
+def instant(ts):
+    """ISO timestamp (Z or offset) -> aware datetime; naive is read as UTC."""
+    d = datetime.fromisoformat(ts)
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
+
+
+def report(root, rows, table, window=5):
     runs = [r for r in rows if r["kind"] == "run"]
     est = {r["ticket"]: r for r in rows if r["kind"] == "estimate"}
     ships = {r["ticket"]: r for r in rows if r["kind"] == "ship"}
@@ -333,17 +340,45 @@ def report(root, rows, table):
     for s, rs in sorted(steps.items(), key=lambda kv: -(usd(kv[1]) or 0)):
         t = total(rs)
         L.append(f"| {s} | {len(rs)} | {fmt(t['output'])} | {fmt(t['cache_read'])} | {money(usd(rs))} |")
-    counts = defaultdict(int)
-    for e in evs:
-        counts[e.get("event")] += 1
-    counts["guard_fail"] += sum(1 for r in runs if r.get("message", "").startswith("guard: "))
-    for s in tix.values():
-        counts["break"] += s["breaks"]
-        counts["clarification"] += s["clarifications"]
-        counts["off_plan"] += int(s["off_plan"])
-        counts["blocked"] = max(counts["blocked"], 0) + (s["blocked"] if not any(e.get("event") == "blocked" and e.get("ticket") == s["ticket"] for e in evs) else 0)
-    L += ["", "## Problems controlled", "", "| Control | Count |", "| --- | --- |"]
-    L += [f"| {label} | {counts[k]} |" for k, label in CONTROL]
+    def count(evs, runs, tix):
+        c = defaultdict(int)
+        for e in evs:
+            c[e.get("event")] += 1
+        c["guard_fail"] += sum(1 for r in runs if r.get("message", "").startswith("guard: "))
+        for s in tix:
+            c["break"] += s["breaks"]
+            c["clarification"] += s["clarifications"]
+            c["off_plan"] += int(s["off_plan"])
+            c["blocked"] += s["blocked"] if not any(e.get("event") == "blocked" and e.get("ticket") == s["ticket"] for e in evs) else 0
+        return c
+
+    counts = count(evs, runs, tix.values())
+    # last N done tickets (with runs), by latest run end; window runs from their earliest run start to now
+    by_t = defaultdict(list)
+    for r in runs:
+        by_t[r["ticket"]].append(r)
+    done = sorted((t for t in by_t if t in tix and tix[t]["status"] == "done"),
+                  key=lambda t: max(instant(r["end"]) for r in by_t[t]))
+    last = done[-window:]
+    enough = len(done) >= window
+    if last:
+        start = min(instant(r["ts"]) for t in last for r in by_t[t])
+        inwin = lambda r: bool(r.get("ts")) and instant(r["ts"]) >= start
+        wc = count([e for e in evs if inwin(e)], [r for r in runs if inwin(r)], [tix[t] for t in last])
+    else:
+        wc = defaultdict(int)
+    L += ["", "## Problems controlled", "", f"| Control | Count | Last {window} tickets |", "| --- | --- | --- |"]
+    L += [f"| {label} | {counts[k]} | {wc[k]} |" for k, label in CONTROL]
+    L += ["", "## Removal candidates", ""]
+    if not enough:
+        L.append(f"Not enough data ({len(done)} of {window} done tickets).")
+    else:
+        zero = [(k, label) for k, label in CONTROL if wc[k] == 0]
+        if zero:
+            L += ["Flag only: you decide whether to remove these.", ""]
+            L += [f"- {label}: 0 fires in the last {window} tickets ({counts[k]} all-time)" for k, label in zero]
+        else:
+            L.append(f"None: every control fired in the last {window} tickets.")
     L += ["", "## Per ticket", "", "| Ticket | Runs | Fix rounds | Scenarios | Lines (+/-) vs budget | Workflow | Plain estimate |",
           "| --- | --- | --- | --- | --- | --- | --- |"]
     for t in tickets:
@@ -357,7 +392,7 @@ def report(root, rows, table):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and sys.argv[i - 1] != "--window"]
     root = Path(args[0] if args else ".").resolve()
     if not (root / "docs" / "tickets").exists():
         sys.exit("no docs/tickets; run /init-project")
@@ -369,7 +404,8 @@ def main():
     if "--ship" in sys.argv and (s := ship_record(root)):
         fresh.append(s)
     rows = write_ledger(root, fresh)
-    report(root, rows, table)
+    n = int(sys.argv[sys.argv.index("--window") + 1]) if "--window" in sys.argv else 5
+    report(root, rows, table, n)
     print(f"ledger: {len(rows)} lines -> docs/ledger.jsonl, docs/RETRO.md")
 
 

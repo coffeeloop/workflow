@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T006: `/retro` shows, per control, how often it fired across the last N done tickets, and lists controls that never fired in that window as removal candidates (decision 0001 D4).
 - 2026-12-05 T005: A ticket holds only its latest `## Verify` round; earlier rounds move automatically to `docs/logs/T<nnn>.md` (decision 0001 D5).
 - 2026-12-04 T004: After every Bash call, a PostToolUse hook checks each locked acceptance test against its own TEST SHA (decision 0001 D2).
 - 2026-12-04 T002: guard_diff checks each acceptance test against the TEST SHA it was committed under, so tests added in a ticket revision get their own baseline.
