@@ -141,3 +141,24 @@ checks.*: none configured
 Security (serialization, io): no concrete issue found in tools/ghproject.py
 
 Clarification resolved 2026-12-05 (user approved via /ticket T046): test lint fixed (`re.M` -> `re.MULTILINE`, `old` -> `_old`), behavior-neutral; new TEST SHA 28eefa8.
+
+## Verify 2026-12-05 (re-verify after lint fix, test SHA 28eefa8)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RUN test: pass
+RUN lint: pass
+features unittest: OK (T046 module included)
+SMOKE: not configured
+checks.*: none configured
+Security (serialization, io): previous review stands, no concrete issue (tools/ghproject.py unchanged)
+
+## Review
+- tools/ghproject.py:243 lift_frontmatter - serialization (risk): rewrites the remote before merge; closing `---` match is not fence-aware (Least sure about).
+- tools/ghproject.py:243 lift_frontmatter - a remote that starts with a `---` horizontal rule skips the lift and duplicates the frontmatter (breaker OUT, per A4 as written).
+- tools/ghproject.py:294 brk() - bare-`\r` join appends only `\n`; both sides covered by S1/S2.
+- tools/ghproject.py:262 merge_ticket - lift runs on every pull; A7 no-match path relies on T042 tests.
