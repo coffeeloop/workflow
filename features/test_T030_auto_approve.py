@@ -94,11 +94,11 @@ class ReadyHook(unittest.TestCase):
 
 
 class NoApprovalText(unittest.TestCase):
-    FILES = ["skills/ticket/SKILL.md", "skills/build/SKILL.md", "skills/ship/SKILL.md", "templates/ticket.md",
-             "README.md", "CLAUDE.md"]
-    PHRASES = ["ask the user to tick", "ask the user to approve", "user approves assumptions", "user ticks each box",
+    FILES = ("skills/ticket/SKILL.md", "skills/build/SKILL.md", "skills/ship/SKILL.md", "templates/ticket.md",
+             "README.md", "CLAUDE.md")
+    PHRASES = ("ask the user to tick", "ask the user to approve", "user approves assumptions", "user ticks each box",
                "user must approve every unchecked assumption", "approving a ticket", "ticket approval",
-               "approve a ticket", "you approve a ticket", "automatically on approval"]
+               "approve a ticket", "you approve a ticket", "automatically on approval")
 
     def test_s4_no_phrase_asks_for_approval(self):
         found = []
