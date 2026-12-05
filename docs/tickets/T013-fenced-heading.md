@@ -1,7 +1,7 @@
 ---
 id: T013
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # ticket markdown is parsed into sections that gates and the test lock read
@@ -104,3 +104,8 @@ RESULT S3: fail   (base; expected: verify/files appear as keys)
 RESULT S4: fail   (base; expected: t/u appear as keys)
 RESULT S5: fail   (base; expected: b appears as a key)
 RESULT S6: fail   (base; expected: X inserted inside/after the fenced line)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:41 `heading_mask`: backtick-fence info-string rule and closing-fence regex
+- tools/wflib.py:122 `append_section`: exact-match head now restricted to unfenced lines
