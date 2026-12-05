@@ -1,7 +1,7 @@
 ---
 id: T025
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -72,3 +72,21 @@ RESULT S3: fail   (base; expected: heading_mask() marks zero ## Log headings. go
 ## Build notes
 Least sure about:
 - tools/wflib.py:130 append_section: rstrip then fence close; closing run is the opener run verbatim.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+GUARD: 0 fail, 0 warn
+RUN test: pass (72 tests)
+RUN lint: pass
+RUN acceptance (features/, 115 tests): pass
+typecheck/e2e: not in harness
+SMOKE: not configured (exit 2)
+checks (sast/boundaries/dupes/mutate): all empty, skipped
+Security: no concrete issue in tools/wflib.py (fence run comes from the file itself, written back verbatim).
+BREAKER: HELD 10, no BREAK lines
+
+## Review
+- tools/wflib.py:143 - closing run is the opener verbatim; `rstrip()` before it drops trailing blank lines inside the fence (pre-existing normalization, out of scope)
+- tools/wflib.py:50 - `fence_scan` now backs `heading_mask`, which `sections()`, `rotate_verify` and the hooks use; output unchanged per full suites (72 + 115)
