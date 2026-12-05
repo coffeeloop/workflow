@@ -1,7 +1,7 @@
 ---
 id: T022
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io]        # lock_restore writes files after every Bash call; a hardlink shares its inode with another file
@@ -73,3 +73,21 @@ RESULT S2: fail   (base; expected: src/x.py now holds the baseline)
 ## Build notes
 Least sure about:
 - hooks/post_tool.py:73 unconditional unlink before write; if write_bytes fails after unlink the test is left missing (next Bash call retries).
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+GUARD: 0 fail, 1 warn
+WARN 97 changed lines in non-test files, budget 30
+RUN test: pass (71 tests, OK)
+RUN lint: pass
+typecheck/e2e: not configured
+SMOKE: not configured (exit 0)
+checks.*: all empty, skipped
+SECURITY (risk: io): hooks/post_tool.py:73 unlink at locked path only; parent-resolution check precedes it; no issue.
+BREAK: none (held 4: dir at test path, plain edit, hardlink to 0444 outside file, read-only features/)
+
+## Review
+- hooks/post_tool.py:73 - unconditional unlink before write; if the write then fails the test is missing until the next Bash call restores it
+- docs/architecture.md:17 - "never deletes files" invariant widened (A3)
+- guard WARN 97 lines vs budget 30 counts docs/STATUS/site churn; real code diff is 3 lines (known guard_diff counting, cf. T020)
