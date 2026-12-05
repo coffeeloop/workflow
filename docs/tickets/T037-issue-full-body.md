@@ -1,7 +1,7 @@
 ---
 id: T037
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io, serialization]
@@ -87,3 +87,8 @@ RESULT S1: fail   (base; body is goal+link summary, no markers)
 RESULT S3: fail   (base; no gh issue edit made for ticket-file change)
 RESULT S4: fail   (base; body has no ticket text)
 RESULT S5: fail   (base; no WARN line printed)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:~85 oversize check counts the whole body (markers + note) against 65536, while the WARN prints the file's char count.
+- tools/ghproject.py:~88 WARN prints on every sync while the ticket stays oversized (desired() runs each time).
