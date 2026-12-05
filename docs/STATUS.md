@@ -1,10 +1,10 @@
 # Status
 ## Resume note
-- T012 done: a backtick-quoted span on a `TESTS:` line is one path (spaces kept); the ready gate resets to draft when any TESTS path is missing at its own TEST SHA (`wf.missing_at_sha`). base-validator told to backtick spaced paths. Shipping via PR on feat/T012-path-with-spaces.
-- Verify passed first round; breaker held 5 probes. Review's loose `NOT RUN` match became T024.
-- Off-plan: tests/test_hooks.py ready test now commits a real file + SHA (fake SHAs fail the new gate).
+- T013 done: `wflib.heading_mask` (CommonMark ``` / ~~~ fences, unclosed runs to EOF) now decides headings for `sections`, `rotate_verify`, `append_section`; a fenced `## ` line is text. Shipping via PR on feat/T013-fenced-heading.
+- Verify passed first round; breaker held 9 probes. Finding: append_section onto a file ending in an open fence writes the section inside it -> T025.
+- base-validator had to add a second fenced line to S1: one fake `## Verify` alone rotated correctly on base by accident.
 - Branch archive/T002-test-lock-precision-v1 (local only) can be deleted: ask the user first.
-- Planned: T013, T014-T021, T023, T024.
+- Planned: T014-T021, T023, T024, T025.
 - Next: `/clear`, then `/ticket`.
 - Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Locked tests: don't add `# noqa` for rules not enabled (RUF100). ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem (mkdtemp(dir=root.parent)). gate.py flags Review lines that read as unchecked; file a backlog row rather than rewording.
 
