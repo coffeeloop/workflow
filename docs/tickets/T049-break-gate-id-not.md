@@ -1,7 +1,7 @@
 ---
 id: T049
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -86,3 +86,25 @@ RESULT S5: fail   (base; expected: body contains "overwritten")
 ## Build notes
 Least sure about:
 - tools/ghproject.py:351 id is the token right after --pull (any non-flag), root is the remaining arg.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RUN test: pass (72 tests OK; features/test_T049_pull_by_id.py 5 OK)
+RUN lint: pass (All checks passed!)
+RUN typecheck/e2e: not defined in harness
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+CHECKS: sast/boundaries/dupes/mutate all empty in harness, skipped
+SECURITY (risk: input): pass. `only` (tools/ghproject.py:351) is used only as a ticket-id filter, never in a path or command. No NOTE.
+BREAK --pull with only a root path: `ghproject.py --pull /some/root` -> root=/some/root, only=None vs actual root=cwd, only="/some/root" -> T057
+BREAK --pull with a flag before the id: `ghproject.py --pull --active T1` -> only=T1 vs actual only=None and root="T1" -> T058
+FULL features suite: Ran 152 tests, OK
+
+## Review
+- tools/ghproject.py:351 - id parsing takes any token after `--pull`; manual forms `--pull <root>` and `--pull --active <id>` misparse (T057, T058); gate/skill form `root --pull id` is correct
+- tools/ghproject.py:94 - fallback issue body wording for un-ticketed rows; text-only change

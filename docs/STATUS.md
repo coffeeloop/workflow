@@ -10,9 +10,9 @@
 - Gotchas: base-validator tests must pass `uvx ruff check features/` (autorun stopped on this). Builder may claim a status commit it didn't make; check `status:` before setting done. Setting `done` rotates old `## Verify` into docs/logs/<id>.md. zsh: quote `"$SHA:path"` (`:f` is a modifier). `## Files` one path per line. Run features via `python3 -m unittest discover -s features -p "test_*.py"`.
 
 <!-- BOARD:START -->
-Board: 29/29 tickets done, 136/136 scenarios passing.
+Board: 30/30 tickets done, 141/141 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T054 ⚠
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T054 ⚠
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
