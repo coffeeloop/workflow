@@ -1,7 +1,7 @@
 ---
 id: T052
 epic: -
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [input]
@@ -66,3 +66,11 @@ Scenario: S4 Lookalike line does not unlock acceptance tests
   When its acceptance test file is modified and the post-tool hook runs
   Then the hook blocks and restores the test file to its TEST SHA content
   Fails if: the modified test file is left as edited (lock skipped)
+
+## Base validation
+TEST SHA: eaf0c5a
+TESTS: features/test_T052_dry_run_line.py
+RESULT S1: fail   (base; expected: the NOT RUNNING ticket stays ready)
+RESULT S2: fail   (base; expected: the ticket stays ready)
+RESULT S3: fail   (base; expected: the ticket stays ready)
+RESULT S4: fail   (base; expected: the modified test file is left as edited)
