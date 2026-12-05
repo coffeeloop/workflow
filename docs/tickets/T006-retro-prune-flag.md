@@ -1,7 +1,7 @@
 ---
 id: T006
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: []
@@ -106,3 +106,9 @@ RESULT S4: fail   (base; expected: section missing)
 RESULT S5: fail   (base; expected: no window count, instants not compared)
 RESULT S6: fail   (base; expected: no window count / candidate line)
 RESULT S7: fail   (base; expected: --window ignored, no Last 3 tickets column)
+
+## Build notes
+Off-plan edits: none
+Least sure about:
+- tools/ledger.py `report()` window block: window start = min run ts of last N done tickets; no upper bound (future events count).
+- tools/ledger.py `count()`: refactored from inline loop; blocked logic kept as-is.

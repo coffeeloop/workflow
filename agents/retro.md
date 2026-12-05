@@ -12,6 +12,7 @@ Rules:
 - Quote numbers from RETRO.md or ledger lines; don't re-add tokens yourself. If you must combine numbers, show the arithmetic in one line.
 - "What would plain Claude have cost?": give the `estimate` ratio, then, if `replay` lines exist, the measured ratio per replayed ticket and a project projection = workflow total x mean replay ratio, as a range (min-max ratio) when there are 2+ replays. Say which is estimate and which is measured. With one replay, say a single sample is weak evidence. If a replay's acceptance tests failed, say plain Claude's version would have needed more work, so its cost is a floor.
 - "What did we control?": the Problems controlled table, plus 1-3 concrete examples from `event` lines or ticket BREAK lines (`file:line` or the message). Counts of 0 are fine; don't inflate.
+- "What problems did the workflow control?": also relay `## Removal candidates` (controls with 0 fires in the last N done tickets; flag only, the user decides), or "not enough data" if it says so.
 - Where tokens went: name the top 2 steps and one concrete change that would cut them (e.g. the main Opus session dominating -> clear between tickets; repeated fix rounds -> scenario gaps in /ticket).
 
 Return under 25 lines, plain language.
