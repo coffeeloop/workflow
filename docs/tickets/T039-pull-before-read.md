@@ -1,7 +1,7 @@
 ---
 id: T039
 epic: -
-status: verifying
+status: done
 depends_on: [T038, T041, T042]
 ui: false
 risk: [io]
@@ -109,3 +109,26 @@ RESULT S6: fail   (base; expected: either skill reads the ticket without pulling
 Least sure about:
 - tools/gate.py:pull_first: gate prints pull output before REASON lines; ticket id read before check()
 - hooks/session_start.py:pull_tickets: adds a generic WARN when pull exits non-zero without its own WARN line
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+GUARD: 0 fail, 0 warn
+CHANGED: hooks/hooks.json hooks/session_start.py skills/build/SKILL.md skills/ticket/SKILL.md tools/gate.py tools/ghproject.py
+RUN test: pass (72 tests)
+RUN lint: pass
+features/ (python3 -m unittest discover -s features -p "test_*.py"): 95 tests OK, T039 file 6 tests OK
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+checks.*: all empty, skipped
+Security (risk io): subprocess calls use argv lists, no shell, timeouts set; no issues.
+BREAK gate id not matching T\d+: ticket with `id: T001a` -> `ghproject.py --pull T001a` drops the id (main() `T\d+` fullmatch), so all synced tickets are pulled; tools/ghproject.py main -> T049
+
+## Review
+- tools/gate.py:141 - gate now writes the ticket file (via pull) before deciding; inside post_tool's done move the pull can push `status: done` to the issue before a refusal (A8, accepted)
+- hooks/session_start.py:21 - subprocess call of a tool from a hook (layer rule allows wflib imports only; this is a subprocess, same as post_tool's gate call); 30 s cap under the 45 s hook timeout
+- tools/ghproject.py:335 - `--active` / id parsing: ids not matching `T\d+` silently widen the pull to every ticket -> T049
+- tools/ghproject.py:286 - WF_NO_GITHUB WARN is printed at every pull point when a board exists (A5, by design)

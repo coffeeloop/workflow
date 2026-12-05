@@ -8,9 +8,9 @@
 - Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint. Acceptance tests asserting only presence can miss ordering bugs: breaker catches them.
 
 <!-- BOARD:START -->
-Board: 18/18 tickets done, 89/89 scenarios passing.
+Board: 19/19 tickets done, 95/95 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T039, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
@@ -31,3 +31,12 @@ Two things to check:
 - **Stale notes:** `docs/STATUS.md` gives conflicting plugin versions (0.10.3, 0.10.9, and 0.10.11 from the ship). I can correct the resume note when you next run `/wrap`.
 
 Also, `archive/T002-test-lock-precision-v1` is still a local branch. I'll delete it only if you say so.
+
+<!-- auto-backstop 2026-12-05 11:24 -->
+Nothing is pending from you. T042 is merged (PR #78), and the repo is on `main` and clean.
+
+Next: `/clear`, then `/ticket` (T039 is next by the backlog).
+
+Two things to know before you start:
+- `docs/STATUS.md` has conflicting notes. The resume note says T042 is done, but two `auto-backstop` lines below it describe T011 and T012 as the latest work and give different plugin versions. I haven't edited it, since `/wrap` and `render_status.py` own that file. Running `/wrap` should replace the stale notes.
+- The $2.50 T042 cost is from the "Workflow" column of `docs/RETRO.md`. I haven't confirmed that's the API-equivalent column, so treat the figure as unverified.
