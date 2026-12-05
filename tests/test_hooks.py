@@ -197,7 +197,7 @@ class TrackTicket(HookCase):
 
 
     def test_ready_dry_run_skips_result_check(self):
-        p = self.ticket(status="ready", bv="NOT RUN (dry run)")
+        p = self.ticket(status="ready", bv="BASE abc1234: NOT RUN (dry run)")
         self.assertIsNone(self.post_edit(p))
 
 

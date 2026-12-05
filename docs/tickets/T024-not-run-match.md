@@ -1,7 +1,7 @@
 ---
 id: T024
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # the hook decides from free text in ## Base validation whether to skip the lock and the ready checks
@@ -86,3 +86,7 @@ RESULT S1: fail   (base; ticket stays ready, hook emits nothing)
 RESULT S2: fail   (base; ticket stays ready, hook emits nothing)
 RESULT S3: fail   (base; ticket stays ready, hook emits nothing)
 RESULT S4: fail   (base; features/test_x.py keeps the edit, hook emits nothing)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:21 DRY_RUN regex: requires `BASE <sha>:` at line start inside ## Base validation only.

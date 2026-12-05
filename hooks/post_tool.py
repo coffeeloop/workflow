@@ -34,7 +34,7 @@ def lock_entries(root):
     entries, problems = [], []
     for t in wf.tickets(root):
         meta, body = wf.read(t)
-        if meta.get("status") not in wf.LOCKED or "NOT RUN" in wf.sections(body).get("base validation", ""):
+        if meta.get("status") not in wf.LOCKED or wf.dry_run(body):
             continue
         tid = meta.get("id", t.stem.split("-")[0])
         first = wf.test_sha(body)
@@ -108,18 +108,18 @@ def track_ticket(inp, root):
     problems = []
     if "- [ ]" in secs.get("assumptions", ""):
         problems.append("unticked `- [ ]` items in ## Assumptions")
-    bv = secs.get("base validation", "")
-    if not (wf.test_sha(body) or "NOT RUN" in bv):
+    dry = wf.dry_run(body)
+    if not (wf.test_sha(body) or dry):
         problems.append("no `TEST SHA:` in ## Base validation")
-    if not wf.test_paths(body) and "NOT RUN" not in bv:
+    if not wf.test_paths(body) and not dry:
         problems.append("no `TESTS:` lines in ## Base validation")
     h = wf.harness(root)
     if "e2e" in (h.get("verbs") or {}) and not h.get("e2e_fixture"):
         problems.append("the harness has an e2e verb but no `e2e_fixture` (console guard); run /init-project")
     problems += wf.e2e_problems(root, body)
-    if "NOT RUN" not in bv:
+    if not dry:
         problems += [f"TESTS path missing at its TEST SHA: {p}" for p in wf.missing_at_sha(root, body)]
-    bad = [] if "NOT RUN" in bv else wf.base_not_failing(body)
+    bad = [] if dry else wf.base_not_failing(body)
     if bad:
         problems.append("base validation does not show these scenarios failing: " + ", ".join(bad))
     if problems:

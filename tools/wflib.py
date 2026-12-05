@@ -17,6 +17,7 @@ SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+([A-Za-z0-9_.@-]+)[:\s
 RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.IGNORECASE | re.MULTILINE)
 TESTS = re.compile(r"^\s*TESTS?:\s*(.+)$", re.MULTILINE)
 TEST_SHA = re.compile(r"^\s*TEST SHA:\s*([0-9a-f]{7,40})", re.MULTILINE | re.IGNORECASE)
+DRY_RUN = re.compile(r"^\s*BASE\s+\S+:\s*NOT RUN", re.MULTILINE | re.IGNORECASE)
 BLOCKED = re.compile(r"\[BLOCKED\]\s+fp=([0-9a-f]+)")
 MARKERS = ("[CLARIFICATION NEEDED]", "[BLOCKED]")
 
@@ -70,6 +71,11 @@ def sections(body):
         elif cur:
             out[cur] += line + "\n"
     return out
+
+
+def dry_run(body):
+    """True when ## Base validation has a `BASE <sha>: NOT RUN` line (a real dry run)."""
+    return bool(DRY_RUN.search(sections(body).get("base validation", "")))
 
 
 def base_not_failing(body):
