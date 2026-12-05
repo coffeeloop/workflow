@@ -13,4 +13,4 @@ Design: docs/design.md
 | T006 | retro-prune-flag | /retro flags controls that never fired across N tickets as removal candidates; flag only (D4) | - | - | 150 | tools, skills | planned |
 | T008 | break-apostrophe-in-value | BREAK apostrophe in value: `a: it's # c` keeps the comment (lone ' opens a quote in _strip_comment); set_field then drops the comment on rewrite (from T007) | - | - | - | - | planned |
 | T009 | break-unbalanced-quote-with | BREAK unbalanced quote with list: `a: [don't] # c` keeps the comment inside the list item (same cause) (from T007) | - | - | - | - | planned |
-| T010 | wf-res-lacks-re | wf.RES lacks re.MULTILINE: gate.py findall sees only a RESULT line at the very start of ## Verify, so a section starting with GUARD fails and later RESULT lines are never checked (found shipping T007) (from T007) | - | - | - | - | planned |
+| T010 | wf-res-lacks-re | wf.RES lacks re.MULTILINE: gate.py findall sees only a RESULT line at the very start of ## Verify, so a section starting with GUARD fails and later RESULT lines are never checked (found shipping T007) (from T007) | - | - | - | - | done |
