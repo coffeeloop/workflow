@@ -1,9 +1,9 @@
 # Status
 ## Resume note
-- T054 done on feat/T054-autorun, shipping via PR: `/autorun` + `tools/autorun.py` run one headless `claude -p "/workflow:ticket T<nnn>"` per eligible planned row (default `--permission-mode auto`, env `WF_AUTORUN=1`), stop on blocked/clarification/stuck/ship failed/dirty tree. Verify passed after 1 lint fix round.
-- Not yet tried for real: a headless /ticket -> /build -> /ship run. First real /autorun should use `--max 1`.
-- Breaker found 2 issues, now backlog rows: T055 (missing `claude` -> traceback), T056 (rows held by missing/cyclic deps end as `no planned rows`, exit 0).
-- Next by backlog: T032, T046, T055, T056.
+- T032 done on feat/T032-ready-hook-matched, shipping via PR: ready hook only flags line-start `- [ ]`/`* [ ]` in ## Assumptions; `SC` ignores `Scenario Outline`; `RES` accepts a `- `/`* ` bullet and needs an exact value (`failed to run` no longer counts as fail). Absorbs T034-T036.
+- Breaker: no BREAK findings. Board count unchanged for old tickets (131 = 127 + 4).
+- Next by backlog: T046, T055, T056.
+- Not yet tried for real: a headless /autorun run; the first should use `--max 1`.
 - Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md, the workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Next: `/clear`, then `/ticket`.
 - Gotchas: list `## Files` one path per line. harness `test` only discovers tests/; run `python3 -m unittest discover -s features -p "test_*.py"`. New tools/*.py need chmod +x (ruff EXE001). A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local).
