@@ -1,13 +1,12 @@
 # Status
 ## Resume note
-- T014 done (merged T015-T018): tools/ledger.py main() uses argparse; `--window` takes a positive int as `N` or `=N`, bad values exit 2 naming --window before any file is written. Shipping via PR on feat/T014-window-arg.
-- Verify passed first round. Breaker found 3 -> T026 (`1_0` accepted), T027 (non-ASCII digits accepted), T028 (`--win` abbrev accepted).
-- Review nit: tools/ledger.py:4 usage docstring doesn't list `--window N`; fold into T026-T028 when ticketed.
-- ledger.py now rejects unknown args (base ignored them); callers (hooks/pre_tool.py:246, ship/retro skills) pass only root/--ship.
+- T030 done, shipping via PR on feat/T030-auto-approve-assumptions. /ticket no longer asks for approval: Claude ticks its own assumptions; the ready hook (hooks/post_tool.py track_ticket, wflib.base_not_failing) resets to draft unless every scenario's last base RESULT is `fail`, and only that mismatch says "stop and ask the user". Decision 0003.
+- Fix round 1: lint RUF012 in the locked T030 test; revised under a 2nd TEST SHA (tuples), re-checked failing on base.
+- Breaker -> T033 (case-sensitive ticket-wide "NOT RUN" skips RESULT check), T034 (`Scenario Outline` parsed as id), T035 (bulleted RESULT), T036 (`failed...` counts as fail). T032: "- [ ]" matched anywhere in ## Assumptions, even inside backticks.
+- After install: update the user's ~/.claude/CLAUDE.md (still says ticket approval = merge approval) and the workflow-map artifact (memory).
 - Branch archive/T002-test-lock-precision-v1 (local only) can be deleted: ask the user first.
-- Planned: T019-T021, T023-T028.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem. gate.py flags Review lines that read as unchecked; file a backlog row rather than rewording.
+- Gotchas: list `## Files` one path per line (guard warns on comma lists). Acceptance tests in features/ are linted by ruff (via `uvx ruff`); use tuples/ClassVar for class constants. /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
 Board: 14/14 tickets done, 67/67 scenarios passing.
