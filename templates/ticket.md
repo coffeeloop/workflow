@@ -45,7 +45,7 @@ Scenario: S1 <title>
 <!-- Appended by later phases; do not write these in /ticket:
   Base validation : TEST SHA, TESTS, RESULT lines        (base-validator)
   Build notes     : least sure about, off-plan edits     (builder agent)
-  Verify <date>   : RESULT lines, guard, checks, breaker (verifier + breaker agents)
+  Verify <date>   : RESULT lines, guard, checks, security, BREAK -> T<nnn> (verifier + breaker agents)
   Review          : risk-ranked file:line list, PR body  (/build, on pass)
   Blocked         : fingerprint lines + summary          (loop-detect hook)
 -->

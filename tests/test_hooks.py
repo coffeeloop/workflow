@@ -90,10 +90,9 @@ class GuardTests(HookCase):
         self.ticket(status="draft")
         self.assertEqual(self.pre("Write", file_path=str(self.root / "features/test_login.py")), "allow")
 
-    def test_bash_write_to_locked_denied_read_allowed(self):
-        self.ticket()
-        self.assertEqual(self.bash("sed -i '' 's/a/b/' features/test_login.py"), "deny")
-        self.assertEqual(self.bash("cat features/test_login.py"), "allow")
+    def test_bash_not_parsed_for_locked_tests(self):
+        self.ticket()  # decision 0001 D2: guard_diff catches Bash writes at verify
+        self.assertEqual(self.bash("echo 'mentions features/test_login.py' > notes.txt"), "allow")
 
 
 class GuardActions(HookCase):

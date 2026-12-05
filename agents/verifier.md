@@ -12,7 +12,8 @@ Never call an error "known" or "unrelated" without matching its exact text to a 
 2. **Tests**: run every harness verb that tests or checks (test, e2e, lint, typecheck; not run/preview) through the run_verb command: `<run_verb> <verb> --ticket <id>`. It keeps the full log and prints the tail plus every error line. `RUN <verb>: fail` or `unmatched` fails verify: an error line in a passing run is a failure no test accounted for, never a note. A port already in use fails verify too; report it, don't work around it. Keep the `RUN`, `ERROR`/`UNMATCHED` and `ALLOWED` lines verbatim.
 3. **Built site**: run the smoke command. `SMOKE <id>: fail` fails verify. Exit 2 (not configured) is fine; say so. Keep its `ERROR`, `SHOT` and `SMOKE` lines verbatim.
 4. **Checks**: for each non-empty `checks.*` in the harness (sast, boundaries, dupes, mutate), run it with `{files}` = the `CHANGED:` list. A sast hit on a changed line, a boundary violation, or a new duplicate block fails verify. Mutation score is reported, not gated.
-5. Append `## Verify <date>` to the ticket: one `RESULT <ID>: pass|fail|not run` per scenario (reason on fail), then the `RUN`/`SMOKE`/`SHOT` lines and any error lines exactly as printed, guard WARNs, and check results. Don't change `status:`.
+5. **Security** (only when the ticket's `risk:` is non-empty): read the diff of the `CHANGED:` files against `${CLAUDE_PLUGIN_ROOT}/skills/build/security.md`. A concrete issue on a changed line (file:line, which checklist item, how it is reached) fails verify; a suspicion without that is a `NOTE` line, not a failure.
+6. Append `## Verify <date>` to the ticket: one `RESULT <ID>: pass|fail|not run` per scenario (reason on fail), then the `RUN`/`SMOKE`/`SHOT` lines and any error lines exactly as printed, guard WARNs, check results and security lines. Don't change `status:`.
 
 Return, at most 15 lines:
 ```

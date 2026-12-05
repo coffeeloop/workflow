@@ -32,7 +32,7 @@ import wflib as wf
 TID = re.compile(r"\bT\d{3,}\b")
 CMD = re.compile(r"<command-name>/?([\w:-]+)</command-name>")
 STEP_OF_AGENT = {"builder": "build", "verifier": "verify", "breaker": "break", "base-validator": "ticket",
-                 "explore": "ticket", "quality-reviewer": "review", "finding-validator": "review"}
+                 "explore": "ticket"}
 TOKENS = ("input", "output", "cache_write", "cache_read")
 COMPACT_AT, COMPACT_TO = 800_000, 40_000  # plain-session estimate: auto-compact threshold and summary size
 
@@ -118,8 +118,6 @@ def agent_result(text):
     first = (text.strip().splitlines() or [""])[0]
     if m := re.match(r"(?:BUILD|VERIFY)\s+\S+:\s*(\w+)(.*)", first):
         return m.group(1).lower(), first
-    if re.search(r"^REVIEWED \S+: \d+ findings?", text, re.MULTILINE):
-        return "review", first
     if "BREAK " in text:
         return "break", " ".join(ln for ln in text.splitlines() if ln.startswith("BREAK"))
     if m := re.search(r"HELD\s+\d+", text):

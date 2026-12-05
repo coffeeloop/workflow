@@ -1,13 +1,10 @@
 # Status
 ## Resume note
-- T001 code-quality reviewer + review fan-out: `done`, shipping via PR from `feat/T001-code-quality-reviewer` (v0.10.0).
-- Next: `/clear`, then `/ticket` (no backlog yet: next is a one-off or `/roadmap` for the remaining 9 reviewers).
-- Follow-ups worth ticketing:
-  - guard_diff reads one TEST SHA; tests added in a ticket revision can't get their own base (T001 had to re-baseline).
-  - test-lock hook blocks Read/Bash that merely mention a locked test path; should block writes only.
-  - Remaining reviewers: UI design, UX, security, a11y, performance, data/migrations, API contract, test quality (registry `when` globs ready).
-- Gotchas: installed plugin was 0.6.1; T001 ran the old pipeline, so its own ticket has no `REVIEW T001: pass` line (new gate would refuse it if re-run). Update the install after ship.
-  Repo CLAUDE.md = global ~/.claude/CLAUDE.md (symlink). Update the workflow-map artifact for the review fan-out.
+- Direction change (user, 2026-12-04): `docs/decisions/0002-single-verify-gate.md` supersedes 0001 D1. Flow: design -> roadmap -> ticket -> build -> verify (fail x3 -> build) -> ship. One /verify verdict on hard checks only; breaker advisory (findings -> backlog rows); quality-reviewer, finding-validator and review fan-out removed; /ship appends a changelog.
+- T003 not shipped: branch `feat/T003-review-converges` (status building, max fix rounds hit) kept for salvage (validator removal, backlog-row writer). /roadmap closes or replaces it.
+- On local `main`: unpushed docs commits ride along in the next ticket's PR.
+- Next: `/clear`, then `/workflow:roadmap` to re-plan the backlog from decision 0002 (T003 drop/replace; T004 post-hoc lock still stands; then narrow T002).
+- Gotchas: review/verify run on the installed plugin, so a flow change can't apply to itself until shipped. Bash test-lock hook blocks commands that merely name a locked test path (T004). `wflib.read()` keeps inline `# comments` in frontmatter (T007). /roadmap and /ticket are user-typed only. Update the workflow-map artifact when the new flow ships.
 
 <!-- BOARD:START -->
 Board: 1/1 tickets done, 8/8 scenarios passing.
