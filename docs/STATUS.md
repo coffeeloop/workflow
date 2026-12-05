@@ -1,17 +1,18 @@
 # Status
 ## Resume note
-- T032 done on feat/T032-ready-hook-matched, shipping via PR: ready hook only flags line-start `- [ ]`/`* [ ]` in ## Assumptions; `SC` ignores `Scenario Outline`; `RES` accepts a `- `/`* ` bullet and needs an exact value (`failed to run` no longer counts as fail). Absorbs T034-T036.
-- Breaker: no BREAK findings. Board count unchanged for old tickets (131 = 127 + 4).
-- Next by backlog: T046, T055, T056.
-- Not yet tried for real: a headless /autorun run; the first should use `--max 1`.
-- Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md, the workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- First real `/autorun --max 2`: T032 shipped headless (PR #96); T046 stopped on [CLARIFICATION NEEDED] (lint in its locked test).
+- T046 done on feat/T046-break-lone-cr-line, shipping via PR: lint-only test fix as new TEST SHA 28eefa8 (fails on base b7d5752 for S1-S5), verify pass, breaker 0 breaks.
+- Breaker OUT notes (not backlogged, per ticket scope): CRLF local frontmatter (FM is LF-only); remote starting with a `---` horizontal rule skips the lift and duplicates frontmatter (A4 as written).
+- Next by backlog: T055, T056.
+- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. harness `test` only discovers tests/; run `python3 -m unittest discover -s features -p "test_*.py"`. New tools/*.py need chmod +x (ruff EXE001). A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local).
+- Gotchas: base-validator tests must pass `uvx ruff check features/` (autorun stopped on this). Builder may claim a status commit it didn't make; check `status:` before setting done. Setting `done` rotates old `## Verify` into docs/logs/<id>.md. zsh: quote `"$SHA:path"` (`:f` is a modifier). `## Files` one path per line. Run features via `python3 -m unittest discover -s features -p "test_*.py"`.
 
 <!-- BOARD:START -->
-Board: 28/28 tickets done, 131/131 scenarios passing.
+Board: 29/29 tickets done, 136/136 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T054 ⚠
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T054 ⚠
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

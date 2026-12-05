@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T046: `ghproject.py --pull` writes clean line breaks and a single, leading frontmatter whatever shape the GitHub copy has: a section ending in a bare `\r` gets one line break before the next heading, and a frontmatter block that a GitHub edit moved under a heading is lifted back to the top instead of being duplicated inside that section.
 - 2026-12-05 T032: The ready check in `hooks/post_tool.py` `track_ticket` (and the shared parsers in `tools/wflib.py`) reads tickets the way authors write them: only a line-start `- [ ]` is an unticked assumption, a `Scenario Outline:` line is not a scenario, a bulleted `- RESULT S1: fail` counts, and only an exact `pass`/`fail`/`not run` value counts as that value.
 - 2026-12-05 T054: `/autorun` ships the backlog unattended: `tools/autorun.py` starts one fresh headless `claude -p "/workflow:ticket T<nnn>"` session per eligible `planned` row, in backlog order, and stops at the first row that doesn't ship.
 - 2026-12-05 T026: `tools/ledger.py --window N` accepts only a plain ASCII positive integer.
