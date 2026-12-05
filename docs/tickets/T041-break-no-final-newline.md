@@ -1,7 +1,7 @@
 ---
 id: T041
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -73,3 +73,22 @@ RESULT S3: fail   (base; expected: remote## Extra glued)
 ## Build notes
 Least sure about:
 - tools/ghproject.py:239 join drops empty units (`if t`) and breaks only non-last units lacking a newline; CRLF detected via `\r\n in t`.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RUN test: pass
+RUN lint: pass
+(features/test_T041_no_final_newline.py + test_T038_issue_pull.py run directly via unittest: 11 tests OK; the configured test verb covers tests/ only, 72 OK)
+SMOKE: not configured (exit 0)
+Checks: sast/boundaries/dupes/mutate all empty in harness; skipped.
+Security (risk: serialization, io): diff is a pure string join in merge_ticket; no new input sink, path, or command. No issues.
+BREAK lone-CR line ending: CRLF unit ending in a bare `\r` (`...x\r` then `## Z`) -> `x\r\r\n## Z`; tools/ghproject.py merge_ticket join -> T046
+
+## Review
+- tools/ghproject.py:239 - join now drops empty units (`if t` vs `is not None`); harmless since an empty unit adds no bytes, but it is a semantic change no test targets
+- tools/ghproject.py:241 - CRLF detected per unit, not per file: an LF unit inside a CRLF file gets `\n` (per A2); bare trailing `\r` gets `\r\r\n` -> T046
+- tools/ghproject.py:244 - changed-section list still compares `out` vs local units, so the inserted break doesn't name the unit (A4); second-pull idempotence asserted in S1
