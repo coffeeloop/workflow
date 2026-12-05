@@ -348,6 +348,10 @@ def pull(root, only=None, active=False):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if any(not a.strip() for a in args):
+        print(f"ERROR args: blank argument {args}: pass a ticket id or root directory, not an empty string",
+              file=sys.stderr)
+        sys.exit(2)
     dirs = [a for a in args if Path(a).is_dir()]
     others = [a for a in args if not Path(a).is_dir()]
     pulling = "--pull" in sys.argv

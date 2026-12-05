@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T060: `ghproject.py` refuses a blank argument instead of reading it as the current directory: `--pull ""` and sync `ghproject.py ""` now print `ERROR args:` and exit 2 instead of silently pulling or syncing every ticket.
 - 2026-12-05 T055: `tools/autorun.py` never ends in a traceback or a misleading clean stop: a `claude` it can't start gives `STOP T<nnn>: no claude binary` plus SUMMARY, exit 1; planned rows that remain but can never run give `STOP: unmet deps (<ids>)` plus SUMMARY, exit 1, instead of `STOP: no planned rows`, exit 0.
 - 2026-12-05 T051: `/retro` shows how many bugs the workflow caught that plain Claude would likely have missed.
 - 2026-12-05 T057: `ghproject.py --pull` reads the root path and the ticket id correctly whatever order they come in: `--pull /some/root` pulls every ticket of /some/root; `--pull --active T1` pulls only T1.
