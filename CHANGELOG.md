@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T054: `/autorun` ships the backlog unattended: `tools/autorun.py` starts one fresh headless `claude -p "/workflow:ticket T<nnn>"` session per eligible `planned` row, in backlog order, and stops at the first row that doesn't ship.
 - 2026-12-05 T026: `tools/ledger.py --window N` accepts only a plain ASCII positive integer.
 - 2026-12-05 T025: `wflib.append_section()` on a ticket that ends inside an unclosed code fence creates a real `## <name>` section that `sections()` and later `append_section()` calls can see, instead of writing the heading as text inside the fence.
 - 2026-12-05 T024: Only a real dry run (`BASE <sha>: NOT RUN ...` line in ## Base validation) skips the ready checks and the test lock.

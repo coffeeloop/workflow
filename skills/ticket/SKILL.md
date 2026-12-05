@@ -15,6 +15,8 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
 
 **Rule: a ticket is not ready until its assumptions are approved, its acceptance tests exist and fail on base for the right reason, and every scenario is shown failing on base. Done = every scenario passes.**
 
+**Headless (`WF_AUTORUN=1` set)**: no one to ask. Any question you would ask the user (an interview question, the `ui_review` look, a confirmation) becomes `[CLARIFICATION NEEDED] <question>` appended to the ticket; commit it and stop the session.
+
 ## New ticket
 1. **Interview**, one question at a time, until each outcome is testable. Check for conflicts with existing scenarios, `docs/architecture.md` invariants, and decisions.
 2. **Reuse search**: spawn `explore` with the nouns/verbs of the goal ("find existing helpers for X, Y"). Record what it found in `## Reuse`.
