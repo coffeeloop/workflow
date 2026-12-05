@@ -1,12 +1,13 @@
 # Status
 ## Resume note
-- T013 done: `wflib.heading_mask` (CommonMark ``` / ~~~ fences, unclosed runs to EOF) now decides headings for `sections`, `rotate_verify`, `append_section`; a fenced `## ` line is text. Shipping via PR on feat/T013-fenced-heading.
-- Verify passed first round; breaker held 9 probes. Finding: append_section onto a file ending in an open fence writes the section inside it -> T025.
-- base-validator had to add a second fenced line to S1: one fake `## Verify` alone rotated correctly on base by accident.
+- T014 done (merged T015-T018): tools/ledger.py main() uses argparse; `--window` takes a positive int as `N` or `=N`, bad values exit 2 naming --window before any file is written. Shipping via PR on feat/T014-window-arg.
+- Verify passed first round. Breaker found 3 -> T026 (`1_0` accepted), T027 (non-ASCII digits accepted), T028 (`--win` abbrev accepted).
+- Review nit: tools/ledger.py:4 usage docstring doesn't list `--window N`; fold into T026-T028 when ticketed.
+- ledger.py now rejects unknown args (base ignored them); callers (hooks/pre_tool.py:246, ship/retro skills) pass only root/--ship.
 - Branch archive/T002-test-lock-precision-v1 (local only) can be deleted: ask the user first.
-- Planned: T014-T021, T023, T024, T025.
+- Planned: T019-T021, T023-T028.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Locked tests: don't add `# noqa` for rules not enabled (RUF100). ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem (mkdtemp(dir=root.parent)). gate.py flags Review lines that read as unchecked; file a backlog row rather than rewording.
+- Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem. gate.py flags Review lines that read as unchecked; file a backlog row rather than rewording.
 
 <!-- BOARD:START -->
 Board: 13/13 tickets done, 63/63 scenarios passing.
