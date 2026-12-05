@@ -1,12 +1,12 @@
 # Status
 ## Resume note
-- T037 done on feat/T037-issue-full-body, shipping via PR: ghproject sync now pushes each ticket file's exact text (read_bytes, CRLF kept) as its issue body between `<!-- workflow:ticket:start -->\n` and `\n<!-- workflow:ticket:end -->`, plus a one-line note; rows without a ticket file keep goal+link; bodies over 65536 chars fall back with `WARN T<nnn>: ticket too large for issue body (<n> chars)`. Decision 0004.
-- Base validation: S2 (pure regression guard, passed on base) merged into S1; second TEST SHA pair c345c19.
-- Breaker: no BREAK lines. Review notes: WARN repeats every sync while oversized; non-UTF-8 ticket crashes in wf.read() (pre-existing).
-- Next ticket: T038 (issue pull, depends on T037). T038 must parse the T037 markers exactly.
+- T038 done on feat/T038-issue-pull, shipping via PR: `ghproject.py [root] --pull [T<nnn>]` merges issue bodies into ticket files per `##` section against github-sync.json (GitHub wins conflicts; no base -> GitHub wins); `status:` and Base validation TEST SHA/TESTS pairs refused with `REFUSED T<nnn>: ...` and pushed back; no markers -> WARN, exit 0; gh failure -> `WARN T<nnn>: pull failed: ...`, exit 1.
+- Fix round 1: ruff PLC0206/B023 only. Verify round 2 pass.
+- Breaker: 5 holes -> T041 (no-final-newline join glues headings), T042 (status line deleted on GitHub drops status), T043-T045 (Base validation removed / recased / added on GitHub bypasses the pair check). T042-T045 touch the test lock.
+- Decide before next ticket: /ticket picks T039 (wires pull into session start, /ticket, /build, gate.py) next, but T041-T045 sit below it with no deps. Suggest making T039 depend on T041-T045, or ticket those first via `/ticket T042` etc.
 - Still open: update ~/.claude/CLAUDE.md (says ticket approval = merge approval) and the workflow-map artifact; local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
-- Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only.
+- Next: `/clear`, then `/ticket` (or `/ticket T042`).
+- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint.
 
 <!-- BOARD:START -->
 Board: 16/16 tickets done, 79/79 scenarios passing.
