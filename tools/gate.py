@@ -113,13 +113,33 @@ def check(root, ticket):
     return tid, out
 
 
+def pull_first(root, ticket):
+    """Pull this ticket's GitHub edits before it is read; a failed pull only prints a WARN, never changes the verdict."""
+    try:
+        tid = wf.read(ticket)[0].get("id") or ticket.stem.split("-")[0]
+    except OSError:
+        return
+    tool = Path(wf.__file__).with_name("ghproject.py")
+    try:
+        r = subprocess.run([sys.executable, str(tool), str(root), "--pull", str(tid)],
+                           capture_output=True, text=True, timeout=30, check=False)
+        if r.stdout.strip():
+            print(r.stdout.rstrip("\n"))
+    except subprocess.TimeoutExpired:
+        print("WARN pull: timed out, using the local copy")
+    except (OSError, subprocess.SubprocessError):
+        print("WARN pull: failed, using the local copy")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ticket")
     ap.add_argument("--root", default=".")
     a = ap.parse_args()
     root = Path(a.root).resolve()
-    tid, reasons = check(root, (root / a.ticket) if not Path(a.ticket).is_absolute() else Path(a.ticket))
+    path = (root / a.ticket) if not Path(a.ticket).is_absolute() else Path(a.ticket)
+    pull_first(root, path)
+    tid, reasons = check(root, path)
     for r in reasons:
         print(f"REASON {r}")
     print(f"GATE {tid}: {'fail' if reasons else 'pass'}")

@@ -1,7 +1,7 @@
 ---
 id: T039
 epic: -
-status: ready
+status: verifying
 depends_on: [T038, T041, T042]
 ui: false
 risk: [io]
@@ -104,3 +104,8 @@ RESULT S3: fail   (base; expected: the gate reads the stale local file, pulls ot
 RESULT S4: fail   (base; expected: the offline run exits 0, its REASON lines differ from the no-board run, or no WARN is printed)
 RESULT S5: fail   (base; expected: gh is called, the board repo prints no WARN, or the board-less repo prints anything)
 RESULT S6: fail   (base; expected: either skill reads the ticket without pulling it first)
+
+## Build notes
+Least sure about:
+- tools/gate.py:pull_first: gate prints pull output before REASON lines; ticket id read before check()
+- hooks/session_start.py:pull_tickets: adds a generic WARN when pull exits non-zero without its own WARN line

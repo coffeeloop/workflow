@@ -278,18 +278,22 @@ def merge_ticket(tid, local, remote, base):
     return merged, [name(k) for k in dict.fromkeys([*out, *L]) if out.get(k) != L.get(k)]
 
 
-def pull(root, only=None):
+def pull(root, only=None, active=False):
     """Returns the exit code: 1 when any ticket's gh call failed."""
     f = cfg_path(root)
-    if not f.exists() or os.environ.get("WF_NO_GITHUB"):
+    if not f.exists():
+        return 0
+    if os.environ.get("WF_NO_GITHUB"):
+        print("WARN pull: WF_NO_GITHUB=1, using the local copy")
         return 0
     c = json.loads(f.read_text())
     sf = wf.state_dir(root) / "github-sync.json"
-    last, rc, dirty = wf.load_json(sf, {}), 0, False
+    last, rc, dirty, failed = wf.load_json(sf, {}), 0, False, []
     for p in wf.tickets(root):
-        tid = wf.read(p)[0].get("id", p.stem.split("-")[0])
+        meta = wf.read(p)[0]
+        tid = meta.get("id", p.stem.split("-")[0])
         item = c["items"].get(tid)
-        if not item or only not in (None, tid):
+        if not item or only not in (None, tid) or (active and str(meta.get("status", "")).strip() == "done"):
             continue
         n, repo = str(item["issue"]), c["repo"]
         try:
@@ -314,8 +318,11 @@ def pull(root, only=None):
         except (GhError, OSError, subprocess.SubprocessError, UnicodeDecodeError, KeyError) as e:
             print(f"WARN {tid}: pull failed: {e}")
             rc = 1
+            failed.append(tid)
     if dirty:
         sf.write_text(json.dumps(last, indent=2))
+    if failed:
+        print(f"WARN pull: using the local copy for {', '.join(failed)}")
     return rc
 
 
@@ -325,7 +332,7 @@ def main():
     args = [a for a in args if a != only]
     root = Path(args[0] if args else ".").resolve()
     if "--pull" in sys.argv:
-        sys.exit(pull(root, only))
+        sys.exit(pull(root, only, "--active" in sys.argv))
     if "--init" in sys.argv:
         try:
             init(root)
