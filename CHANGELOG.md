@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T065: `python3 tools/audit.py <root>` measures a repo's code structure in any language with the standard library only: oversize files and functions, duplicated line windows, layer-rule import breaches, hotspots, test:src ratio and harness `checks`, printing `FINDING` lines and writing `docs/AUDIT.md` with changes since the last audit.
 - 2026-12-05 T060: `ghproject.py` refuses a blank argument instead of reading it as the current directory: `--pull ""` and sync `ghproject.py ""` now print `ERROR args:` and exit 2 instead of silently pulling or syncing every ticket.
 - 2026-12-05 T055: `tools/autorun.py` never ends in a traceback or a misleading clean stop: a `claude` it can't start gives `STOP T<nnn>: no claude binary` plus SUMMARY, exit 1; planned rows that remain but can never run give `STOP: unmet deps (<ids>)` plus SUMMARY, exit 1, instead of `STOP: no planned rows`, exit 0.
 - 2026-12-05 T051: `/retro` shows how many bugs the workflow caught that plain Claude would likely have missed.
