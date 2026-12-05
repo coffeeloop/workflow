@@ -75,7 +75,7 @@ Scenario: S4 Only an exact RESULT value counts
   Fails if: S2 counts as `fail` (ticket stays ready), or S1's annotated fail stops counting
 
 ## Base validation
-TEST SHA: 5fabc35
+TEST SHA: 01a96b1
 TESTS: features/test_T032_ready_hook_matched.py
 RESULT S1: fail   (base; quoted `- [ ]` resets the ticket to draft)
 RESULT S2: fail   (base; "Outline" reported as scenario not failing and listed by parse())
