@@ -1,7 +1,7 @@
 ---
 id: T046
 epic: -
-status: verifying
+status: ready
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -113,6 +113,13 @@ RESULT S2: fail   (base: `local\r\r\n## Added`; S2 Given revised to a shape GitH
 RESULT S3: fail   (base: frontmatter duplicated inside ## Base validation, 2 status lines)
 RESULT S4: fail   (base: `status: done` survives in the moved block)
 RESULT S5: fail   (base: frontmatter left inside ## Notes, 2 id lines)
+TEST SHA: 28eefa8
+TESTS: features/test_T046_lone_cr_and_moved_frontmatter.py
+RESULT S1: fail   (base b7d5752: `remote\r\r\n## Extra`; lint-only test change)
+RESULT S2: fail   (base b7d5752: `local\r\r\n## Added`)
+RESULT S3: fail   (base b7d5752: 2 status lines)
+RESULT S4: fail   (base b7d5752: `status: done` survives)
+RESULT S5: fail   (base b7d5752: 2 id lines)
 
 ## Build notes
 Least sure about:
@@ -133,4 +140,4 @@ SMOKE: not configured
 checks.*: none configured
 Security (serialization, io): no concrete issue found in tools/ghproject.py
 
-[CLARIFICATION NEEDED] Verify failed only on lint in the locked acceptance test features/test_T046_lone_cr_and_moved_frontmatter.py: FURB167 `re.M` at :181, :182, :200, :212 and RUF059 unused `old` at :176, :192 (`uvx ruff check tools/` is clean, S1-S5 pass). Fix: `re.M` -> `re.MULTILINE`, `p, old =` -> `p, _old =` (behavior-neutral), committed as a new TEST SHA/TESTS pair. Approve via `/ticket T046`?
+Clarification resolved 2026-12-05 (user approved via /ticket T046): test lint fixed (`re.M` -> `re.MULTILINE`, `old` -> `_old`), behavior-neutral; new TEST SHA 28eefa8.
