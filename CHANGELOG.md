@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T022: Restoring a locked acceptance test never changes any other file: a hard link at the test path gets a fresh file holding the baseline, and the linked file is untouched.
 - 2026-12-05 T011: Restoring a locked acceptance test never writes outside it: a symlink at the test path is replaced by a regular file, and a test whose directory resolves outside the repo is reported, not written.
 - 2026-12-05 T008: A trailing `# comment` is stripped even when the value holds an apostrophe or other mid-word quote (`it's`, `[don't]`); absorbs T009.
 - 2026-12-05 T006: `/retro` shows, per control, how often it fired across the last N done tickets, and lists controls that never fired in that window as removal candidates (decision 0001 D4).
