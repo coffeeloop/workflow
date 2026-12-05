@@ -1,7 +1,7 @@
 ---
 id: T065
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io, input]
@@ -124,3 +124,32 @@ Least sure about:
 - tools/audit.py:44 function_sizes: indentation heuristic (brace-line inclusion, nested defs) on real code
 - tools/audit.py:63 duplicates: overlap-collapse logic for copied blocks
 - tools/audit.py:112 layer_findings: stem word match may false-positive on common words
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+GUARD: 0 fail, 1 warn
+WARN .claude/github-project.json: not in ## Files
+RUN test: pass (72 tests, tests/)
+features: 201 tests OK (unittest discover -s features)
+RUN lint: pass
+ruff check features/ tools/: All checks passed!
+SMOKE: not configured (exit 2 fine)
+checks (sast, boundaries, dupes, mutate): all empty, skipped
+Security: no concrete issue; check commands shell-quoted via shlex (audit.py:124). NOTE: tracked symlinks are read as files (not exploitable beyond local read).
+BREAK line counting: str.splitlines() also splits on \x0c etc.; 400-line file with a form feed flagged as 401 (tools/audit.py) -> T067
+BREAK change column: previous_metrics() reads `|` lines from the check-output block too, so Change is wrong (tools/audit.py:136) -> T068
+
+## Review
+- tools/audit.py:121 - runs harness `checks` with shell=True on all tracked code files (risk: io/input); {files} shlex-quoted
+- tools/audit.py:136 - previous_metrics() parses any `|` line in AUDIT.md, not only the Metrics table (T068)
+- tools/audit.py:43 - function_sizes() indent/brace heuristic; builder least sure; only Python/JS reached by tests
+- tools/audit.py:102 - layer_findings() stem word match can flag non-import mentions (A6 heuristic)
+- tools/audit.py:63 - duplicates() overlap collapse; builder least sure
+- docs/architecture.md - new `layers` block must match the prose Layers bullets above it
