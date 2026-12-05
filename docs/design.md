@@ -1,6 +1,6 @@
 ---
-status: approved  # draft | approved. /roadmap sets approved only after the user approves; a hook refuses a new backlog or epic until then
-mockup: none      # plugin, no UI
+status: approved
+mockup: none
 ---
 # Design
 Written by /roadmap from the architecture session of 2026-12-03. Full reasoning: `docs/decisions/0001-convergent-review-and-growth-caps.md`.
