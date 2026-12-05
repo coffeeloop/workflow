@@ -1,7 +1,7 @@
 ---
 id: T021
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -73,3 +73,7 @@ RESULT S1: fail   (base; expected: note still holds `# it's`)
 RESULT S2: fail   (base; expected: verbs.test still holds `# it's`)
 RESULT S3: fail   (base; expected: comment dropped, line reads `note: done`)
 RESULT S4: fail   (base; expected: note still holds `# 5"x`)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:348 `_closes`/`_strip_comment`: closer rule now also applies inside an open span (`'a'b'` style edge cases).
