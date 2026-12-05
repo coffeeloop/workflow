@@ -1,7 +1,7 @@
 ---
 id: T042
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -103,3 +103,8 @@ RESULT S4: fail   (base; expected: no REFUSED line printed)
 RESULT S5: fail   (base; expected: no REFUSED line printed)
 RESULT S6: fail   (base; expected: no REFUSED line printed)
 RESULT S7: fail   (base; expected: no REFUSED line printed)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py keep_status: status insertion index clamp when remote has no status line.
+- tools/ghproject.py merge_ticket pair-refusal block: placement of local protected units.

@@ -202,17 +202,47 @@ STATUS = re.compile(r"^status:[^\r\n]*", re.MULTILINE)
 PAIR = re.compile(r"^\s*(?:TEST SHA|TESTS?):", re.MULTILINE)
 
 
+def pairs(t):
+    return [x.strip() for x in t.splitlines() if PAIR.match(x)]
+
+
+def protected(k):
+    """Unit key of a `## Base validation` section, normalized as wflib.sections does."""
+    return k is not None and re.sub(r"\s+\d{4}-\d\d-\d\d.*$", "", k[0]).strip().lower() == "base validation"
+
+
+def status(t):
+    m = STATUS.search(t or "")
+    return m.group(0) if m else None
+
+
+def keep_status(tid, l, r, b):
+    """Remote preamble r with the pipeline-owned local `status:` line restored (one line, local value)."""
+    ls = status(l)
+    if ls is None:
+        return r
+    found = STATUS.findall(r)
+    if len(found) > 1 or (found[0] if found else None) != ls and (found[0] if found else None) != (status(b) if b is not None else ls):
+        print(f"REFUSED {tid}: status is set by the pipeline, kept {ls[7:].strip()}")
+    if wf.FM.match(l) and not wf.FM.match(r):
+        return l
+    rl = r.splitlines(keepends=True)
+    hits = [i for i, x in enumerate(rl) if x.startswith("status:")]
+    if hits:
+        eol = rl[hits[0]][len(rl[hits[0]].rstrip("\r\n")):]
+        rl[hits[0]] = ls + eol
+        return "".join(x for i, x in enumerate(rl) if i not in hits[1:])
+    ll = l.splitlines(keepends=True)
+    i = next(i for i, x in enumerate(ll) if x.startswith("status:"))
+    end = next((j for j, x in enumerate(rl) if j and x.rstrip("\r\n") == "---"), len(rl))
+    rl.insert(min(i, end), ls + ll[i][len(ll[i].rstrip("\r\n")):])
+    return "".join(rl)
+
+
 def merge_ticket(tid, local, remote, base):
     """Three-way merge per unit (A4-A7). -> (merged text, [changed unit names]); prints REFUSED lines."""
     L, R = dict(units(local)), dict(units(remote))
     B = dict(units(base)) if base is not None else None
-
-    def pairs(t):
-        return [x.strip() for x in t.splitlines() if PAIR.match(x)]
-
-    def status(t):
-        m = STATUS.search(t or "")
-        return m.group(0) if m else None
 
     out = {}
     for k, r in R.items():
@@ -225,17 +255,21 @@ def merge_ticket(tid, local, remote, base):
         else:
             out[k] = r  # GitHub changed it (alone, or both sides, or no base)
             if k is None:
-                ls, rs = status(l), status(r)
-                if ls and rs and rs != ls and rs != status(b):
-                    print(f"REFUSED {tid}: status is set by the pipeline, kept {ls[7:].strip()}")
-                if ls:
-                    out[k] = STATUS.sub(lambda _, ls=ls: ls, r, count=1)
-            elif k[0].lower().startswith("base validation") and pairs(r) != pairs(l):
-                print(f"REFUSED {tid}: ## Base validation TEST SHA/TESTS pairs are append-only, kept local")
-                out[k] = l
+                out[k] = keep_status(tid, l, r, B.get(None) if B is not None else None)
     for k, l in L.items():
         if k not in R and not (B is not None and l == B.get(k)):
             out[k] = l  # added locally, or changed locally while GitHub removed it
+    if pairs("".join(t for k, t in R.items() if protected(k))) != pairs("".join(t for k, t in L.items() if protected(k))):
+        print(f"REFUSED {tid}: ## Base validation TEST SHA/TESTS pairs are append-only, kept local")
+        first = next((k for k in R if protected(k)), None)
+        keep = {k: t for k, t in L.items() if protected(k)}
+        new = {}
+        for k, t in out.items():
+            if k == first:
+                new.update(keep)
+            if not protected(k):
+                new[k] = t
+        out = new if first else {**new, **keep}
     parts = [t for t in out.values() if t]
     # a unit without a final newline must not swallow the next heading: break with its own line ending
     merged = "".join(t if i == len(parts) - 1 or t.endswith("\n") else t + ("\r\n" if "\r\n" in t else "\n")
