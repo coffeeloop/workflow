@@ -156,7 +156,7 @@ class PullById(Base):
         return self.calls(), r
 
     def test_s1_suffix_id_pulls_only_that_ticket(self):
-        calls, r = self.pull(str(self.root), "--pull", "T001a")
+        calls, _ = self.pull(str(self.root), "--pull", "T001a")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.views(calls), {self.n1}, calls)
 
@@ -168,11 +168,11 @@ class PullById(Base):
         self.put("T003", "## Goal\nDone one.\n", status="done")
         self.sync()
         n3 = str(json.loads((self.root / ".claude" / "github-project.json").read_text())["items"]["T003"]["issue"])
-        calls, r = self.pull(str(self.root), "--pull", "T002")
+        calls, _ = self.pull(str(self.root), "--pull", "T002")
         self.assertEqual(self.views(calls), {self.n2}, calls)
-        calls, r = self.pull(str(self.root), "--pull")
+        calls, _ = self.pull(str(self.root), "--pull")
         self.assertEqual(self.views(calls), {self.n1, self.n2, n3}, calls)
-        calls, r = self.pull(str(self.root), "--pull", "--active")
+        calls, _ = self.pull(str(self.root), "--pull", "--active")
         self.assertEqual(self.views(calls), {self.n1, self.n2}, calls)
         calls, _ = self.pull("--pull", "T002")
         self.assertEqual(self.views(calls), {self.n2}, calls)
@@ -181,7 +181,7 @@ class PullById(Base):
 
     def test_s4_unknown_id_pulls_nothing(self):
         before = (self.p1.read_bytes(), self.p2.read_bytes())
-        calls, r = self.pull(str(self.root), "--pull", "T999a")
+        calls, _ = self.pull(str(self.root), "--pull", "T999a")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(calls, [])
         self.assertEqual((self.p1.read_bytes(), self.p2.read_bytes()), before)
