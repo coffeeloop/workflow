@@ -87,6 +87,8 @@ def track_ticket(inp, root):
     wf.remember_ticket(root, wf.actor(inp), rel)
     path = root / rel
     meta, body = wf.read(path)
+    wf.rotate_verify(path, meta.get("id") or path.name.split("-")[0], root)
+    meta, body = wf.read(path)
     if meta.get("status") == "done":
         return gate_done(inp, root, rel, path, meta)
     if meta.get("status") != "ready":
