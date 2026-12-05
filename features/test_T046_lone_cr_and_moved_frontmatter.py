@@ -153,9 +153,9 @@ class LoneCrAndMovedFrontmatter(unittest.TestCase):
         self.second_pull_noop(p, data)
 
     def test_s2_kept_local_bare_cr_section_then_remote_section(self):
-        old = (head("T001", "\r\n") + "## Notes\r\nlocal\r").encode()
-        p = self.put("T001", old)
+        p = self.put("T001", (head("T001", "\r\n") + "## Notes\r\nbase\r\n").encode())
         self.sync()
+        p.write_bytes((head("T001", "\r\n") + "## Notes\r\nlocal\r").encode())
         self.set_remote("T001", lambda t: t + "## Added\r\nnew\r\n")
         _, r = self.pull()
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -210,7 +210,7 @@ class LoneCrAndMovedFrontmatter(unittest.TestCase):
         text = p.read_text()
         self.assertTrue(text.startswith(head("T001")), text)
         self.assertEqual(len(re.findall(r"^id: T001$", text, re.M)), 1, text)
-        self.assertIn("## Notes\na\n---\nb\n", text)
+        self.assertTrue(text.endswith("## Notes\na\n---\nb\n"), text)
         self.assertNotIn("REFUSED", r.stdout + r.stderr)
 
 
