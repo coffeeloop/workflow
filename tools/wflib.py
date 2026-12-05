@@ -38,11 +38,33 @@ def read(path):
     return meta, body
 
 
+FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)$")
+
+
+def heading_mask(lines):
+    """Per line: True if it is a `## ` heading outside a fenced code block (CommonMark fences; unclosed runs to EOF)."""
+    out, fence = [], None
+    for ln in lines:
+        ln = ln.rstrip("\r\n")
+        m = FENCE.match(ln)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                fence = None
+            out.append(False)
+        elif m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+            fence = m.group(1)
+            out.append(False)
+        else:
+            out.append(ln.startswith("## "))
+    return out
+
+
 def sections(body):
     """`## Name ...` -> {"name": text}. Name is the heading's first words, lowercased, before any date."""
     out, cur = {}, None
-    for line in body.splitlines():
-        if line.startswith("## "):
+    lines = body.splitlines()
+    for line, is_head in zip(lines, heading_mask(lines)):
+        if is_head:
             cur = re.sub(r"\s+\d{4}-\d\d-\d\d.*$", "", line[3:]).strip().lower()
             out.setdefault(cur, "")
         elif cur:
@@ -73,8 +95,9 @@ def rotate_verify(path, tid, root):
     p = Path(path)
     lines = p.read_text().splitlines(keepends=True)
     spans, start = [], None
-    for i, ln in enumerate(lines + ["## end\n"]):
-        if ln.startswith("## "):
+    full = lines + ["## end\n"]
+    for i, (ln, is_head) in enumerate(zip(full, heading_mask(full))):
+        if is_head:
             if start is not None:
                 spans.append((start, i))
             start = i if VERIFY_HEAD.match(ln) else None
@@ -96,11 +119,13 @@ def append_section(path, name, line):
     p = Path(path)
     lines = p.read_text().splitlines()
     head = f"## {name}"
-    if head not in lines:
+    mask = heading_mask(lines)
+    at = [j for j, ln in enumerate(lines) if mask[j] and ln == head]
+    if not at:
         p.write_text("\n".join(lines).rstrip() + f"\n\n{head}\n{line}\n")
         return
-    i = lines.index(head) + 1
-    while i < len(lines) and not lines[i].startswith("## "):
+    i = at[0] + 1
+    while i < len(lines) and not mask[i]:
         i += 1
     while i > 0 and not lines[i - 1].strip():
         i -= 1
