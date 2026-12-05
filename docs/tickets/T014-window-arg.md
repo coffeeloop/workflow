@@ -1,7 +1,7 @@
 ---
 id: T014
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # command-line argument parsing for tools/ledger.py
@@ -86,3 +86,7 @@ RESULT S2: fail   (base; exit 0, expected: exit 0 with a nonsense window report)
 RESULT S3: fail   (base; ValueError traceback, expected: ValueError traceback)
 RESULT S4: fail   (base; IndexError traceback, expected: IndexError traceback)
 RESULT S5: fail   (base; "--window=3" ignored, report shows "Last 5 tickets", expected: flag ignored, Last 5 tickets)
+
+## Build notes
+Least sure about:
+- tools/ledger.py:394 positive_int: ValueError mapped to 0 so one error path covers non-integers.

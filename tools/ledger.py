@@ -17,6 +17,7 @@ exists and kept as-is after Claude Code deletes old transcripts):
   estimate  per-ticket "plain Claude" estimate: same calls replayed as one growing Opus session
   replay    a real sampled re-run by tools/replay.py (written there, kept here)
 """
+import argparse
 import hashlib
 import json
 import os
@@ -391,9 +392,23 @@ def report(root, rows, table, window=5):
     (root / "docs" / "RETRO.md").write_text("\n".join(L) + "\n")
 
 
+def positive_int(v):
+    try:
+        n = int(v)
+    except ValueError:
+        n = 0
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"--window must be a positive integer, got {v!r}")
+    return n
+
+
 def main():
-    args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and sys.argv[i - 1] != "--window"]
-    root = Path(args[0] if args else ".").resolve()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("root", nargs="?", default=".")
+    ap.add_argument("--ship", action="store_true")
+    ap.add_argument("--window", type=positive_int, default=5, metavar="N")
+    a = ap.parse_args()
+    root = Path(a.root).resolve()
     if not (root / "docs" / "tickets").exists():
         sys.exit("no docs/tickets; run /init-project")
     table = prices(root)
@@ -401,11 +416,10 @@ def main():
     fresh = runs + events(root)
     fresh += [estimate(t, cs, table) for t, cs in by_ticket.items() if t != "-" and cs]
     fresh += [ticket_record(p) for p in wf.tickets(root)]
-    if "--ship" in sys.argv and (s := ship_record(root)):
+    if a.ship and (s := ship_record(root)):
         fresh.append(s)
     rows = write_ledger(root, fresh)
-    n = int(sys.argv[sys.argv.index("--window") + 1]) if "--window" in sys.argv else 5
-    report(root, rows, table, n)
+    report(root, rows, table, a.window)
     print(f"ledger: {len(rows)} lines -> docs/ledger.jsonl, docs/RETRO.md")
 
 
