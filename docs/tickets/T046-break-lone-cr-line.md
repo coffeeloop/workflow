@@ -118,3 +118,19 @@ RESULT S5: fail   (base: frontmatter left inside ## Notes, 2 id lines)
 Least sure about:
 - tools/ghproject.py:lift_frontmatter: closing `---` is the next `---` line, not fence-aware; opener fence check is O(n^2) per remote text.
 - tools/ghproject.py:merge_ticket brk(): bare-`\r` case only appends `\n`.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+GUARD: 0 fail, 0 warn
+RUN test: pass
+RUN lint: fail (6 errors, all in features/test_T046_lone_cr_and_moved_frontmatter.py: FURB167 re.M at :181,:182,:200,:212 plus 2 more at :176,:192; tools/ clean)
+features unittest: 147 OK
+SMOKE: not configured
+checks.*: none configured
+Security (serialization, io): no concrete issue found in tools/ghproject.py
+
+[CLARIFICATION NEEDED] Verify failed only on lint in the locked acceptance test features/test_T046_lone_cr_and_moved_frontmatter.py: FURB167 `re.M` at :181, :182, :200, :212 and RUF059 unused `old` at :176, :192 (`uvx ruff check tools/` is clean, S1-S5 pass). Fix: `re.M` -> `re.MULTILINE`, `p, old =` -> `p, _old =` (behavior-neutral), committed as a new TEST SHA/TESTS pair. Approve via `/ticket T046`?
