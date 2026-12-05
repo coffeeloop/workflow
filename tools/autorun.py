@@ -3,7 +3,7 @@
 
 Usage: autorun.py [root] [--max N] [--permission-mode M] [--max-budget-usd X]
 Prints `SHIPPED T<nnn>`, `STOP T<nnn>: <reason>` / `STOP: <reason>`, then `SUMMARY: ...`.
-Exit 0 for `no planned rows` / `max <n> reached`, 1 otherwise. Stdlib only.
+Exit 0 for `no planned rows` / `max <n> reached`, 1 otherwise (incl. `no claude binary`, `unmet deps (<ids>)`). Stdlib only.
 """
 import argparse
 import os
@@ -95,7 +95,8 @@ def main(argv=None):
     while True:
         tid = next_eligible(backlog(root))
         if tid is None:
-            return finish("no planned rows")
+            planned = [r[0] for r in backlog(root) if r[1] == "planned"]
+            return finish(f"unmet deps ({' '.join(planned)})" if planned else "no planned rows")
         if a.max is not None and started >= a.max:
             return finish(f"max {a.max} reached")
         if git(root, "status", "--porcelain"):
@@ -104,7 +105,10 @@ def main(argv=None):
         if a.max_budget_usd is not None:
             cmd += ["--max-budget-usd", a.max_budget_usd]
         started += 1
-        code = subprocess.run(cmd, cwd=root, env=env, check=False).returncode
+        try:
+            code = subprocess.run(cmd, cwd=root, env=env, check=False).returncode
+        except OSError as e:
+            return finish(f"no claude binary ({e.strerror})", tid)
         on_main = git(root, "rev-parse", "--abbrev-ref", "HEAD") == "main"
         if row_status(root, tid) == "done" and on_main:
             shipped.append(tid)

@@ -1,7 +1,7 @@
 ---
 id: T055
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io, input]
@@ -81,3 +81,8 @@ RESULT S1: fail   (base; traceback FileNotFoundError / PermissionError, no STOP 
 RESULT S2: fail   (base; printed `STOP: no planned rows`, exit 0; expected: output says no planned rows)
 RESULT S3: fail   (base; `STOP: no planned rows` after SHIPPED T301 instead of unmet deps; the zero-planned-rows half passes on base as a regression guard; expected: run ends no planned rows)
 RESULT S4: fail   (base; skill has no `no claude binary` next step; expected: reason has no next step)
+
+## Build notes
+Least sure about:
+- tools/autorun.py:98 unmet-deps branch re-reads backlog; planned list includes any `planned` row regardless of cause.
+- tools/autorun.py:109 OSError catch wraps only subprocess.run; row counted as started.
