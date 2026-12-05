@@ -1,16 +1,15 @@
 # Status
 ## Resume note
-- T021 done on feat/T021-break-unterminated-token-start, shipping via PR: tools/wflib.py `_strip_comment` only treats a quote as a closer when end of line, whitespace or `,]}:` follows it, so `'abc   # it's` strips the comment. Verify passed first round; breaker HELD 14 probes.
-- T020 dropped: already fixed by 6cad52e (budget ignores docs/). The T006 excess was docs/ lines, not features/.
-- Next by backlog: T023, T024 (then T046, T048-T051).
+- T023 done on feat/T023-in-repo-symlinked-parent, shipping via PR: hooks/post_tool.py `lock_restore` restores only when the test's resolved parent equals resolved root + its relative parent; any symlinked component (in or outside the repo) or a symlink loop refuses with "could not be restored". Verify passed first round; breaker HELD 6 probes.
+- Next by backlog: T024 (then T025, T026, T032, T046, T048-T051).
 - Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md (a symlink to the repo CLAUDE.md), and the workflow-map artifact. The local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. ruff lints features/; the harness `test` verb only discovers tests/, so run `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). render_status.py may write unrelated board mappings to .claude/github-project.json (guard WARN, harmless).
+- Gotchas: list `## Files` one path per line. ruff lints features/; the harness `test` verb only discovers tests/, so run `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). Subagent hand-backs can arrive empty ("placeholder"): check git/ticket state directly.
 
 <!-- BOARD:START -->
-Board: 22/22 tickets done, 106/106 scenarios passing.
+Board: 23/23 tickets done, 108/108 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T030 ⚠, T037, T038, T039, T040, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T030 ⚠, T037, T038, T039, T040, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
