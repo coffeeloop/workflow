@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """SessionStart: inject docs/STATUS.md. After compaction, also re-inject this session's ticket constraints
 and the architecture invariants, the things a summary drops first (P9)."""
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,10 +18,28 @@ def pick(path, keep):
     return "".join(f"## {k}\n{secs[k].strip()}\n" for k in keep if secs.get(k, "").strip())
 
 
+def pull_tickets(root):
+    """Pull open tickets from GitHub; returns the lines to show. Never raises."""
+    tool = Path(wf.__file__).with_name("ghproject.py")
+    try:
+        r = subprocess.run([sys.executable, str(tool), str(root), "--pull", "--active"],
+                           capture_output=True, text=True, timeout=30, check=False)
+        lines = r.stdout.strip()
+        if r.returncode and "using the local copy" not in lines:
+            lines = (lines + "\n" if lines else "") + "WARN pull: failed, using the local copy"
+        return lines
+    except subprocess.TimeoutExpired:
+        return "WARN pull: timed out, using the local copy"
+    except (OSError, subprocess.SubprocessError):
+        return "WARN pull: failed, using the local copy"
+
+
 def main():
     inp = wf.hook_input()
     root = wf.project_root(inp)
     parts = []
+    if pulled := pull_tickets(root):
+        parts.append("GitHub pull:\n" + pulled)
     status = root / "docs" / "STATUS.md"
     if status.exists():
         parts.append("Resume point (docs/STATUS.md):\n" + status.read_text()[:CAP])

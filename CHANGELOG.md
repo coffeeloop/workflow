@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T039: Ticket edits made on GitHub reach the pipeline before it reads a ticket: session start pulls every open ticket, /ticket and /build pull the ticket they work on, and gate.py pulls its ticket before checking it.
 - 2026-12-05 T042: `ghproject.py --pull` never lets a GitHub edit change the ticket's `status:` or its `## Base validation` TEST SHA/TESTS pairs, whatever the edit's shape.
 - 2026-12-05 T041: `ghproject.py --pull` never glues a `## ` heading onto the previous line when a merged section lacks a final newline.
 - 2026-12-05 T038: `ghproject.py [root] --pull [T<nnn>]` brings ticket edits made on GitHub back into docs/tickets/*.md, merged per section, with `status:` and Base validation TEST SHA/TESTS pairs refused from GitHub.

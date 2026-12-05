@@ -31,6 +31,7 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
 7. Say in one line that build -> verify -> ship starts on its own, without asking (and merges to main when `auto_ship` is on), then invoke `/build T<nnn>` in this session. No /clear, no model switch.
 
 ## Revising (`/ticket T<nnn>`)
+First run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/ghproject.py . --pull T<nnn>` before reading the ticket (a `WARN` line: tell the user in one line, go on with the local copy). A new ticket has nothing to pull.
 - `[CLARIFICATION NEEDED]`: answer it with the user, update scenarios/assumptions, re-run base validation if tests change; the new tests get a new `TEST SHA:` + `TESTS:` pair appended to `## Base validation` (never edit or remove earlier pairs). Then `ready` again and invoke `/build T<nnn>`.
 - `[BLOCKED] fp=...`: read the `## Blocked` summary. Change the approach (scenario, assumption, files, or split), not just the wording; the same failure after this fix sets the ticket `stuck` and stops the loop. Then invoke `/build T<nnn>`.
 - `status: stuck`: only the user can clear it. Present the two blocked attempts and ask what to do.
