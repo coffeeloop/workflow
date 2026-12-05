@@ -44,7 +44,7 @@ class Case(unittest.TestCase):
 
 class Review(Case):
     def test_S1_groups_planned_rows_from_same_source(self):
-        rows = [row(f"T{n}", f"thing {n} (from T006)") for n in range(14, 19)]
+        rows = [row(f"T{n:03d}", f"thing {n} (from T006)") for n in range(14, 19)]
         rows.append(row("T020", "unrelated work"))
         self.backlog(rows)
         code, out = self.run_tool("review")
@@ -74,7 +74,7 @@ class Review(Case):
 
 class Merge(Case):
     def test_S4_merge_drops_rows_without_renumbering(self):
-        self.backlog([row(f"T{n}", f"goal {n}") for n in range(14, 19)])
+        self.backlog([row(f"T{n:03d}", f"goal {n}") for n in range(14, 19)])
         code, out = self.run_tool("merge", "T014", "T015", "T016", "T016", "--goal", "--window validation a|b")
         self.assertEqual(code, 0, out)
         lines = out.splitlines()
@@ -82,7 +82,7 @@ class Merge(Case):
         self.assertEqual(lines.count("MERGED T016 -> T014"), 1, out)
         self.assertIn("GOAL T014: --window validation a|b", lines)
         c = self.cells()
-        self.assertEqual([r[0] for r in c], [f"T{n}" for n in range(14, 19)])
+        self.assertEqual([r[0] for r in c], [f"T{n:03d}" for n in range(14, 19)])
         self.assertEqual(c[0][2], "--window validation a\\|b")
         self.assertEqual(c[0][7], "planned")
         for r in c[1:3]:
