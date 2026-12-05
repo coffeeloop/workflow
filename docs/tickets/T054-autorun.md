@@ -1,7 +1,7 @@
 ---
 id: T054
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io, input]
@@ -122,3 +122,53 @@ RESULT S8: fail   (base; skills/autorun/SKILL.md missing; expected: command miss
 ## Build notes
 Least sure about:
 - tools/autorun.py:finish exit-code expression (0 only for clean stops); tools/autorun.py:not_shipped_reason marker search scans whole ticket text
+
+## Verify 2026-12-05
+GUARD: 0 fail, 0 warn
+CHANGED: skills/autorun/SKILL.md skills/build/SKILL.md skills/ticket/SKILL.md tools/autorun.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+RUN test: pass
+RUN lint: fail
+ERROR EXE001 Shebang is present but file is not executable --> tools/autorun.py:1:1
+ERROR RUF100 Unused `noqa` directive (non-enabled: E402) --> tools/autorun.py:16:21
+SMOKE: not configured (exit 0)
+checks: sast/boundaries/dupes/mutate all empty, skipped
+security: see NOTE below
+NOTE security: subprocess uses argv lists (no shell), row IDs regex-validated (autorun.py:39,41,55,107); no concrete issue.
+
+fix round 1
+
+## Verify 2026-12-05 (after fix round 1)
+GUARD: 0 fail, 0 warn
+CHANGED: skills/autorun/SKILL.md skills/build/SKILL.md skills/ticket/SKILL.md tools/autorun.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+(python3 -m unittest features.test_T054_autorun -v: 13 tests OK)
+RUN test: pass
+RUN lint: pass
+typecheck, e2e: not configured
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml) (exit 0)
+checks: none configured
+NOTE security: subprocess argv lists, no shell; no concrete issue.
+BREAK claude missing from PATH: no claude binary -> clean STOP + SUMMARY vs actual: FileNotFoundError traceback (tools/autorun.py:106) -> T055
+BREAK planned rows blocked by missing or cyclic deps -> distinct stop reason vs actual: STOP: no planned rows, exit 0 -> T056
+
+## Review
+- tools/autorun.py:107 - starts `claude -p` with `--permission-mode auto` (unattended edits, git and merges); argv list, no shell; a missing binary raises a traceback -> T055
+- tools/autorun.py:63 - stop reason scans the whole ticket text, so a ticket that only mentions `[BLOCKED]` is labelled blocked; label only, the row still isn't done
+- tools/autorun.py:93 - exit 0 only for `no planned rows` / `max N reached`; planned rows held by missing or cyclic deps also end as `no planned rows` -> T056
+- tools/autorun.py:104 - `--permission-mode` and `--max-budget-usd` pass through unvalidated; `claude` validates them
+- skills/ticket/SKILL.md, skills/build/SKILL.md - headless rule turns every question (incl. `ui_review`) into `[CLARIFICATION NEEDED]`; not yet exercised by a real headless run

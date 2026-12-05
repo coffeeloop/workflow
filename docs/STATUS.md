@@ -7,9 +7,9 @@
 - Gotchas: list `## Files` one path per line. ruff lints features/; harness `test` only discovers tests/, run `python3 -m unittest discover -s features -p "test_*.py"`. gate.py flags any Review line containing NOT RUN/confirm wording unless it ends `-> T<nnn>`. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). render_status.py rewrites .claude/github-project.json, so guard_diff WARNs it as off-plan; expected.
 
 <!-- BOARD:START -->
-Board: 26/26 tickets done, 119/119 scenarios passing.
+Board: 27/27 tickets done, 127/127 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T037, T038, T039, T040, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T037, T038, T039, T040, T041, T042, T054 ⚠
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
