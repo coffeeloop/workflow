@@ -1,17 +1,16 @@
 # Status
 ## Resume note
-- T038 done on feat/T038-issue-pull, shipping via PR: `ghproject.py [root] --pull [T<nnn>]` merges issue bodies into ticket files per `##` section against github-sync.json (GitHub wins conflicts; no base -> GitHub wins); `status:` and Base validation TEST SHA/TESTS pairs refused with `REFUSED T<nnn>: ...` and pushed back; no markers -> WARN, exit 0; gh failure -> `WARN T<nnn>: pull failed: ...`, exit 1.
-- Fix round 1: ruff PLC0206/B023 only. Verify round 2 pass.
-- Breaker: 5 holes -> T041 (no-final-newline join glues headings), T042 (status line deleted on GitHub drops status), T043-T045 (Base validation removed / recased / added on GitHub bypasses the pair check). T042-T045 touch the test lock.
-- Decide before next ticket: /ticket picks T039 (wires pull into session start, /ticket, /build, gate.py) next, but T041-T045 sit below it with no deps. Suggest making T039 depend on T041-T045, or ticket those first via `/ticket T042` etc.
+- T041 done on feat/T041-no-final-newline, shipping via PR: `merge_ticket` join (tools/ghproject.py:239) inserts the unit's own line ending (`\r\n` if it has CRLF, else `\n`) after a non-last unit lacking a final newline; last unit untouched. Verify pass round 1.
+- Breaker: 1 hole -> T046 (bare trailing `\r` in a CRLF unit becomes `\r\r\n`).
+- Next by backlog: T042 (protected-part bypasses, absorbs T043-T045), then T039 (depends on T041, T042), T040, T046.
 - Still open: update ~/.claude/CLAUDE.md (says ticket approval = merge approval) and the workflow-map artifact; local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
-- Next: `/clear`, then `/ticket` (or `/ticket T042`).
+- Next: `/clear`, then `/ticket`.
 - Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint.
 
 <!-- BOARD:START -->
-Board: 16/16 tickets done, 79/79 scenarios passing.
+Board: 17/17 tickets done, 82/82 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T041
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
