@@ -1,7 +1,7 @@
 ---
 id: T026
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # command-line argument parsing for tools/ledger.py
@@ -81,3 +81,24 @@ RESULT S4: fail   (base; expected: exit 0 with --win prefix-matched to --window 
 ## Build notes
 Least sure about:
 - tools/ledger.py:399 positive_int: re.fullmatch (not $) so a trailing newline is rejected.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+GUARD: 0 fail, 1 warn
+WARN .claude/github-project.json: not in ## Files
+RUN test: pass
+RUN lint: pass
+(typecheck, e2e: no verb configured)
+features/ suite (unittest discover -s features): 119 tests OK
+SMOKE: not configured (exit 2 acceptable)
+checks.*: all empty, none run
+Security (risk: input): diff of tools/ledger.py positive_int uses re.fullmatch [0-9]+ before int(); allow_abbrev=False. No concrete issue.
+BREAKER: HELD 12, no BREAK lines
+
+## Review
+- tools/ledger.py:400 - input parsing (risk: input): `re.fullmatch(r"[0-9]+")` gates int(); fullmatch also rejects a trailing newline. A value over Python's int-digit limit falls through to argparse's generic "invalid positive_int value" error (still names --window, no files written).
+- tools/ledger.py:407 - `allow_abbrev=False` also turns off prefix matching for `--ship` (`--sh` now errors); no caller uses an abbreviation.
+- .claude/github-project.json - off-plan but expected: rewritten by render_status.py board sync, not by the builder.
