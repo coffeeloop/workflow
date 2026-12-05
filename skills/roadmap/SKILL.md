@@ -34,3 +34,4 @@ Read only: `docs/design.md` and the mockup it links, `docs/product.md`, `docs/ar
 
 ## Revising (`/roadmap` again)
 Re-read the backlog, mark done/obsolete rows instead of deleting, append new rows with the next free id, re-check dependencies. Never change a row whose ticket file is past `draft` without telling the user.
+Then review the planned rows: run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/backlog.py review` (groups of planned rows sharing a source `(from T<id>)` or a file path). Propose merges, drops and a new order in chat; run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/backlog.py merge <survivor> <id>... --goal "<widened goal>"` only after the user's OK. Merged rows become `dropped` with "merged into T<nnn>"; rows are never renumbered. Move rows by hand for a new order. Drop an obsolete, non-alike row by editing its status to `dropped` with a reason.

@@ -5,6 +5,12 @@
       -> `BACKLOG T<nnn>: <text>` (exit 0). Same finding from the same ticket again -> the existing id, no new row.
       No table in docs/backlog.md -> `REASON no backlog table in docs/backlog.md` (exit 1); run /roadmap first.
 
+  backlog.py review [--root DIR]
+      -> one `ALIKE <ids>: <key>` line per shared source (`from T<id>`) or file path among planned rows, or `ALIKE none`.
+  backlog.py merge <survivor> <id>... [--goal "<text>"] [--root DIR]
+      -> marks each <id> `dropped` ("; merged into <survivor>"), optionally widens the survivor's goal. All ids must
+      be planned, else `REASON <id>: <why>` (exit 1) and no write. Rows are never renumbered or reordered.
+
 Row: `| T<nnn> | <slug> | <text> (from T<id>) | - | - | - | - | planned |`, inserted after the table's last row.
 The id is one past the highest T<nnn> in the backlog and in docs/tickets/.
 """
@@ -43,14 +49,100 @@ def add(root, tid, text):
     return new, None
 
 
+CELL_SPLIT = re.compile(r"(?<!\\)\|")
+KEY_PATH = re.compile(r"[\w./-]+\.(?:py|md|mjs|json|yaml|yml)\b")
+KEY_FROM = re.compile(r"\(from (T\d{3,})\)")
+
+
+def table(root):
+    """-> (lines, {id: (line_index, cells, cols)}) keyed by header names; (None, None) when no backlog table."""
+    f = root / "docs/backlog.md"
+    lines = f.read_text(encoding="utf-8").splitlines() if f.is_file() else []
+    rows, cols = {}, None
+    for i, ln in enumerate(lines):
+        if not ln.lstrip().startswith("|"):
+            continue
+        cells = [c.strip() for c in CELL_SPLIT.split(ln.strip())[1:-1]]
+        if cells and cells[0].lower() == "id":
+            cols = [c.lower().split(" (")[0] for c in cells]
+        elif cols and re.match(r"^T\d{3,}$", cells[0] if cells else ""):
+            rows[cells[0]] = (i, cells, cols)
+    return (lines, rows) if rows else (None, None)
+
+
+def review(root):
+    _, rows = table(root)
+    if rows is None:
+        return None, "REASON no backlog table in docs/backlog.md"
+    groups = {}
+    for tid, (_, cells, cols) in rows.items():
+        d = dict(zip(cols, cells))
+        if d.get("status", "").lower() != "planned":
+            continue
+        goal = d.get("goal", "")
+        keys = {f"from {m}" for m in KEY_FROM.findall(goal)} | set(KEY_PATH.findall(goal))
+        for k in keys:
+            groups.setdefault(k, []).append(tid)
+    out = [f"ALIKE {' '.join(ids)}: {k}" for k, ids in sorted(groups.items()) if len(ids) > 1]
+    return out or ["ALIKE none"], None
+
+
+def merge(root, survivor, ids, goal):
+    lines, rows = table(root)
+    if rows is None:
+        return None, "REASON no backlog table in docs/backlog.md"
+    ids = list(dict.fromkeys(ids))
+    for tid in [survivor] + ids:
+        if tid not in rows:
+            return None, f"REASON {tid}: not in the backlog"
+        _, cells, cols = rows[tid]
+        if dict(zip(cols, cells)).get("status", "").lower() != "planned":
+            return None, f"REASON {tid}: not planned"
+    if survivor in ids:
+        return None, f"REASON {survivor}: survivor is also in the merged list"
+    goal = " ".join(goal.split()).replace("|", chr(92) + "|") if goal else None
+
+    def put(tid, **vals):
+        i, cells, cols = rows[tid]
+        for k, v in vals.items():
+            cells[cols.index(k)] = v
+        lines[i] = "| " + " | ".join(cells) + " |"
+
+    out = []
+    for tid in ids:
+        _, cells, cols = rows[tid]
+        put(tid, status="dropped", goal=f"{cells[cols.index('goal')]}; merged into {survivor}")
+        out.append(f"MERGED {tid} -> {survivor}")
+    if goal:
+        put(survivor, goal=goal)
+        out.append(f"GOAL {survivor}: {goal.replace(chr(92) + '|', '|')}")
+    (root / "docs/backlog.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out, None
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("add",))
-    ap.add_argument("ticket")
-    ap.add_argument("text")
+    ap.add_argument("cmd", choices=("add", "review", "merge"))
+    ap.add_argument("args", nargs="*")
+    ap.add_argument("--goal")
     ap.add_argument("--root", default=".")
     a = ap.parse_args()
     root = Path(a.root).resolve()
+    if a.cmd in ("review", "merge"):
+        if a.cmd == "review":
+            out, err = review(root)
+        elif len(a.args) < 2:
+            ap.error("merge needs <survivor> <id>...")
+        else:
+            out, err = merge(root, a.args[0], a.args[1:], a.goal)
+        if err:
+            print(err)
+            sys.exit(1)
+        print("\n".join(out))
+        return
+    if len(a.args) != 2:
+        ap.error("add needs <ticket> <text>")
+    a.ticket, a.text = a.args
     ticket = Path(a.ticket) if Path(a.ticket).is_absolute() else root / a.ticket
     tid = wf.parse(ticket)["id"]
     new, err = add(root, tid, a.text)

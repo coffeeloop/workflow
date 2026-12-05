@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "0.10.32",
+  "version": "0.10.33",
   "description": "Design-gated roadmap/ticket workflow with an automatic build-verify-ship pipeline, file handoffs, a GitHub Project board per repo, a token ledger and /retro, hook-enforced test locks, action and dependency guards, loop detection, and a status page.",
   "author": { "name": "Curt Hopmann" }
 }

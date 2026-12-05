@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T029: When /roadmap runs on an existing backlog (design approved, no new link), it reviews the planned rows: `backlog.py review` lists groups of alike planned rows, /roadmap proposes merges, drops and a new order, and on the user's OK `backlog.py merge` marks the merged rows `dropped` with "merged into T<nnn>" and widens the surviving row's goal.
 - 2026-12-05 T059: GitHub sync closes the issue of a `dropped` backlog row as "not planned", exactly as it does for `obsolete`, so merged/dropped rows leave the board's open set.
 - 2026-12-05 T052: Only a real dry-run line, `BASE <sha>: NOT RUN` on one line (optionally followed by a non-word char such as ` (dry run)`), counts as a dry run.
 - 2026-12-05 T049: `ghproject.py [root] --pull <id>` pulls only the named ticket whatever its id looks like (e.g. `T001a`), so gate.py's pull-first never pulls every synced ticket; the fallback issue body for an un-ticketed backlog row no longer says GitHub edits are "overwritten".
