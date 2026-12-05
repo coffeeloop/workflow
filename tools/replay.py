@@ -8,10 +8,14 @@ Spends real tokens (capped by --budget via `claude -p --max-budget-usd`). Steps:
   2. `claude -p` there with the ticket's Goal, Assumptions and Scenarios as a plain request: same spec, no
      workflow process (no plugin, hooks, agents, locked tests)
   3. copy the acceptance tests in from TEST SHA and run --test-cmd: did plain Claude's version pass them?
+     `{tests}` in --test-cmd is replaced by the shell-quoted test paths. Verbose test lines (`test_s1_...  ok`)
+     give a per-scenario result. The ticket's fixed breaker findings (done backlog rows `(from <ticket>)`) are
+     re-run the same way: failing = plain Claude missed that bug; without `{tests}` they are `not run`.
   4. append a `replay` line to docs/ledger.jsonl, remove the worktree
 """
 import json
 import re
+import shlex
 import subprocess
 import sys
 from datetime import datetime
@@ -33,6 +37,45 @@ def opt(name, default=None):
 
 def run(cmd, cwd, timeout=None, **kw):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False, **kw)
+
+
+SCEN_LINE = re.compile(r"test_s(\d+)", re.IGNORECASE)
+FAILED = re.compile(r"\b(?:FAIL|FAILED|ERROR)\b")
+PASSED = re.compile(r"\b(?:ok|PASSED)\b")
+
+
+def scenario_results(output, ids):
+    """Verbose test output -> {scenario id: pass|fail|unknown}; any failing line makes a scenario fail."""
+    res = {i: "unknown" for i in ids}
+    for ln in output.splitlines():
+        m = SCEN_LINE.search(ln)
+        key = next((i for i in ids if m and i.lower() == f"s{m.group(1)}"), None)
+        if not key:
+            continue
+        rest = ln[m.end():]
+        if FAILED.search(rest):
+            res[key] = "fail"
+        elif PASSED.search(rest) and res[key] != "fail":
+            res[key] = "pass"
+    return res
+
+
+def run_tests(test_cmd, paths, wt):
+    cmd = test_cmd.replace("{tests}", " ".join(shlex.quote(p) for p in paths))
+    return run(cmd, wt, timeout=900, shell=True)
+
+
+def finding_tests(root, tid):
+    """Fixed breaker findings of tid -> {finding id: (TEST SHA, test paths)}; those without both are left out."""
+    out = {}
+    for fid, src, status in wf.findings(root):
+        path = next((p for p in wf.tickets(root) if p.name.startswith(f"{fid}-")), None)
+        if src != tid or status != "done" or not path:
+            continue
+        body = wf.read(path)[1]
+        if (fsha := wf.test_sha(body)) and (ftests := wf.test_paths(body)):
+            out[fid] = (fsha, ftests)
+    return out
 
 
 def plugin_key():
@@ -83,9 +126,17 @@ def main():
                 "diff": run(["git", "diff", "--shortstat"], wt).stdout.strip()}
         if test_cmd and tests:
             run(["git", "checkout", sha, "--", *tests], wt)
-            t = run(test_cmd, wt, timeout=900, shell=True)
+            t = run_tests(test_cmd, tests, wt)
             rec["tests"] = "pass" if t.returncode == 0 else "fail"
             rec["tests_tail"] = (t.stdout + t.stderr).strip()[-400:]
+            rec["scenarios"] = scenario_results(t.stdout + "\n" + t.stderr, list(wf.parse(path)["scenarios"]))
+            rec["findings"] = {}
+            for fid, (fsha, ftests) in finding_tests(root, tid).items():
+                if "{tests}" not in test_cmd:
+                    rec["findings"][fid] = "not run"
+                    continue
+                run(["git", "checkout", fsha, "--", *ftests], wt)
+                rec["findings"][fid] = "handled" if run_tests(test_cmd, ftests, wt).returncode == 0 else "missed"
     finally:
         run(["git", "worktree", "remove", "--force", str(wt)], root)
     with open(root / "docs" / "ledger.jsonl", "a") as f:

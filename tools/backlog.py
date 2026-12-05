@@ -49,29 +49,12 @@ def add(root, tid, text):
     return new, None
 
 
-CELL_SPLIT = re.compile(r"(?<!\\)\|")
 KEY_PATH = re.compile(r"[\w./-]+\.(?:py|md|mjs|json|yaml|yml)\b")
 KEY_FROM = re.compile(r"\(from (T\d{3,})\)")
 
 
-def table(root):
-    """-> (lines, {id: (line_index, cells, cols)}) keyed by header names; (None, None) when no backlog table."""
-    f = root / "docs/backlog.md"
-    lines = f.read_text(encoding="utf-8").splitlines() if f.is_file() else []
-    rows, cols = {}, None
-    for i, ln in enumerate(lines):
-        if not ln.lstrip().startswith("|"):
-            continue
-        cells = [c.strip() for c in CELL_SPLIT.split(ln.strip())[1:-1]]
-        if cells and cells[0].lower() == "id":
-            cols = [c.lower().split(" (")[0] for c in cells]
-        elif cols and re.match(r"^T\d{3,}$", cells[0] if cells else ""):
-            rows[cells[0]] = (i, cells, cols)
-    return (lines, rows) if rows else (None, None)
-
-
 def review(root):
-    _, rows = table(root)
+    _, rows = wf.table(root)
     if rows is None:
         return None, "REASON no backlog table in docs/backlog.md"
     groups = {}
@@ -88,7 +71,7 @@ def review(root):
 
 
 def merge(root, survivor, ids, goal):
-    lines, rows = table(root)
+    lines, rows = wf.table(root)
     if rows is None:
         return None, "REASON no backlog table in docs/backlog.md"
     ids = list(dict.fromkeys(ids))

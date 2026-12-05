@@ -374,6 +374,23 @@ def report(root, rows, table, window=5):
         wc = defaultdict(int)
     L += ["", "## Problems controlled", "", f"| Control | Count | Last {window} tickets |", "| --- | --- | --- |"]
     L += [f"| {label} | {counts[k]} | {wc[k]} |" for k, label in CONTROL]
+    L += ["", "## Bugs caught", ""]
+    fs = wf.findings(root)
+    fixed = sum(1 for *_, s in fs if s == "done")
+    dropped = sum(1 for *_, s in fs if s == "dropped")
+    rounds = [k["fix_rounds"] for k in tix.values() if k["fix_rounds"]]
+    L += [(f"- Breaker findings: {fixed} confirmed (fixed), {len(fs) - fixed - dropped} likely (open); "
+           f"{dropped} merged or dropped not counted"),
+          f"- Verify fix rounds: {sum(rounds)} (in {len(rounds)} tickets)",
+          "Lower bound: counts only what the workflow recorded.", ""]
+    shown = False
+    for r in reps:
+        fr = [v for v in (r.get("findings") or {}).values() if v != "not run"]
+        if fr:
+            shown = True
+            L.append(f"- Replay {r['ticket']}: plain Claude missed {fr.count('missed')} of {len(fr)} fixed breaker findings")
+    L += ["Caveat: replay gives plain Claude the workflow's scenarios, so it under-counts misses."] if shown else [
+        "- No replay with findings yet (/retro replay)."]
     L += ["", "## Removal candidates", ""]
     if not enough:
         L.append(f"Not enough data ({len(done)} of {window} done tickets).")

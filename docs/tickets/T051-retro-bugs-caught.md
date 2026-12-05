@@ -1,7 +1,7 @@
 ---
 id: T051
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io]
@@ -111,3 +111,8 @@ RESULT S3: fail   (base; expected: section missing, no crash)
 RESULT S4: fail   (base; expected: no scenarios key)
 RESULT S5: fail   (base; expected: findings missing, both with and without {tests})
 RESULT S6: fail   (base; expected: section/Replay line missing)
+
+## Build notes
+Least sure about:
+- tools/replay.py:scenario_results: line-based ok/FAIL matching on verbose output; other runners' formats may not match.
+- tools/ledger.py `## Bugs caught` block: a replay line with only `not run` findings shows neither a Replay line nor the caveat.
