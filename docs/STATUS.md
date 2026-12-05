@@ -1,13 +1,12 @@
 # Status
 ## Resume note
-- T022 done: lock_restore unconditionally unlinks the entry at a locked test path before writing the baseline, so hard links (and symlinks) get a fresh inode; the other file is untouched. Shipping via PR on feat/T022-hardlink-at-test.
-- Verify passed first round; breaker held 4 probes, no new backlog rows.
-- Guard budget WARN (97 vs 30) is docs/STATUS/site churn; code diff is 3 lines.
-- Installed plugin cache is 0.10.3; check the version after ship.
+- T012 done: a backtick-quoted span on a `TESTS:` line is one path (spaces kept); the ready gate resets to draft when any TESTS path is missing at its own TEST SHA (`wf.missing_at_sha`). base-validator told to backtick spaced paths. Shipping via PR on feat/T012-path-with-spaces.
+- Verify passed first round; breaker held 5 probes. Review's loose `NOT RUN` match became T024.
+- Off-plan: tests/test_hooks.py ready test now commits a real file + SHA (fake SHAs fail the new gate).
 - Branch archive/T002-test-lock-precision-v1 (local only) can be deleted: ask the user first.
-- Planned: T012, T013, T014-T021, T023.
+- Planned: T013, T014-T021, T023, T024.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Locked tests: don't add `# noqa` for rules not enabled (RUF100). ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem (mkdtemp(dir=root.parent)).
+- Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Locked tests: don't add `# noqa` for rules not enabled (RUF100). ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem (mkdtemp(dir=root.parent)). gate.py flags Review lines that read as unchecked; file a backlog row rather than rewording.
 
 <!-- BOARD:START -->
 Board: 11/11 tickets done, 52/52 scenarios passing.
