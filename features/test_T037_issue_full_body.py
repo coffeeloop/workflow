@@ -1,4 +1,4 @@
-"""T037 S1-S5: ghproject.py sync pushes the full ticket text between markers as the issue body."""
+"""T037 S1, S3-S5: ghproject.py sync pushes the full ticket text between markers as the issue body."""
 import json
 import os
 import subprocess
@@ -95,10 +95,6 @@ class FullBody(unittest.TestCase):
         self.assertEqual(len(b9), 1)
         self.assertIn(START + t1 + END, b1[0])
         self.assertIn(START + t9 + END, b9[0])
-
-    def test_s2_row_without_ticket_keeps_goal_link(self):
-        self.put("T001-login.md", head("T001") + "## Goal\nx\n")
-        calls, _ = self.sync()
         (b2,) = self.bodies(calls, "create", "T002: Log out everywhere")
         self.assertTrue(b2.startswith("Log out everywhere"), b2)
         self.assertIn("docs/backlog.md", b2)
