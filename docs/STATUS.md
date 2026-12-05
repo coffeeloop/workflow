@@ -1,18 +1,18 @@
 # Status
 ## Resume note
-- First real `/autorun --max 2`: T032 shipped headless (PR #96); T046 stopped on [CLARIFICATION NEEDED] (lint in its locked test).
-- T046 done on feat/T046-break-lone-cr-line, shipping via PR: lint-only test fix as new TEST SHA 28eefa8 (fails on base b7d5752 for S1-S5), verify pass, breaker 0 breaks.
-- Breaker OUT notes (not backlogged, per ticket scope): CRLF local frontmatter (FM is LF-only); remote starting with a `---` horizontal rule skips the lift and duplicates frontmatter (A4 as written).
-- Next by backlog: T055, T056.
+- T049 done on feat/T049-break-gate-id-not, shipping via PR: `ghproject.py --pull <id>` takes the token after `--pull` as the id (T001a no longer pulls every ticket); fallback issue body no longer says "overwritten" (absorbed T050).
+- Tests: features/test_T049_pull_by_id.py, TEST SHA 8f19ca7, S1-S5 fail on base, pass after build; full features suite 152 OK; ruff clean.
+- Breaker: T057 (`--pull <root>` with no id misparses root as id), T058 (`--pull --active <id>` drops the id). Both affect manual CLI only; gate/skills call `root --pull id`.
+- Next by backlog: T052, T029, T051, T055, T056, T057, T058.
 - Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: base-validator tests must pass `uvx ruff check features/` (autorun stopped on this). Builder may claim a status commit it didn't make; check `status:` before setting done. Setting `done` rotates old `## Verify` into docs/logs/<id>.md. zsh: quote `"$SHA:path"` (`:f` is a modifier). `## Files` one path per line. Run features via `python3 -m unittest discover -s features -p "test_*.py"`.
+- Gotchas: ruff not on PATH, use `uvx ruff check features/`; base-validator tests must pass it. run_verb `test` runs tests/ only (72); run features via `python3 -m unittest discover -s features -p "test_*.py"`. Builder may claim a status commit it didn't make; check `status:` before setting done. zsh: quote `"$SHA:path"`. `## Files` one path per line.
 
 <!-- BOARD:START -->
-Board: 29/29 tickets done, 136/136 scenarios passing.
+Board: 30/30 tickets done, 141/141 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T054 ⚠
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T054 ⚠
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
