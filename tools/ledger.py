@@ -24,7 +24,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -280,8 +280,8 @@ CONTROL = [("test_lock", "Tried to edit a locked acceptance test"), ("guard_fail
 
 def instant(ts):
     """ISO timestamp (Z or offset) -> aware datetime; naive is read as UTC."""
-    d = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    d = datetime.fromisoformat(ts)
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
 
 
 def report(root, rows, table, window=5):
