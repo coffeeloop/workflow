@@ -73,3 +73,11 @@ Scenario: S4 Only an exact RESULT value counts
   Then the ticket is reset to draft and the message names S2 but not S1
   And `wflib.base_not_failing()` on the same body returns exactly ["S2"]
   Fails if: S2 counts as `fail` (ticket stays ready), or S1's annotated fail stops counting
+
+## Base validation
+TEST SHA: 5fabc35
+TESTS: features/test_T032_ready_hook_matched.py
+RESULT S1: fail   (base; quoted `- [ ]` resets the ticket to draft)
+RESULT S2: fail   (base; "Outline" reported as scenario not failing and listed by parse())
+RESULT S3: fail   (base; bulleted RESULT ignored: ticket reset, parse() reports not run)
+RESULT S4: fail   (base; "failed to run" counts as fail, ticket stays ready)
