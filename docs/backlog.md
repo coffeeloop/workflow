@@ -10,7 +10,7 @@ Design: docs/design.md
 | T002 | test-lock-precision | Narrowed: guard_diff checks each acceptance test against its own TEST SHA (S1-S3); Bash-parser half (A5-A7) obsolete per 0002, drop on /ticket revision; salvage guard_diff work from its branch | - | - | 150 | tools | done |
 | T004 | post-hoc-test-lock | After each tool call a hook compares locked tests with their baselines and restores + reports changes (D2); Bash parser already removed in 0.10.1 | - | T002 | 200 | hooks, tools | done |
 | T005 | ticket-log-split | Ticket keeps only its latest ## Verify; earlier rounds go to a per-ticket log; budget excludes docs/ churn (D5) | - | - | 200 | skills, tools | done |
-| T006 | retro-prune-flag | /retro flags controls that never fired across N tickets as removal candidates; flag only (D4) | - | - | 150 | tools, skills | planned |
+| T006 | retro-prune-flag | /retro flags controls that never fired across N tickets as removal candidates; flag only (D4) | - | - | 150 | tools, skills | ticketed |
 | T008 | break-apostrophe-in-value | BREAK apostrophe in value: `a: it's # c` keeps the comment (lone ' opens a quote in _strip_comment); set_field then drops the comment on rewrite (from T007) | - | - | - | - | planned |
 | T009 | break-unbalanced-quote-with | BREAK unbalanced quote with list: `a: [don't] # c` keeps the comment inside the list item (same cause) (from T007) | - | - | - | - | planned |
 | T010 | wf-res-lacks-re | wf.RES lacks re.MULTILINE: gate.py findall sees only a RESULT line at the very start of ## Verify, so a section starting with GUARD fails and later RESULT lines are never checked (found shipping T007) (from T007) | - | - | - | - | done |
