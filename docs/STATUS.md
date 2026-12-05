@@ -1,10 +1,9 @@
 # Status
 ## Resume note
-- Direction change (user, 2026-12-04): `docs/decisions/0002-single-verify-gate.md` supersedes 0001 D1. Flow: design -> roadmap -> ticket -> build -> verify (fail x3 -> build) -> ship. One /verify verdict on hard checks only; breaker advisory (findings -> backlog rows); quality-reviewer, finding-validator and review fan-out removed; /ship appends a changelog.
-- T003 not shipped: branch `feat/T003-review-converges` (status building, max fix rounds hit) kept for salvage (validator removal, backlog-row writer). /roadmap closes or replaces it.
-- On local `main`: unpushed docs commits ride along in the next ticket's PR.
-- Next: `/clear`, then `/workflow:roadmap` to re-plan the backlog from decision 0002 (T003 drop/replace; T004 post-hoc lock still stands; then narrow T002).
-- Gotchas: review/verify run on the installed plugin, so a flow change can't apply to itself until shipped. Bash test-lock hook blocks commands that merely name a locked test path (T004). `wflib.read()` keeps inline `# comments` in frontmatter (T007). /roadmap and /ticket are user-typed only. Update the workflow-map artifact when the new flow ships.
+- Shipped 0.10.1 (PR #20): decision 0002 reset. Single verify gate (hard checks only, max 3 fix rounds); breaker advisory (BREAK -> backlog row via tools/backlog.py); quality-reviewer, finding-validator, reviews.py removed; test lock no longer parses Bash; verifier does security review on risk: tickets; /ship appends CHANGELOG.md. Workflow-map artifact updated.
+- T003 dropped (branch deleted). T005 no longer depends on it. T004 still planned (post-hoc restore of locked tests; Bash parsing already gone).
+- Next: restart Claude Code (plugin 0.10.1), `/clear`, then `/workflow:roadmap` to re-plan the backlog against decision 0002 (docs/design.md still says D1), then `/ticket`.
+- Gotchas: no recorded "user accepts finding" override the gate reads (consider a ticket). `wflib.read()` keeps inline `# comments` in frontmatter (T007). /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
 Board: 1/1 tickets done, 8/8 scenarios passing.
