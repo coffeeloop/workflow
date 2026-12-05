@@ -1,13 +1,13 @@
 # Status
 ## Resume note
-- T046 (lone-CR join + lift frontmatter moved under a heading; absorbs T048) on feat/T046-break-lone-cr-line, status verifying, stopped with [CLARIFICATION NEEDED].
-- Built: tools/ghproject.py `lift_frontmatter()` + bare-`\r` join case. S1-S5 pass; features 147 OK, tests 72 OK; ruff tools/ clean.
-- Blocker: lint fails only in the locked test features/test_T046_lone_cr_and_moved_frontmatter.py (FURB167 `re.M` x4, RUF059 unused `old` x2). Test-lock hook reverts edits.
-- Next: `/ticket T046` -> approve `re.M`->`re.MULTILINE`, `p, old`->`p, _old`, commit as a new TEST SHA/TESTS pair, then `/build T046` (re-verify).
-- Breaker not run yet (runs after verify passes). Builder unsure: lift_frontmatter's closing `---` scan is not fence-aware.
-- S2 was revised during /ticket: a kept local unit ending in bare `\r` can only meet a remote unit when the local side edited it (a single text can't hold `x\r## H` as a heading).
-- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting), first headless /autorun with `--max 1`.
-- Gotchas: base-validator tests must pass `uvx ruff check features/` (it didn't lint). `## Files` one path per line. harness `test` only discovers tests/; run `python3 -m unittest discover -s features -p "test_*.py"`. New tools/*.py need chmod +x.
+- First real `/autorun --max 2`: T032 shipped headless (PR #96); T046 stopped on [CLARIFICATION NEEDED] (lint in its locked test).
+- T046 done on feat/T046-break-lone-cr-line, shipping via PR: lint-only test fix as new TEST SHA 28eefa8 (fails on base b7d5752 for S1-S5), verify pass, breaker 0 breaks.
+- Breaker OUT notes (not backlogged, per ticket scope): CRLF local frontmatter (FM is LF-only); remote starting with a `---` horizontal rule skips the lift and duplicates frontmatter (A4 as written).
+- Next by backlog: T055, T056.
+- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
+- Next: `/clear`, then `/ticket`.
+- Gotchas: base-validator tests must pass `uvx ruff check features/` (autorun stopped on this). Builder may claim a status commit it didn't make; check `status:` before setting done. Setting `done` rotates old `## Verify` into docs/logs/<id>.md. zsh: quote `"$SHA:path"` (`:f` is a modifier). `## Files` one path per line. Run features via `python3 -m unittest discover -s features -p "test_*.py"`.
 
 <!-- BOARD:START -->
 Board: 29/29 tickets done, 136/136 scenarios passing.
