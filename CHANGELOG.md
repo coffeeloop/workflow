@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T024: Only a real dry run (`BASE <sha>: NOT RUN ...` line in ## Base validation) skips the ready checks and the test lock.
 - 2026-12-05 T023: Restoring a locked acceptance test never touches a file outside the test's own path: when a directory on the way to the test (e.g. features/) is a symlink, even to a directory inside the repo, the hook does not restore through it and reports the test as not restorable, leaving the link target's files untouched.
 - 2026-12-05 T021: An unterminated token-start quote whose trailing comment contains the same quote character inside a word (`note: 'abc   # it's`) still has its comment stripped: wf.read(), wf.parse_yaml() and wf.set_field() see `'abc`, not `'abc   # it's`.
 - 2026-12-05 T019: /retro (`tools/ledger.py`) no longer crashes on an event with a malformed timestamp: such an event counts in the all-time `Count` column only and is left out of the `Last N tickets` window, as T006's edge cases promised.
