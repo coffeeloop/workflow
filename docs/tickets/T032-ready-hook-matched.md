@@ -1,7 +1,7 @@
 ---
 id: T032
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -86,3 +86,23 @@ RESULT S4: fail   (base; "failed to run" counts as fail, ticket stays ready)
 Least sure about:
 - tools/wflib.py:16 negative lookahead `(?!(?i:outline)\b)` would also skip a scenario with id "Outline"; acceptable.
 - tools/wflib.py:17 RES `(?![\w-])` suffix rule per A4.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+GUARD: 0 fail, 0 warn
+CHANGED: hooks/post_tool.py tools/wflib.py
+RUN test: pass
+RUN lint: pass
+(features/ acceptance: python3 -m unittest discover -s features -p "test_*.py": Ran 142 tests, OK)
+RUN typecheck/e2e: no verb configured
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks (sast/boundaries/dupes/mutate): all empty in harness, skipped
+Security (risk: input): regex-only change, no checklist item hit
+
+## Review
+- tools/wflib.py:17 - `RES` is shared by `parse()` and `base_not_failing()`; the `(?![\w-])` suffix now rejects any RESULT value with a word/dash suffix (e.g. `failed`), which also changes board counts for old tickets written that way.
+- tools/wflib.py:16 - `SC` lookahead drops any scenario whose id is literally `Outline` (breaker: OUT, no real ids look like this).
+- hooks/post_tool.py:109 - `-  [ ]` (extra spaces), tab, or `+ [ ]` checkboxes are not flagged (unchanged from before; out of scope per A1).
