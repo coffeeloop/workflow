@@ -1,7 +1,7 @@
 ---
 id: T060
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -58,3 +58,7 @@ TEST SHA: 1fb4a3de2820d09022266b5a9280bd433b4fc460
 TESTS: features/test_T060_break_empty_string_arg.py
 RESULT S1: fail   (base; expected: any run exits 0, calls gh, or pulls a ticket; observed: `--pull ""` pulls T001+T002, `--pull T001 ""` and `--pull "  "` exit 0; `--pull "" <root>` already exits 2 ERROR args on base)
 RESULT S2: fail   (base; expected: either exits 0 or calls gh; observed: `""` and `--init ""` exit 0)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:351 blank check runs before dir/id split, so it also rejects blanks with --init/sync.
