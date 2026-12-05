@@ -110,6 +110,8 @@ def track_ticket(inp, root):
     if "e2e" in (h.get("verbs") or {}) and not h.get("e2e_fixture"):
         problems.append("the harness has an e2e verb but no `e2e_fixture` (console guard); run /init-project")
     problems += wf.e2e_problems(root, body)
+    if "NOT RUN" not in bv:
+        problems += [f"TESTS path missing at its TEST SHA: {p}" for p in wf.missing_at_sha(root, body)]
     if problems:
         wf.set_field(path, "status", "draft")
         wf.log_event(root, inp, "reset", "; ".join(problems))

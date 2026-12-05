@@ -131,7 +131,23 @@ def parse(path):
 
 
 def _split_paths(text):
-    return [p.strip("`") for p in re.split(r"[,\s]+", text) if p.strip("`")]
+    """Backtick-quoted spans are one path (spaces kept); elsewhere split on whitespace/commas.
+    An unbalanced backtick has no quoting effect and is stripped."""
+    out = []
+    for i, part in enumerate(re.split(r"`([^`]*)`", text)):
+        if i % 2:
+            if part.strip():
+                out.append(part.strip())
+        else:
+            out += [p for p in re.split(r"[,\s]+", part.replace("`", "")) if p]
+    return out
+
+
+def missing_at_sha(root, body):
+    """TESTS paths that do not exist at their own baseline SHA (`git cat-file -e`)."""
+    return [p for p, sha in test_baselines(body).items()
+            if subprocess.run(["git", "cat-file", "-e", f"{sha}:{p}"], cwd=root, capture_output=True,
+                              check=False).returncode]
 
 
 def test_paths(body):

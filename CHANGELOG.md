@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T012: An acceptance test whose path contains spaces is locked like any other: a backtick-quoted span on a `TESTS:` line is one path, and the ready gate refuses a `TESTS:` path missing at its TEST SHA.
 - 2026-12-05 T022: Restoring a locked acceptance test never changes any other file: a hard link at the test path gets a fresh file holding the baseline, and the linked file is untouched.
 - 2026-12-05 T011: Restoring a locked acceptance test never writes outside it: a symlink at the test path is replaced by a regular file, and a test whose directory resolves outside the repo is reported, not written.
 - 2026-12-05 T008: A trailing `# comment` is stripped even when the value holds an apostrophe or other mid-word quote (`it's`, `[don't]`); absorbs T009.
