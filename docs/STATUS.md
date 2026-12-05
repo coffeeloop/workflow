@@ -1,13 +1,13 @@
 # Status
 ## Resume note
-- T057 done on feat/T057-pull-arg-order, shipping via PR: tools/ghproject.py main() sorts non-flag args by type (existing dir = root, else ticket id), so `--pull <root>`, `--pull --active T1`, `--pull T1 <root>` all work; >1 dir or >1 non-dir (or any non-dir without --pull) -> `ERROR args:` on stderr, exit 2, no gh call.
-- Tests: features/test_T057_pull_arg_order.py, TEST SHA 83cfa88; features 176 OK, tests/ 72 OK; ruff clean. No fix rounds.
-- Breaker: 2 BREAKs -> T060 (`--pull ""` treated as root, pulls all), T061 (`--pull=T001` equals form ignored, pre-existing).
-- Next by backlog: T055, T051, T060, T061.
-- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- T051 done on feat/T051-retro-bugs-caught, shipping via PR: RETRO.md `## Bugs caught` (breaker findings from `(from T<nnn>)` backlog rows: done=confirmed, open=likely, dropped not counted; verify fix rounds; lower-bound label; replay miss count + caveat). replay.py: `{tests}` in --test-cmd, per-scenario `scenarios`, fixed-finding `findings` (missed/handled/not run). Backlog table() moved to wflib.
+- Tests: features/test_T051_retro_bugs_caught.py, TEST SHA 7c7dfde; features 183 OK, tests/ 72 OK; ruff clean. No fix rounds.
+- Breaker: 2 BREAKs -> T062 (unreachable finding TEST SHA recorded `missed`), T063 (scenario_results docstring/skip formats).
+- Next by backlog: T055, T060, T061, T062, T063.
+- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: ruff not on PATH, use `uvx ruff check features/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless. Subagent hand-back can arrive as "placeholder": check git log + ticket yourself.
+- Gotchas: ruff not on PATH, use `uvx ruff check features/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless. Subagent hand-back can arrive as "placeholder": check git log + ticket yourself.
 
 <!-- BOARD:START -->
 Board: 35/35 tickets done, 164/164 scenarios passing.
