@@ -70,8 +70,7 @@ def lock_restore(inp, root):
                 msgs.append(f"{rel} ({tid}) differs from {sha} and could not be restored: its directory resolves outside the repo")
                 continue
             try:
-                if dest.is_symlink():  # drop the link only; writing through it would hit its target
-                    dest.unlink()
+                dest.unlink(missing_ok=True)  # fresh inode: writing through a symlink or hard link would hit another file
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(r.stdout)
             except OSError as e:

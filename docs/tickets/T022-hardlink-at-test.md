@@ -1,7 +1,7 @@
 ---
 id: T022
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io]        # lock_restore writes files after every Bash call; a hardlink shares its inode with another file
@@ -69,3 +69,7 @@ TEST SHA: 8286a9b
 TESTS: features/test_T022_hardlink_at_test.py
 RESULT S1: fail   (base; expected: the outside file now holds the baseline)
 RESULT S2: fail   (base; expected: src/x.py now holds the baseline)
+
+## Build notes
+Least sure about:
+- hooks/post_tool.py:73 unconditional unlink before write; if write_bytes fails after unlink the test is left missing (next Bash call retries).
