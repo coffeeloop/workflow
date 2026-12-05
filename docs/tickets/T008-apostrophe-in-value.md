@@ -1,7 +1,7 @@
 ---
 id: T008
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # frontmatter and verify-harness.yaml parsing decide gates and locked tests
@@ -94,3 +94,25 @@ RESULT S5: fail   (base; expected: verbs.test still holds `# c`)
 ## Build notes
 Least sure about:
 - tools/wflib.py:300 `_strip_comment`: lookahead `ch in line[i+1:]` treats any later same-char as closing; `a: 'x' y' # c` edge unhandled (out of scope).
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+GUARD: 0 fail, 1 warn
+WARN 110 changed lines in non-test files, budget 60
+CHANGED: tools/wflib.py
+RUN test: pass
+RUN lint: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+checks: none configured (sast/boundaries/dupes/mutate empty)
+security (risk: input): wflib.py _strip_comment diff reviewed; no concrete issue (pure string scan, no new sinks).
+NOTE: features/ acceptance tests are not in the `test` verb (unittest discover tests); ran `unittest discover features` separately: 40 pass.
+BREAK unterminated quote whose comment has a same-type quote: `'abc # it's` keeps the comment -> T021
+
+## Review
+- tools/wflib.py:306 - quote opens only if the same char appears later on the line; that scan includes comment text (T021)
+- tools/wflib.py:300 - shared by read(), set_field(), parse_yaml(): verify-harness.yaml parsing changes too (risk: input)
+- guard WARN 110 vs budget 60 - counts features/test_T008 as code; real change is 3 lines (T020)
