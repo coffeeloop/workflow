@@ -31,7 +31,7 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
 7. Say in one line that approval starts build -> verify -> ship on its own (and merges to main when `auto_ship` is on), then invoke `/build T<nnn>` in this session. No /clear, no model switch.
 
 ## Revising (`/ticket T<nnn>`)
-- `[CLARIFICATION NEEDED]`: answer it with the user, update scenarios/assumptions, re-run base validation if tests change. Then `ready` again and invoke `/build T<nnn>`.
+- `[CLARIFICATION NEEDED]`: answer it with the user, update scenarios/assumptions, re-run base validation if tests change; the new tests get a new `TEST SHA:` + `TESTS:` pair appended to `## Base validation` (never edit or remove earlier pairs). Then `ready` again and invoke `/build T<nnn>`.
 - `[BLOCKED] fp=...`: read the `## Blocked` summary. Change the approach (scenario, assumption, files, or split), not just the wording; the same failure after this fix sets the ticket `stuck` and stops the loop. Then invoke `/build T<nnn>`.
 - `status: stuck`: only the user can clear it. Present the two blocked attempts and ask what to do.
 

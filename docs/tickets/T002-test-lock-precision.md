@@ -1,7 +1,7 @@
 ---
 id: T002
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # parses ## Base validation; a parse slip lets an edited acceptance test pass guard_diff
@@ -79,3 +79,9 @@ TESTS: features/test_T002_guard_baselines.py
 RESULT S1: fail   (base; expected: features/test_b.py reported as "acceptance test changed since A")
 RESULT S2: fail   (base; expected: edit of test_b.py after B names the wrong SHA; the test_a edit cases pass on base, regression guards)
 RESULT S3: fail   (base; expected: no "unknown TEST SHA" line, only the wrong-SHA FAIL on test_b.py)
+
+## Build notes
+Applied verified diff from archive/T002-test-lock-precision-v1 (guard_diff, wflib, base-validator, ticket SKILL).
+Least sure about:
+- tools/guard_diff.py:78 own-baseline hit logic for untracked files (ls-tree check)
+- tools/wflib.py test_baselines: TEST_SHA.match vs search on line start
