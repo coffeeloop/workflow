@@ -8,8 +8,9 @@
 - Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint.
 
 <!-- BOARD:START -->
-Board: 17/17 tickets done, 82/82 scenarios passing.
+Board: 17/18 tickets done, 82/89 scenarios passing.
 
+- **verifying**: T042
 - **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T041
 <!-- BOARD:END -->
 

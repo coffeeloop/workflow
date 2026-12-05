@@ -261,15 +261,15 @@ def merge_ticket(tid, local, remote, base):
             out[k] = l  # added locally, or changed locally while GitHub removed it
     if pairs("".join(t for k, t in R.items() if protected(k))) != pairs("".join(t for k, t in L.items() if protected(k))):
         print(f"REFUSED {tid}: ## Base validation TEST SHA/TESTS pairs are append-only, kept local")
-        first = next((k for k in R if protected(k)), None)
+        rp = [k for k in R if protected(k)]  # the preamble key is None, so test the list, not the key
         keep = {k: t for k, t in L.items() if protected(k)}
         new = {}
         for k, t in out.items():
-            if k == first:
+            if rp and k == rp[0]:
                 new.update(keep)
             if not protected(k):
                 new[k] = t
-        out = new if first else {**new, **keep}
+        out = new if rp else {**new, **keep}
     parts = [t for t in out.values() if t]
     # a unit without a final newline must not swallow the next heading: break with its own line ending
     merged = "".join(t if i == len(parts) - 1 or t.endswith("\n") else t + ("\r\n" if "\r\n" in t else "\n")

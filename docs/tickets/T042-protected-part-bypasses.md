@@ -1,7 +1,7 @@
 ---
 id: T042
 epic: -
-status: verifying
+status: building
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -108,3 +108,30 @@ RESULT S7: fail   (base; expected: no REFUSED line printed)
 Least sure about:
 - tools/ghproject.py keep_status: status insertion index clamp when remote has no status line.
 - tools/ghproject.py merge_ticket pair-refusal block: placement of local protected units.
+
+## Verify 2026-12-05
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+(features/test_T042_protected_part_bypasses.py 7 OK; T038 8 OK; T041 3 OK)
+RUN test: pass (72 tests)
+RUN lint: pass
+typecheck: not configured
+SMOKE: not configured (exit 0)
+checks.sast/boundaries/dupes/mutate: all empty, skipped
+Security (risk serialization, io): no concrete issue in tools/ghproject.py diff (no deserialization, no new IO, regex only).
+BREAK S4 section deleted on GitHub (remote has no protected unit, local has one): local protected units are placed before the preamble, so the file no longer starts with frontmatter and status does not parse; merge_ticket `first` is None, same as the preamble key -> T047
+
+fix round 1: BREAK -> T047 is a bug this ticket adds in S4's path (frontmatter displaced); fixing here
+
+## Review
+- tools/ghproject.py:264 - `first` defaults to None, which is also the preamble key: deleting Base validation on GitHub puts it before the frontmatter (BREAK -> T047); S4 test doesn't assert order
+- tools/ghproject.py:272 - `out = new if first else {...}` fallback is unreachable for the no-remote-section case; same root cause
+- tools/ghproject.py:219 - `keep_status` insertion position when remote has no status line (builder: least sure)
+- tools/ghproject.py:209 - `protected()` must match wflib.sections normalization (date strip, lower) or hooks and merge disagree
