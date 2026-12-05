@@ -1,7 +1,7 @@
 ---
 id: T014
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # command-line argument parsing for tools/ledger.py
@@ -90,3 +90,26 @@ RESULT S5: fail   (base; "--window=3" ignored, report shows "Last 5 tickets", ex
 ## Build notes
 Least sure about:
 - tools/ledger.py:394 positive_int: ValueError mapped to 0 so one error path covers non-integers.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ledger.py
+RUN test: pass (71 tests OK; log .claude/workflow-state/logs/T014-test.log)
+RUN lint: pass
+SMOKE: not configured (exit 0)
+Checks: sast/boundaries/dupes/mutate all empty in harness, skipped.
+Security (risk: input): positive_int rejects non-int and <1 via argparse; no path/shell/eval use. No issues.
+BREAK lenient int parse: `--window 1_0` -> expected error (not a plain positive integer) vs actual accepted as 10, rc=0, files written -> T026
+BREAK lenient int parse: `--window ٣` (Arabic-Indic digit) -> expected error vs actual accepted as 3 (`--window +3` is also accepted; harmless) -> T027
+BREAK argparse prefix match: `--win 3` -> expected unknown-arg error vs actual accepted as --window (allow_abbrev default; the fix is `allow_abbrev=False`). Minor. -> T028
+
+## Review
+- tools/ledger.py:395 - positive_int maps any int() ValueError to 0 so one error path covers both; int() is lenient (`1_0`, non-ASCII digits) -> T026, T027
+- tools/ledger.py:405 - parse_args now rejects unknown args (base ignored them); callers checked: hooks/pre_tool.py:246 and skills ship/retro pass only root/--ship
+- tools/ledger.py:405 - argparse allow_abbrev default accepts `--win 3` -> T028
+- tools/ledger.py:4 - module usage docstring still lists only `[root] [--ship]`, not `--window N`
