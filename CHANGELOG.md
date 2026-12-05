@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T026: `tools/ledger.py --window N` accepts only a plain ASCII positive integer.
 - 2026-12-05 T025: `wflib.append_section()` on a ticket that ends inside an unclosed code fence creates a real `## <name>` section that `sections()` and later `append_section()` calls can see, instead of writing the heading as text inside the fence.
 - 2026-12-05 T024: Only a real dry run (`BASE <sha>: NOT RUN ...` line in ## Base validation) skips the ready checks and the test lock.
 - 2026-12-05 T023: Restoring a locked acceptance test never touches a file outside the test's own path: when a directory on the way to the test (e.g. features/) is a symlink, even to a directory inside the repo, the hook does not restore through it and reports the test as not restorable, leaving the link target's files untouched.
