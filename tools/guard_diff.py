@@ -44,6 +44,12 @@ def check(root, ticket):
     base = wf.test_sha(body)
     if not base:
         return [("FAIL", f"{ticket.name}: no `TEST SHA:` in ## Base validation")], []
+    baselines = wf.test_baselines(body)
+    for sha in dict.fromkeys([base, *baselines.values()]):
+        try:
+            git(root, "rev-parse", "--verify", "-q", f"{sha}^{{commit}}")
+        except subprocess.CalledProcessError:
+            return [("FAIL", f"{sha}: unknown TEST SHA")], []
     status = {}
     for line in git(root, "diff", "--name-status", "--no-renames", base).splitlines():
         st, path = line.split("\t", 1)
@@ -51,14 +57,26 @@ def check(root, ticket):
     untracked = git(root, "ls-files", "--others", "--exclude-standard").splitlines()
     for p in untracked:
         status.setdefault(p, "A")
+    for p in baselines:  # added after the first SHA, then deleted: absent from the diff above
+        if p not in status and not (root / p).exists():
+            status[p] = "D"
     tests = {p for p in status if IS_TEST.search(p)}
     src = sorted(set(status) - tests)
     out = []
 
     acceptance = set(wf.test_paths(body))
+    own_changed = {}
+    for sha in set(baselines.values()) - {base}:
+        own_changed[sha] = set(git(root, "diff", "--name-only", "--no-renames", sha).splitlines())
     for p in sorted(tests):
-        if p in acceptance or p.startswith("features/"):
-            out.append(("FAIL", f"{p}: acceptance test changed since {base} (tests are read-only after base validation)"))
+        sha = baselines.get(p, base)
+        own = p in baselines and sha != base  # own baseline: only a change since that SHA counts
+        if own:
+            hit = p in own_changed[sha] or (p in untracked and p not in git(root, "ls-tree", "-r", "--name-only", sha).splitlines())
+        else:
+            hit = p in acceptance or p.startswith("features/")
+        if hit:
+            out.append(("FAIL", f"{p}: acceptance test changed since {sha} (tests are read-only after base validation)"))
         elif status[p] == "D":
             out.append(("FAIL", f"{p}: test file deleted"))
 

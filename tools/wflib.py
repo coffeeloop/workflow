@@ -104,15 +104,33 @@ def parse(path):
     return meta
 
 
+def _split_paths(text):
+    return [p.strip("`") for p in re.split(r"[,\s]+", text) if p.strip("`")]
+
+
 def test_paths(body):
     """Acceptance test paths named by `TESTS:` lines in ## Base validation."""
     sec = sections(body).get("base validation", "")
-    return [p.strip("`") for m in TESTS.finditer(sec) for p in re.split(r"[,\s]+", m.group(1)) if p.strip("`")]
+    return [p for m in TESTS.finditer(sec) for p in _split_paths(m.group(1))]
 
 
 def test_sha(body):
     m = TEST_SHA.search(sections(body).get("base validation", ""))
     return m.group(1) if m else None
+
+
+def test_baselines(body):
+    """-> {acceptance path: sha}. Each `TESTS:` line binds to the nearest `TEST SHA:` above it (before any: the
+    first); a path listed under several SHAs takes the latest."""
+    sec = sections(body).get("base validation", "")
+    first = TEST_SHA.search(sec)
+    out, sha = {}, first.group(1) if first else None
+    for line in sec.splitlines():
+        if m := TEST_SHA.match(line):
+            sha = m.group(1)
+        elif (m := TESTS.match(line)) and sha:
+            out.update({p: sha for p in _split_paths(m.group(1))})
+    return out
 
 
 def locked_tests(root):
