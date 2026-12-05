@@ -1,7 +1,7 @@
 ---
 id: T011
 epic: E00
-status: verifying
+status: ready
 depends_on: []
 ui: false
 risk: [io]        # lock_restore writes files after every Bash call; a symlink can redirect the write
@@ -81,7 +81,7 @@ Scenario: S4 Parent directory symlinked outside the repo is reported, not writte
   Fails if: the outside test_x.py now holds the baseline, or the hook does not block, or the reason lacks those words
 
 ## Base validation
-TEST SHA: 9c6f092
+TEST SHA: 46727d9
 TESTS: features/test_T011_symlink_escape.py
 RESULT S1: fail   (base; expected: outside file now holds the baseline, or test still a symlink)
 RESULT S2: fail   (base; expected: src/x.py now holds the baseline, or test still a symlink)
@@ -91,3 +91,24 @@ RESULT S4: fail   (base; expected: outside test_x.py now holds the baseline)
 ## Build notes
 Least sure about:
 - hooks/post_tool.py:62 parent-escape check uses rel_to on dest.parent; the final component is not resolved, so only directory links matter.
+
+## Verify 2026-12-05
+GUARD: 0 fail, 1 warn
+WARN 109 changed lines in non-test files, budget 60
+CHANGED: hooks/post_tool.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RUN test: pass
+RUN lint: fail
+ERROR RUF100 [*] Unused `noqa` directive (non-enabled: `E402`) --> features/test_T011_symlink_escape.py:9:59
+SMOKE T011: not configured (exit 2)
+CHECKS: sast/boundaries/dupes/mutate not configured
+SECURITY: no concrete issue in hooks/post_tool.py diff (symlink unlinked, never target; parent resolved against root). 
+Lint failure is in the locked acceptance test file, which the verifier and builder cannot edit; needs /ticket to fix.
+
+## Clarification
+Resolved 2026-12-05 (user): dropped the noqa; TEST SHA 9c6f092 -> 46727d9. Was: lint fails only in the locked test: features/test_T011_symlink_escape.py:9 RUF100 unused `# noqa: E402`
+(E402 is not enabled in this repo's ruff config). The builder cannot edit locked tests. Proposed fix: drop the `# noqa: E402`
+comment, re-commit the test, and update TEST SHA in ## Base validation.
