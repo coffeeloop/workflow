@@ -1,7 +1,7 @@
 ---
 id: T065
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io, input]
@@ -118,3 +118,9 @@ RESULT S5: fail   (base; no AUDIT.md / hotspots / ratio)
 RESULT S6: fail   (base; failing check prints no finding)
 RESULT S7: fail   (base; no AUDIT.md, no change column)
 RESULT S8: fail   (base; no ERROR line on stderr, clean repo writes nothing)
+
+## Build notes
+Least sure about:
+- tools/audit.py:44 function_sizes: indentation heuristic (brace-line inclusion, nested defs) on real code
+- tools/audit.py:63 duplicates: overlap-collapse logic for copied blocks
+- tools/audit.py:112 layer_findings: stem word match may false-positive on common words
