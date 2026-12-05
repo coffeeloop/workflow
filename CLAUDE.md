@@ -3,7 +3,8 @@
 
 ## Project memory
 - Start every session from `docs/STATUS.md`. Don't re-explore the repo to rebuild context.
-- Source of truth: `docs/backlog.md`, `docs/tickets/*.md`, `docs/epics/*.md`, `features/*.feature`.
+- Source of truth: `docs/backlog.md`, `docs/epics/*.md`, `features/*.feature`.
+  Tickets: the record is the ticket's GitHub issue; `docs/tickets/*.md` is the local copy.
   Planner context: `docs/product.md`, `docs/design.md` and `docs/decisions/`.
 - Never edit STATUS.md or `docs/site/` by hand; /wrap and render_status.py own them (and the repo's GitHub Project board).
 - New repo without `docs/`? Suggest /init-project.

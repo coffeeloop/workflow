@@ -1,7 +1,7 @@
 ---
 id: T040
 epic: E00
-status: ready
+status: verifying
 depends_on: [T039]
 ui: false
 risk: []
@@ -81,3 +81,8 @@ RESULT S2: fail   (base; README board section lacks issue-as-record wording; exp
 RESULT S3: fail   (base; CLAUDE.md Project memory has no GitHub issue mention; expected: still lists docs/tickets/*.md as source of truth)
 RESULT S4: fail   (base; status line is "proposed ... accepted by T040"; expected: still says proposed)
 RESULT S5: fail   (base; old phrases remain in README and tools/ghproject.py; expected: match remains)
+
+## Build notes
+Least sure about:
+- README.md:472-474 wording of the refused-fields sentence (matches --pull docstring behavior)
+- CLAUDE.md:6-7 split of tickets from the Source of truth list

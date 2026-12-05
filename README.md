@@ -469,7 +469,9 @@ The board has these parts:
 `tools/ghproject.py` syncs the board each time `render_status.py` runs.
 It only calls GitHub for cards that changed.
 A failed sync never stops the workflow; it retries on the next render.
-The ticket files are the source of truth, so edits on the board are overwritten.
+A ticket's GitHub issue is its record, and `docs/tickets/*.md` is the local copy.
+Edits made on the issue are pulled back into `docs/tickets/` with `ghproject.py --pull`.
+Edits to `status:` or to the `TEST SHA` and `TESTS` lines on GitHub are refused; those fields stay local.
 `.claude/github-project.json` stores the project and issue numbers; commit it.
 Set `WF_NO_GITHUB=1` to turn the sync off.
 
