@@ -84,7 +84,7 @@ def desired(root):
             flag = any(m in body for m in wf.MARKERS) and status != "done"
             if not goal and (g := wf.sections(body).get("goal", "").strip()):
                 goal = g.splitlines()[0]
-        if status == "obsolete":
+        if status in ("obsolete", "dropped"):
             out[tid] = {"title": None, "stage": None, "flag": False, "closed": "not planned", "body": ""}
             continue
         name = goal or row["slug"] or tid
