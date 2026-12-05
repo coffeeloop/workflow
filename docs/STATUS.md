@@ -1,11 +1,11 @@
 # Status
 ## Resume note
-- T042 done on feat/T042-protected-part-bypasses, shipping via PR: `merge_ticket` (tools/ghproject.py) refuses GitHub edits that delete/duplicate `status:`, delete the frontmatter, or delete/recase/add/duplicate `## Base validation` pairs; local kept, pushed back. Verify passed after fix round 1 (protected section was placed before the frontmatter when GitHub deleted it; T047 dropped as fixed).
-- Breaker: 1 hole -> T048 (GitHub moving `## Base validation` above the frontmatter leaves frontmatter displaced).
-- Next by backlog: T039 (pull-before-read), then T040, T046, T048.
+- T039 done on feat/T039-pull-before-read, shipping via PR: session start pulls open tickets (`ghproject.py --pull --active`, 30 s cap, lines injected under `GitHub pull:`), gate.py pulls its ticket before checking, /build and /ticket (revising) pull first. Offline: `WARN pull: using the local copy for <ids>`; WF_NO_GITHUB=1 with a board: `WARN pull: WF_NO_GITHUB=1, using the local copy`. Verify passed first round.
+- Breaker: 1 hole -> T049 (ids not matching `T\d+` widen `--pull <id>` to every ticket).
+- Next by backlog: T040 (issue-record docs, accepts decision 0004), then T046, T048, T049.
 - Still open: update ~/.claude/CLAUDE.md (says ticket approval = merge approval) and the workflow-map artifact; local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint. Acceptance tests asserting only presence can miss ordering bugs: breaker catches them.
+- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests with `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint.
 
 <!-- BOARD:START -->
 Board: 19/19 tickets done, 95/95 scenarios passing.
