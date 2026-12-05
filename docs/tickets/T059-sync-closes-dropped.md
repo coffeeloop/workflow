@@ -1,7 +1,7 @@
 ---
 id: T059
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: []
@@ -73,3 +73,20 @@ RESULT S3: fail   (base; no issue reopen call for issue 2)
 ## Build notes
 Least sure about:
 - tools/ghproject.py:87 one-line change; relies on backlog status being lowercased.
+
+## Verify 2026-12-05
+GUARD: 0 fail, 0 warn
+CHANGED: .claude/github-project.json tools/ghproject.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RUN test: pass (72 tests)
+features: 164 tests OK; uvx ruff check: pass
+SMOKE: not configured
+checks.*: all empty, skipped. risk empty, security skipped.
+NOTE: .claude/github-project.json diff is only the T059 sync item entry (state file, not code).
+BREAK: none (8 probes held: mixed case, ticket-file status, flag removal, idempotent resync, close retry, revive, obsolete->dropped, dropped->done)
+
+## Review
+- tools/ghproject.py:87 - dropped now skips title/body/stage updates too; reviving a row relies on prev state to re-push them (breaker probe held)
+- features/test_T059_sync_closes_dropped.py:8 - subclasses tests/test_ghproject.py Sync, so the 5 inherited sync tests also run under the lock
