@@ -125,7 +125,7 @@ class S4ExactValue(Base):
         self.assertEqual(wflib.base_not_failing(p.read_text()), ["S2"])
 
     def test_s4_annotated_and_punctuated_fail_count(self):
-        res = "RESULT S1: fail.\nRESULT S2: `fail`"
+        res = "RESULT S1: fail.\nRESULT S2: fail`"
         p, out = self.run_ticket(res, scenarios=self.SC)
         self.assert_ready(p, out)
 
