@@ -7,10 +7,9 @@
 - Gotchas: list `## Files` one path per line. ruff lints features/; the harness `test` verb only discovers tests/, so run `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). Subagent hand-backs can arrive empty ("placeholder"): check git/ticket state directly.
 
 <!-- BOARD:START -->
-Board: 23/24 tickets done, 108/112 scenarios passing.
+Board: 24/24 tickets done, 112/112 scenarios passing.
 
-- **ready**: T024
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T030 ⚠, T037, T038, T039, T040, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T030 ⚠, T037, T038, T039, T040, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

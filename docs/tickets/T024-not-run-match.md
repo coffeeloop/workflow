@@ -1,7 +1,7 @@
 ---
 id: T024
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # the hook decides from free text in ## Base validation whether to skip the lock and the ready checks
@@ -90,3 +90,24 @@ RESULT S4: fail   (base; features/test_x.py keeps the edit, hook emits nothing)
 ## Build notes
 Least sure about:
 - tools/wflib.py:21 DRY_RUN regex: requires `BASE <sha>:` at line start inside ## Base validation only.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+GUARD: 0 fail, 0 warn
+RUN test: pass (tests/ 72 OK; features/ 112 OK)
+RUN lint: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks: sast/boundaries/dupes/mutate all empty in harness, skipped.
+Security (risk: input): DRY_RUN regex is anchored, line-scoped, no ReDoS shape; no issue on changed lines.
+BREAK word boundary: `BASE abc1234: NOT RUNNING on CI` (or `NOT RUNNABLE`) -> not a dry run vs actual dry_run()=True; add \b after NOT RUN (tools/wflib.py:20) -> T052
+BREAK newline span: `BASE\nabc: NOT RUN` -> not a dry run vs actual True, `\s+` after BASE crosses newlines (tools/wflib.py:20) -> T053
+BREAK held 6: bullet-prefixed and bold-wrapped lines, `BASE abc: pass (NOT RUN on CI)`, NOT RUN outside the section, empty body, CRLF line
+
+## Review
+- tools/wflib.py:20 - DRY_RUN is now the single switch for lock + ready checks; `\s` spans lines and no word boundary after the marker; T053 covers the line span -> T052
+- hooks/post_tool.py:37 - lock skip now depends on dry_run(); a false positive here unlocks acceptance tests (architecture invariant)
+- hooks/post_tool.py:111-122 - four ready checks share one `dry` flag; behavior otherwise unchanged
+- tests/test_hooks.py:200 - existing dry-run fixture moved to the documented BASE-line dry-run form (A4); passes
