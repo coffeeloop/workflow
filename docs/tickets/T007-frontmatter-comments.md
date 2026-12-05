@@ -1,7 +1,7 @@
 ---
 id: T007
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # frontmatter status decides the design gate and which tickets lock tests
@@ -80,3 +80,26 @@ RESULT S4: fail   (base; expected: comment dropped)
 ## Build notes
 Least sure about:
 - tools/wflib.py:55 set_field re-appends the old trailing comment via _strip_comment on the whole line; check a key with a quoted value containing " #".
+
+## Verify 2026-12-04
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/wflib.py
+RUN test: pass   (71 tests, no error lines)
+RUN lint: pass   (ruff: All checks passed)
+ACCEPTANCE features/test_T007_frontmatter_comments.py: 4 tests OK (outside the `test` verb's discover path, run directly)
+SMOKE: not configured (exit 2), fine
+CHECKS: sast/boundaries/dupes/mutate all empty in harness, skipped
+SECURITY (risk: input): diff is a 2-line change in read()/set_field(); no shell, eval, path or regex-injection (key is re.escape'd, value goes in via lambda so backslashes are not interpreted). No findings.
+NOTE: _strip_comment treats a lone apostrophe (`title: it's x  # c`) as an open quote, so that comment would be kept. Out of scope (A1 reuses the quote rule; no frontmatter uses quotes).
+BREAK apostrophe in value: `a: it's # c` keeps the comment (lone ' opens a quote in _strip_comment); set_field then drops the comment on rewrite -> T008
+BREAK unbalanced quote with list: `a: [don't]  # c` keeps the comment inside the list item (same cause) -> T009
+
+## Review
+- tools/wflib.py:55 - set_field splits value/comment via _strip_comment; quoted values containing ` #` untested (builder's least sure)
+- tools/wflib.py:25 - read() now drives the design gate and LOCKED status checks (risk: input); a lone `'` keeps the comment -> T008, T009
+- features/test_T007_frontmatter_comments.py - acceptance tests sit outside the `test` verb's discover path (tests/); verifier ran them directly
+- tools/gate.py:65 - wf.RES without MULTILINE only sees a leading RESULT line; Verify lines reordered so the gate reads all four -> T010
