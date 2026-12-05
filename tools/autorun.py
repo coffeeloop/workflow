@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import wflib as wf  # noqa: E402
+import wflib as wf
 
 ID = re.compile(r"T\d+$")
 CLEAN_STOPS = ("no planned rows",)
