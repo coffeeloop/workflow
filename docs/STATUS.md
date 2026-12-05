@@ -1,15 +1,15 @@
 # Status
 ## Resume note
-- T025 done on feat/T025-append-section-fence, shipping via PR: `append_section` closes a fence left open at EOF before adding a missing section; new `wf.fence_scan()` (tools/wflib.py) backs `heading_mask()` and returns the open fence. Verify passed first round; breaker held 10 probes, no BREAKs.
-- Next by backlog: T026 (then T032, T046, T048-T053).
+- T026 done on feat/T026-break-lenient-int-parse, shipping via PR: `ledger.py --window` takes only ASCII `[0-9]+` >= 1 (`re.fullmatch` in `positive_int`), parser has `allow_abbrev=False`. Verify passed first round; breaker held 12 probes, no BREAKs.
+- Next by backlog: T054 autorun (first planned row), then T032, T046.
 - Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md (symlink to repo CLAUDE.md), the workflow-map artifact, local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line. ruff lints features/; harness `test` only discovers tests/, run `python3 -m unittest discover -s features -p "test_*.py"`. gate.py flags any Review line containing NOT RUN/confirm wording unless it ends `-> T<nnn>`. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). Subagent hand-backs can arrive empty: check git/ticket state directly.
+- Gotchas: list `## Files` one path per line. ruff lints features/; harness `test` only discovers tests/, run `python3 -m unittest discover -s features -p "test_*.py"`. gate.py flags any Review line containing NOT RUN/confirm wording unless it ends `-> T<nnn>`. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). render_status.py rewrites .claude/github-project.json, so guard_diff WARNs it as off-plan; expected.
 
 <!-- BOARD:START -->
-Board: 25/25 tickets done, 115/115 scenarios passing.
+Board: 26/26 tickets done, 119/119 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T030 ⚠, T037, T038, T039, T040, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T030 ⚠, T037, T038, T039, T040, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
