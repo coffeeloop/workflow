@@ -1,7 +1,7 @@
 ---
 id: T005
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io]
@@ -110,3 +110,27 @@ RESULT S7: fail   (base; expected: count 371 includes docs/ lines)
 Least sure about:
 - tools/wflib.py:rotate_verify: span detection treats any `## ` heading as the end of a Verify section; log header/blank-line spacing.
 - hooks/post_tool.py:track_ticket: rotation rewrites the ticket on every Edit/Write before status checks.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+GUARD: 0 fail, 0 warn
+CHANGED: hooks/post_tool.py tools/guard_diff.py tools/wflib.py
+RUN test: pass
+RUN lint: pass
+(features/test_T005_ticket_log_split.py run directly: 7 tests OK; run_verb test covers tests/ only, 71 OK)
+SMOKE T005: not configured (exit 2)
+Checks: sast/boundaries/dupes/mutate not configured
+NOTE security (risk: io): tools/wflib.py rotate_verify builds docs/logs/<id>.md from ticket frontmatter `id` without confining the path; an id containing `../` could write outside docs/logs. Ticket author is the trusted party (0001 non-goals), so not a failure.
+BREAK fenced heading: a `## Verify` line inside a ``` fence is parsed as a heading; rotate_verify cuts the fence in half -> T013
+
+## Review
+- tools/wflib.py:68 - rotate_verify writes docs/logs/<id>.md from frontmatter `id`, path unconfined (risk: io; verifier NOTE)
+- hooks/post_tool.py:90 - rotation now rewrites the ticket on every Edit/Write before ready/done checks
+- tools/wflib.py:68 - section end = any `## ` heading, no fence tracking -> T013
+- tools/guard_diff.py:107 - budget filter excludes docs/; Files WARN and FAIL checks untouched

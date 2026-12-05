@@ -8,7 +8,7 @@
 - Gotchas: guard_diff's budget counts docs/ churn (T005 fixes). Acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Test fixtures with a locked ticket now need a real, resolvable TEST SHA (the post-hoc lock blocks on an unknown one). ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
-Board: 5/5 tickets done, 24/24 scenarios passing.
+Board: 6/6 tickets done, 31/31 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T007, T010
+- **done**: T001, T002, T004 ⚠, T005, T007, T010
 <!-- BOARD:END -->
