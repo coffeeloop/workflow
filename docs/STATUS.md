@@ -10,9 +10,9 @@
 - Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem. gate.py flags Review lines that read as unchecked; file a backlog row rather than rewording.
 
 <!-- BOARD:START -->
-Board: 13/13 tickets done, 63/63 scenarios passing.
+Board: 14/14 tickets done, 67/67 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

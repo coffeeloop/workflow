@@ -1,7 +1,7 @@
 ---
 id: T030
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: []
@@ -100,20 +100,26 @@ Least sure about:
 - tools/wflib.py:base_not_failing: scenario ids come from the `## Scenarios` section only; last RESULT per id in `## Base validation` wins.
 - hooks/post_tool.py track_ticket: mismatch message branch (`bad`) vs tick-yourself message.
 
-## Verify 2026-12-05
+## Verify 2026-12-05 (fix round 1)
 GUARD: 0 fail, 7 warn
 WARN .claude/github-project.json, CLAUDE.md, README.md, skills/build/SKILL.md, skills/ship/SKILL.md, skills/ticket/SKILL.md, templates/ticket.md: not in ## Files
-CHANGED: .claude/github-project.json CLAUDE.md README.md hooks/post_tool.py skills/build/SKILL.md skills/ship/SKILL.md skills/ticket/SKILL.md templates/ticket.md tools/wflib.py
 RESULT S1: pass
 RESULT S2: pass
 RESULT S3: pass
 RESULT S4: pass
-RUN test: pass
-RUN lint: fail
-ERROR RUF012 Mutable default value for class attribute --> features/test_T030_auto_approve.py:97:13 (FILES)
-ERROR RUF012 Mutable default value for class attribute --> features/test_T030_auto_approve.py:99:15 (PHRASES)
-Full log: .claude/workflow-state/logs/T030-lint.log
-SMOKE: not configured (exit 2)
-Checks: none configured. Security: risk empty, skipped.
-FAIL: lint errors are in the locked acceptance test file; builder cannot edit it. Needs a test fix (ClassVar annotation or tuple) via /ticket.
-fix round 1: lint RUF012 in locked test features/test_T030_auto_approve.py:97,99; fixed by /ticket revision dc9630a (tuples), re-validated failing on base
+RUN test: pass (72 tests OK)
+RUN lint: pass (All checks passed!)
+features acceptance (python3 -m unittest discover features): 67 tests OK
+SMOKE: not configured (exit 2 acceptable)
+checks.*: all empty, skipped. risk: [] so no security review.
+BREAK dry-run bypass: a Base validation containing uppercase "NOT RUN" anywhere (for example `RESULT S2: NOT RUN`, or the word in prose) while S1 is `fail` -> ticket says last RESULT `not run` is a mismatch (A3/S3) vs actual: `"NOT RUN" in bv` in hooks/post_tool.py:~115 is case-sensitive and ticket-wide, so the whole RESULT check is skipped and the ticket stays ready. -> T033
+BREAK Scenario Outline: a `Scenario Outline: foo` line in `## Scenarios` -> ignored vs actual: SC matches it as id "Outline", so base_not_failing returns ['Outline'] and the ticket is falsely reset with a "stop and ask the user" message. -> T034
+BREAK bulleted RESULT: `- RESULT S1: fail` -> counted as fail vs actual: RES does not allow a leading "- ", so S1 is reported as having no RESULT and the ticket is reset (false positive; parse() has the same limit). -> T035
+BREAK RESULT value prefix: `RESULT S2: failed to run` -> not a clean fail (a mismatch) vs actual: RES matches the "fail" prefix, so it counts as fail and passes the check. Low severity. -> T036
+
+## Review
+- hooks/post_tool.py:116 - `"NOT RUN" in bv` skips the whole RESULT check, case-sensitive and ticket-wide (breaker -> T033)
+- tools/wflib.py:75 base_not_failing - SC/RES regex limits: "Scenario Outline", bulleted or prefixed RESULT values (-> T034, T035, T036)
+- hooks/post_tool.py:122 - `tail` picks "stop and ask the user" whenever `bad` is non-empty, even if assumptions are also unticked; this is intended, since a mismatch outranks unticked assumptions
+- skills/ticket/SKILL.md - the approval steps are rewritten; this is product surface read every /ticket session
+- features/test_T030_auto_approve.py - revised under the second TEST SHA (lint only); the base failures were re-checked
