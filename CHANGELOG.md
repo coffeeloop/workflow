@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T038: `ghproject.py [root] --pull [T<nnn>]` brings ticket edits made on GitHub back into docs/tickets/*.md, merged per section, with `status:` and Base validation TEST SHA/TESTS pairs refused from GitHub.
 - 2026-12-05 T037: `ghproject.py` sync pushes each ticket file's full text as its issue body, wrapped in fixed markers so T038 can pull it back byte-exact.
 - 2026-12-05 T030: /ticket no longer asks the user to approve assumptions or tests; Claude ticks its own assumptions, and once base validation shows every scenario failing on base, the ticket goes `ready` and /build starts with no question.
 - 2026-12-05 T014: `tools/ledger.py --window N` accepts only a positive integer, in both `--window N` and `--window=N` form.

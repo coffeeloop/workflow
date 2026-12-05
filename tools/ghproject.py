@@ -4,6 +4,9 @@
   ghproject.py [root] --init   create the project, link it to the repo, set Status columns, add a Board view
   ghproject.py [root]          sync: one issue per backlog row / ticket, card Status = ticket stage,
                                label `needs-you` while a [CLARIFICATION NEEDED]/[BLOCKED] marker is open
+  ghproject.py [root] --pull [T<nnn>]  merge ticket edits made on GitHub back into docs/tickets/*.md
+                               (per `##` section, three-way against the last-synced copy, GitHub wins conflicts;
+                               `status:` and ## Base validation TEST SHA/TESTS pairs are never taken from GitHub)
 
 Config (committed): .claude/github-project.json  {owner, repo, number, id, status_field, options, items}
 Last pushed state (gitignored): .claude/workflow-state/github-sync.json, so a sync only calls gh for changes.
@@ -57,6 +60,15 @@ def backlog_rows(root):
     return rows
 
 
+def ticket_body(tid, full):
+    """Issue body wrapping the whole ticket text in markers, or None (with a WARN) when over BODY_LIMIT."""
+    note = "\n\n_The text between the markers is the ticket file, managed by the workflow plugin._"
+    if len(T_START + full + T_END + note) > BODY_LIMIT:
+        print(f"WARN {tid}: ticket too large for issue body ({len(full)} chars)")
+        return None
+    return T_START + full + T_END + note
+
+
 def desired(root):
     """-> {id: {title, body, stage, flag, closed}} merged from backlog rows and ticket files."""
     out = {}
@@ -81,12 +93,7 @@ def desired(root):
         body_text = (f"{goal}\n\nTicket: {where}{epic}\n\n_Managed by the workflow plugin from the repo's docs; "
                      f"edits on this issue's board card are overwritten._")
         if ticket:
-            full = ticket.read_bytes().decode("utf-8")
-            note = "\n\n_The text between the markers is the ticket file, managed by the workflow plugin._"
-            if len(T_START + full + T_END + note) > BODY_LIMIT:
-                print(f"WARN {tid}: ticket too large for issue body ({len(full)} chars)")
-            else:
-                body_text = T_START + full + T_END + note
+            body_text = ticket_body(tid, ticket.read_bytes().decode("utf-8")) or body_text
         out[tid] = {"title": title, "stage": BY_STATUS.get(status, "Backlog"), "flag": flag,
                     "closed": "completed" if status == "done" else None,
                     "body": body_text}
@@ -172,9 +179,116 @@ def sync(root):
         print(f"github: synced {', '.join(changed)}")
 
 
+def marked_text(body):
+    """Ticket text between the first start marker and the last end marker, or None."""
+    i, j = body.find(T_START), body.rfind(T_END)
+    return body[i + len(T_START):j] if i >= 0 and j >= i + len(T_START) else None
+
+
+def units(text):
+    """-> ordered [(key, bytes-exact text)]: the preamble (key None), then one unit per fence-aware `## ` heading."""
+    lines = re.findall(r"[^\n]*\n|[^\n]+", text)
+    out, seen = [[None, ""]], {}
+    for ln, head in zip(lines, wf.heading_mask(lines)):
+        if head:
+            h = ln.rstrip("\r\n")[3:].strip()
+            seen[h] = seen.get(h, 0) + 1
+            out.append([(h, seen[h]), ""])
+        out[-1][1] += ln
+    return [(k, t) for k, t in out]
+
+
+STATUS = re.compile(r"^status:[^\r\n]*", re.MULTILINE)
+PAIR = re.compile(r"^\s*(?:TEST SHA|TESTS?):", re.MULTILINE)
+
+
+def merge_ticket(tid, local, remote, base):
+    """Three-way merge per unit (A4-A7). -> (merged text, [changed unit names]); prints REFUSED lines."""
+    L, R = dict(units(local)), dict(units(remote))
+    B = dict(units(base)) if base is not None else None
+
+    def pairs(t):
+        return [x.strip() for x in t.splitlines() if PAIR.match(x)]
+
+    def status(t):
+        m = STATUS.search(t or "")
+        return m.group(0) if m else None
+
+    out = {}
+    for k, r in R.items():
+        l = L.get(k)
+        b = B.get(k) if B is not None else None
+        if l is None:
+            out[k] = None if (b is not None and r == b) else r  # removed locally, untouched on GitHub
+        elif l == r or (b is not None and r == b):
+            out[k] = l
+        else:
+            out[k] = r  # GitHub changed it (alone, or both sides, or no base)
+            if k is None:
+                ls, rs = status(l), status(r)
+                if ls and rs and rs != ls and rs != status(b):
+                    print(f"REFUSED {tid}: status is set by the pipeline, kept {ls[7:].strip()}")
+                if ls:
+                    out[k] = STATUS.sub(lambda _, ls=ls: ls, r, count=1)
+            elif k[0].lower().startswith("base validation") and pairs(r) != pairs(l):
+                print(f"REFUSED {tid}: ## Base validation TEST SHA/TESTS pairs are append-only, kept local")
+                out[k] = l
+    for k, l in L.items():
+        if k not in R and not (B is not None and l == B.get(k)):
+            out[k] = l  # added locally, or changed locally while GitHub removed it
+    merged = "".join(t for t in out.values() if t is not None)
+    name = lambda k: "frontmatter" if k is None else k[0].lower()
+    return merged, [name(k) for k in dict.fromkeys([*out, *L]) if out.get(k) != L.get(k)]
+
+
+def pull(root, only=None):
+    """Returns the exit code: 1 when any ticket's gh call failed."""
+    f = cfg_path(root)
+    if not f.exists() or os.environ.get("WF_NO_GITHUB"):
+        return 0
+    c = json.loads(f.read_text())
+    sf = wf.state_dir(root) / "github-sync.json"
+    last, rc, dirty = wf.load_json(sf, {}), 0, False
+    for p in wf.tickets(root):
+        tid = wf.read(p)[0].get("id", p.stem.split("-")[0])
+        item = c["items"].get(tid)
+        if not item or only not in (None, tid):
+            continue
+        n, repo = str(item["issue"]), c["repo"]
+        try:
+            body = gh("issue", "view", n, "--repo", repo, "--json", "body", json_out=True)["body"]
+            remote = marked_text(body)
+            if remote is None:
+                print(f"WARN {tid}: issue body has no ticket markers, kept local")
+                continue
+            local = p.read_bytes().decode("utf-8")
+            base = marked_text(last.get(tid, {}).get("body", ""))
+            merged, changed = merge_ticket(tid, local, remote, base)
+            if merged != local:
+                p.write_bytes(merged.encode("utf-8"))
+                print(f"PULLED {tid}: {', '.join(changed)}")
+            if merged != remote and (pushed := ticket_body(tid, merged)):
+                gh("issue", "edit", n, "--repo", repo, "--body", pushed)
+                body = pushed
+            elif merged != remote:
+                continue
+            if last.setdefault(tid, {}).get("body") != body:
+                last[tid]["body"], dirty = body, True
+        except (GhError, OSError, subprocess.SubprocessError, UnicodeDecodeError, KeyError) as e:
+            print(f"WARN {tid}: pull failed: {e}")
+            rc = 1
+    if dirty:
+        sf.write_text(json.dumps(last, indent=2))
+    return rc
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    only = next((a for a in args if re.fullmatch(r"T\d+", a)), None) if "--pull" in sys.argv else None
+    args = [a for a in args if a != only]
     root = Path(args[0] if args else ".").resolve()
+    if "--pull" in sys.argv:
+        sys.exit(pull(root, only))
     if "--init" in sys.argv:
         try:
             init(root)
