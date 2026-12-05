@@ -240,8 +240,26 @@ def keep_status(tid, l, r, b):
     return "".join(rl)
 
 
+def lift_frontmatter(local, remote):
+    """Remote with a frontmatter block that GitHub moved under a heading put back at the top (T046 A4)."""
+    m = wf.FM.match(local)
+    ident = next((x.strip() for x in m.group(1).splitlines() if x.startswith("id:")), None) if m else None
+    if not ident or re.match(r"---\r?\n", remote):
+        return remote
+    lines = re.findall(r"[^\n]*\n|[^\n]+", remote)
+    for i, ln in enumerate(lines):
+        if ln.rstrip("\r\n") != "---" or wf.fence_scan(lines[:i])[1]:
+            continue
+        j = next((j for j in range(i + 1, len(lines)) if lines[j].rstrip("\r\n") == "---"), None)
+        if j is not None and any(x.strip() == ident for x in lines[i + 1:j]):
+            block = "".join(lines[i:j + 1])
+            return block + ("" if block.endswith("\n") else "\n") + "".join(lines[:i] + lines[j + 1:])
+    return remote
+
+
 def merge_ticket(tid, local, remote, base):
     """Three-way merge per unit (A4-A7). -> (merged text, [changed unit names]); prints REFUSED lines."""
+    remote = lift_frontmatter(local, remote)
     L, R = dict(units(local)), dict(units(remote))
     B = dict(units(base)) if base is not None else None
 
@@ -273,8 +291,9 @@ def merge_ticket(tid, local, remote, base):
         out = new if rp else {**new, **keep}
     parts = [t for t in out.values() if t]
     # a unit without a final newline must not swallow the next heading: break with its own line ending
-    merged = "".join(t if i == len(parts) - 1 or t.endswith("\n") else t + ("\r\n" if "\r\n" in t else "\n")
-                     for i, t in enumerate(parts))
+    def brk(t):
+        return t if t.endswith("\n") else t + ("\n" if t.endswith("\r") else "\r\n" if "\r\n" in t else "\n")
+    merged = "".join(t if i == len(parts) - 1 else brk(t) for i, t in enumerate(parts))
     name = lambda k: "frontmatter" if k is None else k[0].lower()
     return merged, [name(k) for k in dict.fromkeys([*out, *L]) if out.get(k) != L.get(k)]
 

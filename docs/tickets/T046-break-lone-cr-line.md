@@ -1,7 +1,7 @@
 ---
 id: T046
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -113,3 +113,8 @@ RESULT S2: fail   (base: `local\r\r\n## Added`; S2 Given revised to a shape GitH
 RESULT S3: fail   (base: frontmatter duplicated inside ## Base validation, 2 status lines)
 RESULT S4: fail   (base: `status: done` survives in the moved block)
 RESULT S5: fail   (base: frontmatter left inside ## Notes, 2 id lines)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:lift_frontmatter: closing `---` is the next `---` line, not fence-aware; opener fence check is O(n^2) per remote text.
+- tools/ghproject.py:merge_ticket brk(): bare-`\r` case only appends `\n`.
