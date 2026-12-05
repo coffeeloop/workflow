@@ -46,4 +46,4 @@ ui_review: ask
 # After verify passes, /build merges the ticket's branch into main via /ship. false stops at done.
 auto_ship: true
 # Failed verify -> builder retries this many times before stopping for you.
-max_fix_rounds: 2
+max_fix_rounds: 3

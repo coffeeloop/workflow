@@ -36,16 +36,12 @@ def guard_tests(inp, root):
     locked = wf.locked_tests(root)
     if not locked:
         return None
+    # Write tools only: Bash writes are not predicted from command text (decision 0001 D2);
+    # guard_diff.py catches any change to a locked test at verify.
     ti = inp.get("tool_input", {})
-    if inp.get("tool_name") == "Bash":
-        cmd = ti.get("command", "")
-        if not WRITE_OP.search(cmd):
-            return None
-        hit = next(((p, t) for p, t in locked.items() if p.rstrip("/") in cmd), None)
-    else:
-        rel = wf.rel_to(root, ti.get("file_path") or ti.get("notebook_path") or "")
-        tid = rel and wf.is_under(rel, locked)
-        hit = (rel, tid) if tid else None
+    rel = wf.rel_to(root, ti.get("file_path") or ti.get("notebook_path") or "")
+    tid = rel and wf.is_under(rel, locked)
+    hit = (rel, tid) if tid else None
     if hit:
         return ("deny", (f"{hit[0]} is an acceptance test for {hit[1]}, which is past `ready`; tests are read-only. "
                         f"If the test is wrong, add [CLARIFICATION NEEDED] to {hit[1]} and stop."))
