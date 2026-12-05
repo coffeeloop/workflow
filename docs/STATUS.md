@@ -1,8 +1,7 @@
 # Status
 ## Resume note
-- T024 done on feat/T024-not-run-match, shipping via PR: new `wf.dry_run()` (tools/wflib.py) matches only a `BASE <sha>: NOT RUN` line in ## Base validation; all five `"NOT RUN" in ...` checks in hooks/post_tool.py use it (lock + ready gate). Verify passed first round.
-- Breaker found 2 regex gaps -> T052 (no word boundary: `NOT RUNNING` counts) and T053 (`\s` spans lines); both in backlog.
-- Next by backlog: T025 (then T026, T032, T046, T048-T053).
+- T025 done on feat/T025-append-section-fence, shipping via PR: `append_section` closes a fence left open at EOF before adding a missing section; new `wf.fence_scan()` (tools/wflib.py) backs `heading_mask()` and returns the open fence. Verify passed first round; breaker held 10 probes, no BREAKs.
+- Next by backlog: T026 (then T032, T046, T048-T053).
 - Still open: the "ticket approval = merge" wording in ~/.claude/CLAUDE.md (symlink to repo CLAUDE.md), the workflow-map artifact, local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Next: `/clear`, then `/ticket`.
 - Gotchas: list `## Files` one path per line. ruff lints features/; harness `test` only discovers tests/, run `python3 -m unittest discover -s features -p "test_*.py"`. gate.py flags any Review line containing NOT RUN/confirm wording unless it ends `-> T<nnn>`. A new ticket's issue has no markers until synced (`--pull` WARNs, keeps local). Subagent hand-backs can arrive empty: check git/ticket state directly.
