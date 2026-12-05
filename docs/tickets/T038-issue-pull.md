@@ -1,7 +1,7 @@
 ---
 id: T038
 epic: -
-status: verifying
+status: done
 depends_on: [T037]
 ui: false
 risk: [io, serialization, input]
@@ -125,3 +125,55 @@ RESULT S8: fail   (base; expected: no WARN lines, exit code 0)
 Least sure about:
 - tools/ghproject.py:merge_ticket: status/Base validation protection only runs when GitHub's unit differs from local and base; a pipeline-appended local pair with an unchanged remote section is kept by A4, not refused.
 - tools/ghproject.py:units: line split on `\n` only so CR stays in each unit; heading_mask strips CR for the check.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RUN test: pass
+RUN lint: fail
+ERROR tools/ghproject.py:218 PLC0206 Extracting value from dictionary without calling `.items()`
+ERROR tools/ghproject.py:232 B023 Function definition does not bind loop variable `ls`
+RUN typecheck/e2e: no verb configured
+SMOKE: not configured
+Checks (sast/boundaries/dupes/mutate): none configured
+Security: not reviewed, verify already failed on lint
+fix round 1
+
+## Verify 2026-12-05 (round 2)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RUN test: pass
+RUN lint: pass
+RUN typecheck/e2e: no verb configured
+SMOKE T038: not configured (exit 2 equivalent; no `smoke:` in harness)
+Checks (sast/boundaries/dupes/mutate): none configured
+Security: reviewed tools/ghproject.py diff vs checklist; gh called via argv list (no shell), writes only to ticket paths from wf.tickets, no deserialization of untrusted data beyond json. No concrete issue.
+BREAK no-final-newline: remote `## A\na` (no trailing \n) + local-only `## B` unit -> heading glued onto previous line (`a## B`), section lost; tools/ghproject.py merge_ticket join -> T041
+BREAK status line deleted on GitHub: remote preamble without `status:` -> status line removed from the file, no REFUSED (A6 says merged preamble always carries local status) -> T042
+BREAK base validation removed on GitHub: remote lacks `## Base validation` -> section deleted silently, no REFUSED (A7); removal branch skips the pair check -> T043
+BREAK base validation heading recased: remote `## Base Validation` with changed TEST SHA/TESTS -> remote pairs accepted; case-sensitive unit keys vs .lower() A7 check -> T044
+BREAK base validation absent locally: remote adds `## Base validation` with pairs -> accepted with GitHub pairs instead of refused -> T045
+
+## Review
+- tools/ghproject.py:233 - risk input: Base validation protection only checks a remote unit whose key matches; removal, recased heading, or a section added on GitHub bypasses it (T043-T045). Test-lock invariant: fix before T039 wires pull into hooks/gate
+- tools/ghproject.py:228 - status protection only substitutes when the remote preamble has a `status:` line; GitHub deleting it drops status from the file (T042)
+- tools/ghproject.py:188 - `units()` splits on `\n` only to keep CRLF; joining a remote unit without final newline glues the next heading on (T041)
+- tools/ghproject.py:268 - io: whole-file `write_bytes` of merged text (not atomic temp+rename); A10 "never a partial write" holds only for gh failures before the write
+- tools/ghproject.py:63 - `ticket_body()` refactor now shared by sync and pull push-back; T037 sync path changed, covered by T037 tests
+- tools/ghproject.py:291 - `main()` now exits with pull's code (1 on any gh failure); T039 must treat exit 1 as offline WARN, not a gate failure
