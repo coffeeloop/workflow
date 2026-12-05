@@ -1,7 +1,7 @@
 ---
 id: T011
 epic: E00
-status: ready
+status: done
 depends_on: []
 ui: false
 risk: [io]        # lock_restore writes files after every Bash call; a symlink can redirect the write
@@ -112,3 +112,25 @@ Lint failure is in the locked acceptance test file, which the verifier and build
 Resolved 2026-12-05 (user): dropped the noqa; TEST SHA 9c6f092 -> 46727d9. Was: lint fails only in the locked test: features/test_T011_symlink_escape.py:9 RUF100 unused `# noqa: E402`
 (E402 is not enabled in this repo's ruff config). The builder cannot edit locked tests. Proposed fix: drop the `# noqa: E402`
 comment, re-commit the test, and update TEST SHA in ## Base validation.
+
+## Verify 2026-12-05 (re-verify after TEST SHA 46727d9)
+GUARD: 0 fail, 0 warn
+CHANGED: hooks/post_tool.py (branch diff also: docs/architecture.md, docs/backlog.md)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RUN test: pass
+RUN lint: pass
+typecheck, e2e: no verb configured
+SMOKE: not configured
+CHECKS: sast/boundaries/dupes/mutate not configured
+SECURITY: no concrete issue in hooks/post_tool.py diff (link unlinked never target; parent resolved against root before write).
+BREAK hardlink at test path: outside hard-linked file overwritten via shared inode -> T022
+BREAK in-repo symlinked parent: features/ -> src/ overwrites src/test_x.py -> T023
+
+## Review
+- hooks/post_tool.py:69 - parent containment uses resolve(); in-repo symlinked parents still pass (T023)
+- hooks/post_tool.py:73 - only symlinks are unlinked; hardlinks still write through (T022)
+- hooks/post_tool.py:73 - unlink is a new delete path in a hook that "never deletes files"; limited to the link itself
+- docs/architecture.md - invariant wording changed (A4)

@@ -10,7 +10,7 @@
 - Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Test fixtures with a locked ticket need a real, resolvable TEST SHA. ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
-Board: 8/8 tickets done, 43/43 scenarios passing.
+Board: 9/9 tickets done, 47/47 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011
 <!-- BOARD:END -->
