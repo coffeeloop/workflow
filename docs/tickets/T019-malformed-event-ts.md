@@ -1,7 +1,7 @@
 ---
 id: T019
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -62,3 +62,21 @@ RESULT S2: fail   (base; expected: report raises TypeError, non-zero exit)
 ## Build notes
 Least sure about:
 - tools/ledger.py:367 inwin now swallows KeyError/TypeError/ValueError; also applies to run records (same as before for missing ts).
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ledger.py
+RUN test: pass
+RUN lint: pass
+RUN typecheck: not configured (no verbs.typecheck)
+Acceptance: python3 -m unittest discover -s features -p "test_*.py" -> Ran 102 tests OK
+SMOKE: not configured (exit 2 acceptable)
+Checks: sast/boundaries/dupes/mutate all empty in harness, skipped
+Security (risk: input): diff is one try/except in inwin, no new input sink; no concrete issue.
+Breaker: HELD 15 malformed/non-string event ts probes; no BREAK.
+
+## Review
+- tools/ledger.py:367 - risk: input; `inwin` also filters run records, so a malformed run ts now drops out of the window silently instead of raising (run records are ledger-written; ruled out of scope)
+- tools/ledger.py:362,366 - `done` sort and `start = min(instant(...))` still raise on a malformed run ts/end (out of scope per ticket; ledger.py builds runs from transcripts)
