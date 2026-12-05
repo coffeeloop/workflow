@@ -1,14 +1,13 @@
 # Status
 ## Resume note
-- T029 (roadmap-review) on feat/T029-roadmap-review, status draft: stopped on [CLARIFICATION NEEDED].
-- Built (8ab2a52): tools/backlog.py `review` (ALIKE groups by shared `(from T<id>)` / file path) and `merge` (dropped + "merged into", survivor --goal, refusals byte-identical); /roadmap Revising step. S2, S3, S5, S6 pass; tests/ 72 OK; ruff clean.
-- Blocker: test bug in locked features/test_T029_roadmap_review.py:47,77,85: `f"T{n}"` builds T14..T18, scenarios expect T014..T018 -> S1, S4 fail. Base failure was masked (argparse rejected `review`/`merge`), so ticket review missed it.
-- Fix: `f"T{n:03d}"` at those 3 lines; re-run base validation -> append a new TEST SHA/TESTS pair (keep cc402a9 pair); then ready, /build T029 (verify -> break -> ship).
-- Next: `/ticket T029`.
-- Next by backlog after T029: T057, T055, T051.
-- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- T029 done on feat/T029-roadmap-review, shipping via PR: tools/backlog.py `review` (ALIKE groups of planned rows by shared `(from T<id>)` or file path) and `merge <survivor> <id>... --goal` (rows -> dropped "; merged into T<nnn>", refusals leave file byte-identical, never renumbers); /roadmap Revising step runs them via ${CLAUDE_PLUGIN_ROOT}.
+- Tests: features/test_T029_roadmap_review.py, TEST SHA 68db704 (cc402a9 had T14 fixture bug, superseded); features 172 OK, tests/ 72 OK; ruff clean. Fix round 1: skill used repo-relative tools/ path. Breaker: 13/14 held, no BREAK.
+- Lesson: when base fails on "unknown subcommand", also eyeball fixtures; that failure masks fixture bugs.
+- Next by backlog: T057, T055, T051.
+- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
-- Gotchas: ruff not on PATH, use `uvx ruff check features/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless.
+- Next: `/clear`, then `/ticket`.
+- Gotchas: ruff not on PATH, use `uvx ruff check features/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless; REFUSED on appended TEST SHA pairs keeps local: expected.
 
 <!-- BOARD:START -->
 Board: 33/33 tickets done, 154/154 scenarios passing.
