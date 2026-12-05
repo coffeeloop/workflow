@@ -10,10 +10,9 @@
 - Gotchas: acceptance tests in features/ sit outside the harness `test` verb; verifier runs them directly. Locked tests: don't add `# noqa` for rules not enabled (RUF100). ruff only via `uvx ruff`. /roadmap and /ticket are user-typed only. Hardlink tests need the outside dir on the repo's filesystem (mkdtemp(dir=root.parent)).
 
 <!-- BOARD:START -->
-Board: 10/11 tickets done, 49/52 scenarios passing.
+Board: 11/11 tickets done, 52/52 scenarios passing.
 
-- **ready**: T012
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T022
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T022
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->

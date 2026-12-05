@@ -1,7 +1,7 @@
 ---
 id: T012
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # TESTS: lines are parsed into the set of files the lock hook protects
@@ -81,3 +81,21 @@ Off-plan edits: tests/test_hooks.py (test_ready_ok_and_session_mapped used a fak
 Least sure about:
 - tools/wflib.py:133 `_split_paths` regex split with backticks; unbalanced-backtick handling.
 - hooks/post_tool.py:116 gate skips existence check only when `NOT RUN` appears anywhere in base validation.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+GUARD: 0 fail, 0 warn
+CHANGED: agents/base-validator.md hooks/post_tool.py tools/wflib.py
+RUN test: pass
+RUN lint: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+typecheck/e2e: no verb configured. checks.*: all empty, skipped.
+SECURITY (risk: input): git invoked with list args, no shell; path used as `<sha>:<path>` rev spec, cannot parse as an option. No issues.
+
+## Review
+- tools/wflib.py:133 - `_split_paths` decides which files the lock protects (risk: input); stray-backtick stripping per A2
+- hooks/post_tool.py:113 - per A4, `NOT RUN` anywhere in Base validation exempts the existence check (matches the other gate checks) -> T024
+- tools/wflib.py:146 - `missing_at_sha` spawns one git process per TESTS path on every ready edit
+- tests/test_hooks.py:190 - off-plan: existing ready test now commits a real file/SHA because the new gate rejects fake SHAs
