@@ -5,7 +5,7 @@ argument-hint: "[short description of the change]"
 ---
 # /ship $ARGUMENTS
 
-The user is a solo developer and new to git. Running /ship is their approval to merge into main. So is approving a ticket in /ticket when the harness has `auto_ship: true`: the /build pipeline then calls /ship after verify passes. Explain results in plain words, not git jargon. At any error you don't fully understand (merge conflict, rejected push, failing check): stop, say what happened in one or two sentences, and suggest the fix. Never force-push, never `reset --hard`, never skip checks.
+The user is a solo developer and new to git. Running /ship is their approval to merge into main. So is running /ticket when the harness has `auto_ship: true`: the /build pipeline then calls /ship after verify passes. Explain results in plain words, not git jargon. At any error you don't fully understand (merge conflict, rejected push, failing check): stop, say what happened in one or two sentences, and suggest the fix. Never force-push, never `reset --hard`, never skip checks.
 
 1. **Where are we**: `git status -sb`, `git remote -v`, `gh auth status`.
    - No `origin`: ask once whether to create a private GitHub repo (`gh repo create <dir name> --private --source . --push`), then run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/ghproject.py --init` if `docs/tickets/` exists (sets up the GitHub Project board), then continue.

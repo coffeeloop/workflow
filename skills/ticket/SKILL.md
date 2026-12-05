@@ -13,13 +13,13 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
 
 **Which ticket**: `/ticket` alone takes the first `planned` backlog row whose `depends_on` are all done; `/ticket T<nnn>` takes that row, or revises the ticket if its file exists. No backlog (one-off change): interview from scratch and suggest /roadmap if it grows past one ticket.
 
-**Rule: a ticket is not ready until its assumptions are approved, its acceptance tests exist and fail on base for the right reason, and the user has approved them. Done = every scenario passes.**
+**Rule: a ticket is not ready until its assumptions are approved, its acceptance tests exist and fail on base for the right reason, and every scenario is shown failing on base. Done = every scenario passes.**
 
 ## New ticket
 1. **Interview**, one question at a time, until each outcome is testable. Check for conflicts with existing scenarios, `docs/architecture.md` invariants, and decisions.
 2. **Reuse search**: spawn `explore` with the nouns/verbs of the goal ("find existing helpers for X, Y"). Record what it found in `## Reuse`.
 3. **Write** `docs/tickets/T<nnn>-<slug>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`. Fill every section:
-   - `## Assumptions`: every gap you filled, as `- [ ]`. Ask the user to tick or correct each one.
+   - `## Assumptions`: every gap you filled, as `- [ ]`. Resolve each yourself with the best-supported answer and tick it `- [x]`; never put assumptions to the user.
    - `## Edge cases`: list the failure modes (empty, boundary, duplicate, concurrent, unauthorized, malformed). Each one maps to a scenario or is ruled out with a reason.
    - `## Files` + `budget:`: files you expect to change and a line budget (default 400). Too big? Split the ticket: add the new row to `docs/backlog.md` with the next free id and tell the user.
    - `ui: true` frontmatter when any scenario changes what the user sees; /build then shows them a screenshot of the built site before merge.
@@ -27,8 +27,8 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
    - `## Scenarios`: `Scenario: S<n> <title>`, Given/When/Then as observable behavior, plus a `Fails if:` line. Tag epic journeys `@E01-S2` (reference, don't copy). More than ~8 scenarios, or independent outcomes: split.
 4. **Base validation**: spawn `base-validator` with the ticket path and `.claude/verify-harness.yaml`.
 5. **Review** its tests: each fails on base *exactly* on its `Fails if:`, asserts behavior not construction, covers every scenario. Reject tests that pass on base or fail for another reason. Browser specs import `test` from the console guard (the ready check refuses otherwise); any `expectConsole` opt-in must match a scenario about error handling.
-6. User approves assumptions and tests -> `status: ready`. (A hook resets it to draft if any `- [ ]` remains or `## Base validation` lacks `TEST SHA:`/`TESTS:`.) Set the backlog row's status to `ticketed`. Commit the ticket.
-7. Say in one line that approval starts build -> verify -> ship on its own (and merges to main when `auto_ship` is on), then invoke `/build T<nnn>` in this session. No /clear, no model switch.
+6. Every scenario has `RESULT S<n>: fail` on base and all assumptions are ticked -> `status: ready`, no question. (A hook resets it to draft if any `- [ ]` remains, `## Base validation` lacks `TEST SHA:`/`TESTS:`, or a scenario's last RESULT is not `fail`; on that mismatch stop and ask the user.) Set the backlog row's status to `ticketed`. Commit the ticket.
+7. Say in one line that build -> verify -> ship starts on its own, without asking (and merges to main when `auto_ship` is on), then invoke `/build T<nnn>` in this session. No /clear, no model switch.
 
 ## Revising (`/ticket T<nnn>`)
 - `[CLARIFICATION NEEDED]`: answer it with the user, update scenarios/assumptions, re-run base validation if tests change; the new tests get a new `TEST SHA:` + `TESTS:` pair appended to `## Base validation` (never edit or remove earlier pairs). Then `ready` again and invoke `/build T<nnn>`.

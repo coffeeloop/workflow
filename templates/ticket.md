@@ -13,7 +13,7 @@ risk: []          # any of: auth, input, io, serialization, crypto, migration. N
 - 
 
 ## Assumptions
-Every gap you filled. The user ticks each box; `ready` is refused while any `- [ ]` remains.
+Every gap you filled. Tick each box yourself once resolved; `ready` is refused while any `- [ ]` remains.
 - [ ] A1 
 
 ## Edge cases

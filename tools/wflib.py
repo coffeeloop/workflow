@@ -72,6 +72,13 @@ def sections(body):
     return out
 
 
+def base_not_failing(body):
+    """Scenario ids whose last RESULT in ## Base validation is not `fail` (or that have none)."""
+    last = {m.group(1): m.group(2).lower() for m in RES.finditer(sections(body).get("base validation", ""))}
+    ids = [m.group(1) for ln in sections(body).get("scenarios", "").splitlines() if (m := SC.match(ln))]
+    return [i for i in dict.fromkeys(ids) if last.get(i) != "fail"]
+
+
 def set_field(path, key, value):
     p = Path(path)
     text = p.read_text()

@@ -1,7 +1,7 @@
 ---
 id: T030
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: []
@@ -88,3 +88,8 @@ RESULT S1: fail   (base; expected: block message contains "ask the user"/"approv
 RESULT S2: fail   (base; expected: tickets stay ready, hook does not block)
 RESULT S3: fail   (base; expected: tickets stay ready, hook does not block)
 RESULT S4: fail   (base; expected: listed phrases found, e.g. skills/ticket/SKILL.md "Ask the user to tick or correct each one")
+
+## Build notes
+Least sure about:
+- tools/wflib.py:base_not_failing: scenario ids come from the `## Scenarios` section only; last RESULT per id in `## Base validation` wins.
+- hooks/post_tool.py track_ticket: mismatch message branch (`bad`) vs tick-yourself message.
