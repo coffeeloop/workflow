@@ -1,7 +1,7 @@
 ---
 id: T007
 epic: E00
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [input]     # frontmatter status decides the design gate and which tickets lock tests
@@ -68,3 +68,11 @@ Scenario: S4 set_field keeps the trailing comment
   When wf.set_field(path, "status", "approved") runs
   Then the line reads `status: approved     # draft | approved` and wf.read() returns status "approved"
   Fails if: the comment is dropped or the value read back is not exactly "approved"
+
+## Base validation
+TEST SHA: f82c8d4
+TESTS: features/test_T007_frontmatter_comments.py
+RESULT S1: fail   (base; expected: hook denies with "No approved design yet")
+RESULT S2: fail   (base; expected: risk holds comment text)
+RESULT S3: fail   (base; expected: value still holds the comment)
+RESULT S4: fail   (base; expected: comment dropped)
