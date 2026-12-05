@@ -156,7 +156,7 @@ class PullById(Base):
         return self.calls(), r
 
     def test_s1_suffix_id_pulls_only_that_ticket(self):
-        calls, _ = self.pull(str(self.root), "--pull", "T001a")
+        calls, r = self.pull(str(self.root), "--pull", "T001a")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.views(calls), {self.n1}, calls)
 
@@ -181,7 +181,7 @@ class PullById(Base):
 
     def test_s4_unknown_id_pulls_nothing(self):
         before = (self.p1.read_bytes(), self.p2.read_bytes())
-        calls, _ = self.pull(str(self.root), "--pull", "T999a")
+        calls, r = self.pull(str(self.root), "--pull", "T999a")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(calls, [])
         self.assertEqual((self.p1.read_bytes(), self.p2.read_bytes()), before)
