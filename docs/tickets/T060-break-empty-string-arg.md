@@ -1,7 +1,7 @@
 ---
 id: T060
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -62,3 +62,20 @@ RESULT S2: fail   (base; expected: either exits 0 or calls gh; observed: `""` an
 ## Build notes
 Least sure about:
 - tools/ghproject.py:351 blank check runs before dir/id split, so it also rejects blanks with --init/sync.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RUN test: pass (72 tests, tests/)
+features suite: 193 tests OK
+lint (uvx ruff check features/ tools/): All checks passed
+SMOKE: not configured (exit 2, fine)
+checks.*: all empty in harness, skipped
+Security (risk: input): blank-arg check at tools/ghproject.py:351 rejects before use; no issues. NOTE: none.
+BREAK zero-width space arg: `--pull $'​'` -> refused as blank vs actual silent exit 0 (str.strip() keeps U+200B) -> T064
+
+## Review
+- tools/ghproject.py:351 - blank check uses str.strip(): covers ASCII and Unicode whitespace (NBSP, tab, newline held under breaker), not zero-width chars (T064)
+- tools/ghproject.py:350 - check runs only on non-flag args; `--active ''`-style blanks pass through as a separate positional and are caught (breaker held)
