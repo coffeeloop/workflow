@@ -31,7 +31,7 @@ def read(path):
         for line in m.group(1).splitlines():
             if ":" in line:
                 k, v = line.split(":", 1)
-                v = v.strip()
+                v = _strip_comment(v.strip())
                 if v.startswith("["):
                     v = [x.strip() for x in v.strip("[]").split(",") if x.strip()]
                 meta[k.strip()] = v
@@ -59,7 +59,7 @@ def set_field(path, key, value):
         return
     fm = m.group(1)
     if re.search(rf"^{re.escape(key)}:", fm, re.MULTILINE):
-        fm = re.sub(rf"^{re.escape(key)}:.*$", f"{key}: {value}", fm, flags=re.MULTILINE)
+        fm = re.sub(rf"^{re.escape(key)}:.*$", lambda m: f"{key}: {value}{m.group(0)[len(_strip_comment(m.group(0))):]}", fm, flags=re.MULTILINE)
     else:
         fm += f"\n{key}: {value}"
     p.write_text(f"---\n{fm}\n---\n{text[m.end():]}")

@@ -6,7 +6,8 @@
 - Gotchas: no recorded "user accepts finding" override the gate reads (consider a ticket). `wflib.read()` keeps inline `# comments` in frontmatter (T007). /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
-Board: 1/1 tickets done, 8/8 scenarios passing.
+Board: 1/2 tickets done, 8/12 scenarios passing.
 
+- **ready**: T007
 - **done**: T001
 <!-- BOARD:END -->

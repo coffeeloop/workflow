@@ -76,3 +76,7 @@ RESULT S1: fail   (base; expected: hook denies with "No approved design yet")
 RESULT S2: fail   (base; expected: risk holds comment text)
 RESULT S3: fail   (base; expected: value still holds the comment)
 RESULT S4: fail   (base; expected: comment dropped)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:55 set_field re-appends the old trailing comment via _strip_comment on the whole line; check a key with a quoted value containing " #".
