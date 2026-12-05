@@ -14,7 +14,7 @@ STATUSES = ["draft", "ready", "building", "verifying", "done", "stuck"]
 LOCKED = {"building", "verifying", "stuck"}  # acceptance tests are read-only in these
 FM = re.compile(r"\A---\n(.*?)\n---\n?", re.DOTALL)
 SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+([A-Za-z0-9_.@-]+)[:\s]*(.*)$")
-RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.IGNORECASE)
+RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.IGNORECASE | re.MULTILINE)
 TESTS = re.compile(r"^\s*TESTS?:\s*(.+)$", re.MULTILINE)
 TEST_SHA = re.compile(r"^\s*TEST SHA:\s*([0-9a-f]{7,40})", re.MULTILINE | re.IGNORECASE)
 BLOCKED = re.compile(r"\[BLOCKED\]\s+fp=([0-9a-f]+)")

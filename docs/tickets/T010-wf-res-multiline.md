@@ -1,7 +1,7 @@
 ---
 id: T010
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # the done gate parses ## Verify text to decide whether a ticket may ship
@@ -64,3 +64,7 @@ TEST SHA: 560add86c2d4972baf9fb8891e32825a999b0abe
 TESTS: features/test_T010_wf_res_multiline.py
 RESULT S1: fail   (base; expected: gate.py reports "latest ## Verify has no RESULT lines"; observed: exactly that REASON)
 RESULT S2: fail   (base; expected: gate.py exits 0 or omits the S2 or S3 line; observed: exit 1 but only S3 reported (via the unchecked-line rule), "RESULT S2: fail" omitted)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:17 `^\s*` under MULTILINE can match across blank lines; harmless for findall since RESULT still must start a line.
