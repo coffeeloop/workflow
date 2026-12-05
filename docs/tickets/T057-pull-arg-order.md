@@ -1,7 +1,7 @@
 ---
 id: T057
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -80,3 +80,23 @@ RESULT S4: fail   (base; expected: exits 0 silently instead of exit 2 with ERROR
 ## Build notes
 Least sure about:
 - tools/ghproject.py:349 main(): ids that equal an existing dir name in cwd are treated as root (A1).
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+GUARD: 0 fail, 0 warn
+RUN test: pass (72 tests, tests/)
+features: 176 tests OK (unittest discover -s features)
+lint: uvx ruff check . -> All checks passed
+SMOKE: not configured (exit fine)
+checks.*: all empty, skipped
+Security (risk: input): no concrete issue; args classified by Path.is_dir, ambiguity refused before any gh call.
+BREAK empty-string arg: `--pull ""` is taken as root (Path("").is_dir() is True) and pulls every ticket -> T060
+BREAK `--pull=T001` equals form dropped as an unknown flag, plain sync runs (pre-existing) -> T061
+
+## Review
+- tools/ghproject.py:351 - risk input: args sorted by Path.is_dir(); "" counts as a dir (-> T060)
+- tools/ghproject.py:354 - new exit-2 refusal; callers gate.py:124 and session_start.py pass `<root> --pull [<id>|--active]`, both still one dir + at most one id
+- tools/ghproject.py:360 - `--pull=<id>` form still falls through to sync (-> T061)
