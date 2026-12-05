@@ -1,7 +1,7 @@
 ---
 id: T055
 epic: -
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [io, input]
@@ -73,3 +73,11 @@ Scenario: S4 /autorun relays the new reasons with a next step
   When reading its relay step
   Then it maps `no claude binary` to putting `claude` on PATH and `unmet deps` to fixing `Depends on` in docs/backlog.md
   Fails if: either reason has no next step in the skill
+
+## Base validation
+TEST SHA: 10d3acf09eaa4690ee78974f270517718f1244ba
+TESTS: features/test_T055_autorun_clean_stops.py
+RESULT S1: fail   (base; traceback FileNotFoundError / PermissionError, no STOP T101 line; expected: traceback printed / STOP missing)
+RESULT S2: fail   (base; printed `STOP: no planned rows`, exit 0; expected: output says no planned rows)
+RESULT S3: fail   (base; `STOP: no planned rows` after SHIPPED T301 instead of unmet deps; the zero-planned-rows half passes on base as a regression guard; expected: run ends no planned rows)
+RESULT S4: fail   (base; skill has no `no claude binary` next step; expected: reason has no next step)
