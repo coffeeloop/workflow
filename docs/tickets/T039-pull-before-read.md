@@ -1,7 +1,7 @@
 ---
 id: T039
 epic: -
-status: draft
+status: ready
 depends_on: [T038, T041, T042]
 ui: false
 risk: [io]
@@ -94,3 +94,13 @@ Scenario: S6 /build and /ticket pull the ticket before reading it
   When their text is read
   Then build step 1 (Start) contains `tools/ghproject.py . --pull $ARGUMENTS` before its status checks, and the ticket skill's Revising section contains `tools/ghproject.py . --pull T<nnn>`
   Fails if: either skill reads the ticket without pulling it first
+
+## Base validation
+TEST SHA: 79fb15a
+TESTS: features/test_T039_pull_before_read.py
+RESULT S1: fail   (base; expected: no pull runs at session start, done tickets are pulled, or the pull lines are missing from the context)
+RESULT S2: fail   (base; expected: the hook exits non-zero, drops STATUS.md, changes a file, or gives no WARN line)
+RESULT S3: fail   (base; expected: the gate reads the stale local file, pulls other tickets, or prints the pull lines after the verdict)
+RESULT S4: fail   (base; expected: the offline run exits 0, its REASON lines differ from the no-board run, or no WARN is printed)
+RESULT S5: fail   (base; expected: gh is called, the board repo prints no WARN, or the board-less repo prints anything)
+RESULT S6: fail   (base; expected: either skill reads the ticket without pulling it first)
