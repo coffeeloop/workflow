@@ -215,8 +215,8 @@ def merge_ticket(tid, local, remote, base):
         return m.group(0) if m else None
 
     out = {}
-    for k in R:
-        l, r = L.get(k), R[k]
+    for k, r in R.items():
+        l = L.get(k)
         b = B.get(k) if B is not None else None
         if l is None:
             out[k] = None if (b is not None and r == b) else r  # removed locally, untouched on GitHub
@@ -229,7 +229,7 @@ def merge_ticket(tid, local, remote, base):
                 if ls and rs and rs != ls and rs != status(b):
                     print(f"REFUSED {tid}: status is set by the pipeline, kept {ls[7:].strip()}")
                 if ls:
-                    out[k] = STATUS.sub(lambda _: ls, r, count=1)
+                    out[k] = STATUS.sub(lambda _, ls=ls: ls, r, count=1)
             elif k[0].lower().startswith("base validation") and pairs(r) != pairs(l):
                 print(f"REFUSED {tid}: ## Base validation TEST SHA/TESTS pairs are append-only, kept local")
                 out[k] = l
