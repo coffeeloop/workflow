@@ -1,7 +1,7 @@
 ---
 id: T040
 epic: E00
-status: verifying
+status: done
 depends_on: [T039]
 ui: false
 risk: []
@@ -86,3 +86,25 @@ RESULT S5: fail   (base; old phrases remain in README and tools/ghproject.py; ex
 Least sure about:
 - README.md:472-474 wording of the refused-fields sentence (matches --pull docstring behavior)
 - CLAUDE.md:6-7 split of tickets from the Source of truth list
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+GUARD: 0 fail, 0 warn
+CHANGED: CLAUDE.md README.md tools/ghproject.py
+RUN test: pass
+RUN lint: pass
+typecheck/e2e: not configured
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Acceptance: python3 -m unittest discover -s features -p "test_T040*.py": 5 tests OK
+Checks: none configured. Security: risk empty, skipped.
+BREAK stale shipped text: tools/ghproject.py:94-95 fallback issue body still says "edits on this issue's board card are overwritten" -> T050
+
+## Review
+- tools/ghproject.py:94 - fallback issue body still states the old overwrite rule; runtime text, not covered by S5 -> T050
+- CLAUDE.md:6 - shipped global agreement (symlinked as ~/.claude/CLAUDE.md); tickets split out of the Source of truth list, read on every request
+- README.md:472 - refused-fields wording must match ghproject.py --pull behavior (builder least sure)
+- docs/decisions/0004-github-issue-record.md:2 - status flipped to accepted; check who/date

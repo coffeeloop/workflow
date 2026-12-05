@@ -8,9 +8,9 @@
 - Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests with `python3 -m unittest discover -s features -p "test_*.py"`. /roadmap and /ticket are user-typed only. Builder's shell may lack ruff; verifier catches lint.
 
 <!-- BOARD:START -->
-Board: 19/19 tickets done, 95/95 scenarios passing.
+Board: 20/20 tickets done, 100/100 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T039, T041, T042
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T022, T030 ⚠, T037, T038, T039, T040, T041, T042
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-05 07:56 -->
