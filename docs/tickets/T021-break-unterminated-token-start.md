@@ -1,7 +1,7 @@
 ---
 id: T021
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -77,3 +77,23 @@ RESULT S4: fail   (base; expected: note still holds `# 5"x`)
 ## Build notes
 Least sure about:
 - tools/wflib.py:348 `_closes`/`_strip_comment`: closer rule now also applies inside an open span (`'a'b'` style edge cases).
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+GUARD: 0 fail, 1 warn
+WARN .claude/github-project.json: not in ## Files
+RUN test: pass
+RUN lint: pass
+(features: python3 -m unittest discover -s features -p "test_*.py": 106 tests OK)
+SMOKE: not configured (exit 2 acceptable)
+Checks: none configured (sast/boundaries/dupes/mutate empty)
+Security (risk: input): tools/wflib.py:348-362 diff is pure string scanning, no eval/shell/path/regex backtracking; no issues.
+BREAKER: HELD 14 probes, no BREAK
+
+## Review
+- tools/wflib.py:357 `_strip_comment` - in-span closer now also needs `_closes`; a quoted value like `'a'b'` keeps the span open past `a'b` (builder's least-sure spot; breaker probed in-word quotes, held)
+- tools/wflib.py:359 opener scan `any(... range(i + 1, len(line)))` - O(n) per token-start quote; a 100k-char line ran fine in breaker probes
+- .claude/github-project.json:217 - off-plan WARN: T051 board mapping written by render_status.py, bookkeeping only
