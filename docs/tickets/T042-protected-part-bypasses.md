@@ -1,7 +1,7 @@
 ---
 id: T042
 epic: -
-status: building
+status: done
 depends_on: []
 ui: false
 risk: [serialization, io]
@@ -130,8 +130,27 @@ BREAK S4 section deleted on GitHub (remote has no protected unit, local has one)
 
 fix round 1: BREAK -> T047 is a bug this ticket adds in S4's path (frontmatter displaced); fixing here
 
+## Verify 2026-12-05 (round 2)
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RUN test: pass (72 tests); RUN lint: pass; typecheck/e2e not configured
+features/test_T042, T038, T041 via unittest: 18 tests OK
+SMOKE: not configured
+checks.*: all empty, skipped
+Repro (local with Base validation, remote without): merge_ticket output starts with `---`, keeps section, prints REFUSED append-only line.
+Security (risk serialization, io): no concrete issue in diff; no deserialization or path handling added.
+BREAK frontmatter moved under a heading on GitHub: remote moves `## Base validation` above the `---` frontmatter -> merged text starts with the heading, status no longer in frontmatter position -> T048
+
 ## Review
-- tools/ghproject.py:264 - `first` defaults to None, which is also the preamble key: deleting Base validation on GitHub puts it before the frontmatter (BREAK -> T047); S4 test doesn't assert order
-- tools/ghproject.py:272 - `out = new if first else {...}` fallback is unreachable for the no-remote-section case; same root cause
+- tools/ghproject.py:264 - protected-part placement: fix round 1 replaced a None sentinel that collided with the preamble key; no acceptance test asserts section order (S4 checks presence only)
+- tools/ghproject.py:272 - fallback when the remote has no protected unit: local section appended after remote units (A2)
 - tools/ghproject.py:219 - `keep_status` insertion position when remote has no status line (builder: least sure)
 - tools/ghproject.py:209 - `protected()` must match wflib.sections normalization (date strip, lower) or hooks and merge disagree
+- remote unit order is trusted: frontmatter moved under a heading on GitHub stays displaced -> T048
