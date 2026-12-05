@@ -1,7 +1,7 @@
 ---
 id: T029
 epic: -
-status: verifying
+status: building
 depends_on: []
 ui: false
 risk: [input]
@@ -118,3 +118,21 @@ Answered 2026-12-05: the test is wrong, not the tool. Backlog ids are `T<nnn>` (
 Least sure about:
 - tools/backlog.py (review/merge): row-id parsing only accepts T<nnn>; 2-digit ids ignored by design.
 - skills/roadmap Revising section: wording must keep naming backlog.py review and merge (S6).
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+GUARD: 0 fail, 0 warn
+CHANGED: skills/roadmap/SKILL.md tools/backlog.py
+RUN test: pass (tests/ 72 ok; full log .claude/workflow-state/logs/T029-test.log)
+RUN lint: pass
+Acceptance features.test_T029_roadmap_review: 8 ok; full features discover: 172 ok
+SMOKE: not configured (exit 2)
+Checks: sast/boundaries/dupes/mutate not configured, skipped
+Security (risk: input): no issue; CLI reads only <root>/docs/backlog.md, ids matched by ^T\d{3,}$, no shell/eval/deserialization.
+BREAKER: 13/14 probes held, no BREAK lines; OUT: --goal value starting with "--" rejected by argparse (cosmetic)
+fix round 1: skills/roadmap/SKILL.md:37 calls `python3 tools/backlog.py`; docs/architecture.md invariant requires `python3 ${CLAUDE_PLUGIN_ROOT}/tools/backlog.py` (repo-relative path does not exist in user projects)
