@@ -1,7 +1,7 @@
 ---
 id: T054
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io, input]
@@ -118,3 +118,7 @@ RESULT S5: fail   (base; tools/autorun.py missing; expected: permission mode/bud
 RESULT S6: fail   (base; tools/autorun.py missing; expected: no --max cap / bad value not refused with argparse error)
 RESULT S7: fail   (base; tools/autorun.py missing; expected: no dirty-tree stop)
 RESULT S8: fail   (base; skills/autorun/SKILL.md missing; expected: command missing, skills lack WF_AUTORUN rule)
+
+## Build notes
+Least sure about:
+- tools/autorun.py:finish exit-code expression (0 only for clean stops); tools/autorun.py:not_shipped_reason marker search scans whole ticket text

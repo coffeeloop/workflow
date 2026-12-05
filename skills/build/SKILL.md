@@ -9,6 +9,8 @@ You orchestrate; the agents do the work in their own fresh context. Don't read s
 
 Each status change is mirrored on the repo's GitHub Project the next time `render_status.py` runs. Run it after each step below so the board shows the card moving.
 
+**Headless (`WF_AUTORUN=1` set)**: no one to ask. Any question you would ask the user (an interview question, the `ui_review` look, a confirmation) becomes `[CLARIFICATION NEEDED] <question>` appended to the ticket; commit it and stop the session.
+
 1. **Start**: first run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/ghproject.py . --pull $ARGUMENTS` (a `WARN` line: tell the user in one line, go on with the local copy), then refuse on `draft` (-> `/ticket $ARGUMENTS`), on `stuck` (only the user clears it), or if a `depends_on` ticket isn't `done`. On `main`: `git switch -c feat/<ticket file stem>`. Resume by status: `ready`/`building` -> 2, `verifying` -> 3, `done` -> 6.
 2. **Build**: spawn `builder` with the ticket path, `${CLAUDE_PLUGIN_ROOT}/skills/build/security.md`, and on a retry the failure lines from step 5. On anything but `BUILD ... done` go to 7.
 3. **Verify**: spawn `verifier` with the ticket path and three commands: guard `python3 ${CLAUDE_PLUGIN_ROOT}/tools/guard_diff.py <ticket path>`, run_verb `python3 ${CLAUDE_PLUGIN_ROOT}/tools/run_verb.py`, smoke `python3 ${CLAUDE_PLUGIN_ROOT}/tools/smoke.py --ticket <id>`. `fail` -> 5 with its failure lines, `clarification` -> 7.
