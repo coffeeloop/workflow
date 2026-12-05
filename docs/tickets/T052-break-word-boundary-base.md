@@ -37,7 +37,7 @@ budget: 15
 ## Reuse
 - tools/wflib.py:81 `dry_run()` -> keep; only the `DRY_RUN` pattern changes
 - hooks/post_tool.py:37 lock_entries and :111 ready check -> unchanged callers
-- features/test_T024_*.py (dry-run tests from T024) -> follow its fixture pattern
+- features/test_T024_not_run_match.py (dry-run tests from T024) -> follow its fixture pattern
 
 ## Dependencies
 none
