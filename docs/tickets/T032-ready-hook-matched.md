@@ -1,7 +1,7 @@
 ---
 id: T032
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -81,3 +81,8 @@ RESULT S1: fail   (base; quoted `- [ ]` resets the ticket to draft)
 RESULT S2: fail   (base; "Outline" reported as scenario not failing and listed by parse())
 RESULT S3: fail   (base; bulleted RESULT ignored: ticket reset, parse() reports not run)
 RESULT S4: fail   (base; "failed to run" counts as fail, ticket stays ready)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:16 negative lookahead `(?!(?i:outline)\b)` would also skip a scenario with id "Outline"; acceptable.
+- tools/wflib.py:17 RES `(?![\w-])` suffix rule per A4.

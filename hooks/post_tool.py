@@ -106,7 +106,7 @@ def track_ticket(inp, root):
         return
     secs = wf.sections(body)
     problems = []
-    if "- [ ]" in secs.get("assumptions", ""):
+    if re.search(r"^\s*[-*] \[ \]", secs.get("assumptions", ""), re.MULTILINE):
         problems.append("unticked `- [ ]` items in ## Assumptions")
     dry = wf.dry_run(body)
     if not (wf.test_sha(body) or dry):

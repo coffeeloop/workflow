@@ -13,8 +13,8 @@ from pathlib import Path
 STATUSES = ["draft", "ready", "building", "verifying", "done", "stuck"]
 LOCKED = {"building", "verifying", "stuck"}  # acceptance tests are read-only in these
 FM = re.compile(r"\A---\n(.*?)\n---\n?", re.DOTALL)
-SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+([A-Za-z0-9_.@-]+)[:\s]*(.*)$")
-RES = re.compile(r"^\s*RESULT\s+(\S+?):\s*(pass|fail|not run)", re.IGNORECASE | re.MULTILINE)
+SC = re.compile(r"^\s*(?:#+\s*)?(?:Scenario:?|SCENARIO)\s+(?!(?i:outline)\b)([A-Za-z0-9_.@-]+)[:\s]*(.*)$")
+RES = re.compile(r"^\s*(?:[-*]\s+)?RESULT\s+(\S+?):\s*(pass|fail|not run)(?![\w-])", re.IGNORECASE | re.MULTILINE)
 TESTS = re.compile(r"^\s*TESTS?:\s*(.+)$", re.MULTILINE)
 TEST_SHA = re.compile(r"^\s*TEST SHA:\s*([0-9a-f]{7,40})", re.MULTILINE | re.IGNORECASE)
 DRY_RUN = re.compile(r"^\s*BASE\s+\S+:\s*NOT RUN", re.MULTILINE | re.IGNORECASE)
