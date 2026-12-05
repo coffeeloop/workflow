@@ -1,12 +1,12 @@
 # Status
 ## Resume note
-- T030 done, shipping via PR on feat/T030-auto-approve-assumptions. /ticket no longer asks for approval: Claude ticks its own assumptions; the ready hook (hooks/post_tool.py track_ticket, wflib.base_not_failing) resets to draft unless every scenario's last base RESULT is `fail`, and only that mismatch says "stop and ask the user". Decision 0003.
-- Fix round 1: lint RUF012 in the locked T030 test; revised under a 2nd TEST SHA (tuples), re-checked failing on base.
-- Breaker -> T033 (case-sensitive ticket-wide "NOT RUN" skips RESULT check), T034 (`Scenario Outline` parsed as id), T035 (bulleted RESULT), T036 (`failed...` counts as fail). T032: "- [ ]" matched anywhere in ## Assumptions, even inside backticks.
-- After install: update the user's ~/.claude/CLAUDE.md (still says ticket approval = merge approval) and the workflow-map artifact (memory).
-- Branch archive/T002-test-lock-precision-v1 (local only) can be deleted: ask the user first.
+- T037 done on feat/T037-issue-full-body, shipping via PR: ghproject sync now pushes each ticket file's exact text (read_bytes, CRLF kept) as its issue body between `<!-- workflow:ticket:start -->\n` and `\n<!-- workflow:ticket:end -->`, plus a one-line note; rows without a ticket file keep goal+link; bodies over 65536 chars fall back with `WARN T<nnn>: ticket too large for issue body (<n> chars)`. Decision 0004.
+- Base validation: S2 (pure regression guard, passed on base) merged into S1; second TEST SHA pair c345c19.
+- Breaker: no BREAK lines. Review notes: WARN repeats every sync while oversized; non-UTF-8 ticket crashes in wf.read() (pre-existing).
+- Next ticket: T038 (issue pull, depends on T037). T038 must parse the T037 markers exactly.
+- Still open: update ~/.claude/CLAUDE.md (says ticket approval = merge approval) and the workflow-map artifact; local branch archive/T002-test-lock-precision-v1 can be deleted (ask the user).
 - Next: `/clear`, then `/ticket`.
-- Gotchas: list `## Files` one path per line (guard warns on comma lists). Acceptance tests in features/ are linted by ruff (via `uvx ruff`); use tuples/ClassVar for class constants. /roadmap and /ticket are user-typed only.
+- Gotchas: list `## Files` one path per line. Acceptance tests in features/ are linted by ruff; harness `test` verb only discovers tests/, so run features/ tests directly. /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
 Board: 15/15 tickets done, 71/71 scenarios passing.
