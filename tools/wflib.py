@@ -298,11 +298,12 @@ def _scalar(v):
 
 
 def _strip_comment(line):
+    """Drop a trailing `# comment`. A quote opens a span only at a token start and only if it closes on the line."""
     out, q = [], None
     for i, ch in enumerate(line):
         if q:
             q = None if ch == q else q
-        elif ch in "'\"":
+        elif ch in "'\"" and (i == 0 or line[i - 1] in " \t[{,") and ch in line[i + 1:]:
             q = ch
         elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
             break

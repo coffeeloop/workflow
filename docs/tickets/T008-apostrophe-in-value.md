@@ -1,7 +1,7 @@
 ---
 id: T008
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # frontmatter and verify-harness.yaml parsing decide gates and locked tests
@@ -90,3 +90,7 @@ RESULT S2: fail   (base; expected: last item holds `ok]   # c`)
 RESULT S3: fail   (base; expected: comment dropped by set_field)
 RESULT S4: fail   (base; expected: note still holds `# c`; quoted assertion not reached, passes on base alone)
 RESULT S5: fail   (base; expected: verbs.test still holds `# c`)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:300 `_strip_comment`: lookahead `ch in line[i+1:]` treats any later same-char as closing; `a: 'x' y' # c` edge unhandled (out of scope).
