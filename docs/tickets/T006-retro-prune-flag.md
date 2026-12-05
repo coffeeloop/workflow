@@ -1,7 +1,7 @@
 ---
 id: T006
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: []
@@ -112,3 +112,54 @@ Off-plan edits: none
 Least sure about:
 - tools/ledger.py `report()` window block: window start = min run ts of last N done tickets; no upper bound (future events count).
 - tools/ledger.py `count()`: refactored from inline loop; blocked logic kept as-is.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+GUARD: 0 fail, 1 warn
+WARN 188 changed lines in non-test files, budget 150
+CHANGED: agents/retro.md tools/ledger.py
+RUN test: pass (71 tests OK)
+RUN lint: fail
+FURB162 Unnecessary timezone replacement with zero offset --> tools/ledger.py:283:32
+UP017 [*] Use `datetime.UTC` alias --> tools/ledger.py:284:48
+SMOKE: not configured (exit 2, fine)
+Checks: sast/boundaries/dupes/mutate all empty in harness, skipped.
+Security: risk is empty, skipped.
+VERIFY T006: fail (lint errors on lines added by this ticket; fix: use datetime.UTC / fromisoformat handles Z on py3.11+)
+fix round 1
+
+## Verify 2026-12-05 (fix round 1)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+GUARD: 0 fail, 1 warn
+WARN 209 changed lines in non-test files, budget 150
+CHANGED: agents/retro.md tools/ledger.py
+RUN test: pass (71 tests OK)
+RUN lint: pass (All checks passed!)
+typecheck/e2e: not configured
+SMOKE: not configured (exit 2, fine)
+Checks: all empty, skipped. Security: risk empty, skipped.
+VERIFY T006: pass
+BREAK --window 0: `--window 0` -> error or ignored vs actual: exit 0, `done[-0:]` selects ALL done tickets, header "Last 0 tickets" -> T014
+BREAK --window -2: `--window -2` -> rejected vs actual: exit 0, nonsense window, no validation -> T015
+BREAK --window abc: `--window abc` -> clean error vs actual: ValueError traceback at ledger.py main() int() -> T016
+BREAK --window (no value): `ledger.py <root> --window` -> clean error vs actual: IndexError traceback -> T017
+BREAK --window=3: `--window=3` -> override (A4) vs actual: silently ignored, default 5 used -> T018
+
+## Review
+- tools/ledger.py:283 `instant()` - malformed event ts raises and crashes the whole report; edge cases promised all-time-only counting -> T019
+- tools/ledger.py:289-310 - window selection (latest run `end` orders tickets, earliest run `ts` starts window); builder's least-sure spot, no upper bound so future-dated events count
+- tools/ledger.py main() `--window` parsing - unvalidated int, see T014-T018
+- tools/ledger.py `count()` - refactor of the old counts loop; `blocked` max(...) quirk carried over unchanged
+- budget WARN 209 vs 150 - real code is 65 lines (tools/ledger.py +50/-14, agents/retro.md +1); guard counts features/ test as code -> T020
