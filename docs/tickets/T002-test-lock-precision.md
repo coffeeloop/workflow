@@ -1,7 +1,7 @@
 ---
 id: T002
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]     # parses ## Base validation; a parse slip lets an edited acceptance test pass guard_diff
@@ -85,3 +85,22 @@ Applied verified diff from archive/T002-test-lock-precision-v1 (guard_diff, wfli
 Least sure about:
 - tools/guard_diff.py:78 own-baseline hit logic for untracked files (ls-tree check)
 - tools/wflib.py test_baselines: TEST_SHA.match vs search on line start
+
+## Verify 2026-12-04
+RESULT S1: pass (features/test_T002_guard_baselines.py: 2 tests ok)
+RESULT S2: pass (3 tests ok)
+RESULT S3: pass (1 test ok)
+GUARD: 0 fail, 0 warn
+CHANGED: agents/base-validator.md skills/ticket/SKILL.md tools/guard_diff.py tools/wflib.py
+RUN test: pass (71 tests OK)
+RUN lint: pass
+SMOKE: not configured (exit 2)
+Checks: sast/boundaries/dupes/mutate not configured
+NOTE security: TEST SHA regex restricts to hex; git called with list args (no shell); ticket paths only used for read-only git/exists calls. No concrete issue.
+BREAKER: HELD 12 (no BREAK lines)
+
+## Review
+- tools/guard_diff.py:75 - own-baseline hit for untracked files uses ls-tree of that SHA; a path present at SHA but untracked now relies on own_changed instead (risk: input)
+- tools/wflib.py:122 - test_baselines line-by-line binding (A1); TEST_SHA is IGNORECASE while git output is lowercase, breaker probed uppercase SHA: held
+- tools/guard_diff.py:52 - unknown SHA returns early, skipping all other checks for that run (fail closed, exit 1)
+- tools/guard_diff.py:62 - test added after first SHA then deleted is synthesized as "D" (salvaged 7a4b1f9, no acceptance test; breaker probed: held)

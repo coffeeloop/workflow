@@ -6,7 +6,7 @@
 - Gotchas: guard_diff's budget counts docs/ churn (T010 warned 81 vs 30 for a 1-line fix; T005 fixes). Bullet-prefixed `- RESULT` lines are not matched by RES (breaker OUT, predates T010). Acceptance tests in features/ sit outside the `test` verb; verifier runs them directly. /roadmap and /ticket are user-typed only.
 
 <!-- BOARD:START -->
-Board: 3/3 tickets done, 14/14 scenarios passing.
+Board: 4/4 tickets done, 17/17 scenarios passing.
 
-- **done**: T001, T007, T010
+- **done**: T001, T002, T007, T010
 <!-- BOARD:END -->
