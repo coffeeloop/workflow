@@ -1,7 +1,7 @@
 ---
 id: T023
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io]        # lock_restore unlinks and writes files after every Bash call; a symlinked parent redirects both
@@ -72,3 +72,7 @@ TEST SHA: 958904a
 TESTS: features/test_T023_in_repo_symlinked_parent.py
 RESULT S1: fail   (base; expected: src/test_x.py now holds the baseline)
 RESULT S2: fail   (base; expected: src/test_x.py is created holding the baseline)
+
+## Build notes
+Least sure about:
+- hooks/post_tool.py:69 resolve-failure path (symlink loop) is untested; relies on the except branch

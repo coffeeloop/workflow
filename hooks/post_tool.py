@@ -66,8 +66,15 @@ def lock_restore(inp, root):
                 msgs.append(f"{rel} is new inside the locked tests of {tid}; it is not part of the acceptance baseline.")
                 continue
             dest = Path(root) / rel
-            if wf.rel_to(Path(root).resolve(), dest.parent) is None:  # a symlinked parent leads outside the repo
-                msgs.append(f"{rel} ({tid}) differs from {sha} and could not be restored: its directory resolves outside the repo")
+            real_root = Path(root).resolve()
+            try:
+                real_parent = dest.parent.resolve()
+            except (OSError, RuntimeError):  # symlink loop
+                real_parent = None
+            if real_parent is None or real_parent != real_root / Path(rel).parent:  # a symlinked component below the root
+                why = ("its directory resolves outside the repo" if real_parent is not None and wf.rel_to(real_root, real_parent) is None
+                       else "a directory on its path is a symlink")
+                msgs.append(f"{rel} ({tid}) differs from {sha} and could not be restored: {why}")
                 continue
             try:
                 dest.unlink(missing_ok=True)  # fresh inode: writing through a symlink or hard link would hit another file
