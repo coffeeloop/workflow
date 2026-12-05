@@ -1,7 +1,7 @@
 ---
 id: T026
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]     # command-line argument parsing for tools/ledger.py
@@ -77,3 +77,7 @@ RESULT S1: fail   (base; expected: exit 0 with the value accepted as 10 and file
 RESULT S2: fail   (base; expected: exit 0 with the value accepted as 3 and files written)
 RESULT S3: fail   (base; expected: exit 0 with the value accepted as 3 and files written)
 RESULT S4: fail   (base; expected: exit 0 with --win prefix-matched to --window and files written)
+
+## Build notes
+Least sure about:
+- tools/ledger.py:399 positive_int: re.fullmatch (not $) so a trailing newline is rejected.

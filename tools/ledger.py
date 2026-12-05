@@ -397,17 +397,14 @@ def report(root, rows, table, window=5):
 
 
 def positive_int(v):
-    try:
-        n = int(v)
-    except ValueError:
-        n = 0
+    n = int(v) if re.fullmatch(r"[0-9]+", v) else 0
     if n < 1:
         raise argparse.ArgumentTypeError(f"--window must be a positive integer, got {v!r}")
     return n
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("root", nargs="?", default=".")
     ap.add_argument("--ship", action="store_true")
     ap.add_argument("--window", type=positive_int, default=5, metavar="N")
