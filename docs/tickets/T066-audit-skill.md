@@ -1,7 +1,7 @@
 ---
 id: T066
 epic: -
-status: ready
+status: verifying
 depends_on: [T065]
 ui: false
 risk: [input, io]
@@ -102,3 +102,8 @@ RESULT S3: fail   (base; --source/--first rejected; expected: row not placed)
 RESULT S4: fail   (base; exit 2 instead of REASON/exit 1; expected: malformed source not refused with REASON)
 RESULT S5: fail   (base; skills/audit/SKILL.md missing; expected: skill missing. The "nothing else mentions audit" sub-test passes on base by design, as a guard)
 RESULT S6: fail   (base; no /audit section in README; expected: section missing)
+
+## Build notes
+Least sure about:
+- tools/backlog.py:55 `--first` planned-row detection reads the last cell as status
+- tools/backlog.py:40 goal suffix is `(audit <date>)` via the source string, `(from T..)` otherwise

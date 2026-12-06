@@ -5,6 +5,9 @@
       -> `BACKLOG T<nnn>: <text>` (exit 0). Same finding from the same ticket again -> the existing id, no new row.
       No table in docs/backlog.md -> `REASON no backlog table in docs/backlog.md` (exit 1); run /roadmap first.
 
+  backlog.py add --source "audit <date>" [--first] "<text>" [--root DIR]
+      -> row goal ends `(audit <date>)`; --first inserts above the first planned row. Blank or `|` source -> REASON, exit 1.
+
   backlog.py review [--root DIR]
       -> one `ALIKE <ids>: <key>` line per shared source (`from T<id>`) or file path among planned rows, or `ALIKE none`.
   backlog.py merge <survivor> <id>... [--goal "<text>"] [--root DIR]
@@ -30,21 +33,24 @@ def slug(text):
     return "-".join(words) or "finding"
 
 
-def add(root, tid, text):
+def add(root, tid, text, source=None, first=False):
     f = root / "docs/backlog.md"
     lines = f.read_text(encoding="utf-8").splitlines() if f.is_file() else []
     rows = [i for i, ln in enumerate(lines) if re.match(r"^\|\s*T\d{3,}\s*\|", ln)]
     if not rows:
         return None, "REASON no backlog table in docs/backlog.md"
     text = " ".join(text.split())
-    goal = f"{text.replace('|', chr(92) + '|')} (from {tid})"
+    goal = f"{text.replace('|', chr(92) + '|')} ({source or f'from {tid}'})"
     for i in rows:
         if f"| {goal} |" in lines[i]:
             return re.match(r"^\|\s*(T\d+)", lines[i]).group(1), None
     names = " ".join(p.name for p in (root / "docs/tickets").glob("T*.md"))
     nxt = max(int(n) for n in TID.findall("\n".join(lines) + " " + names + " " + tid)) + 1
     new = f"T{nxt:03d}"
-    lines.insert(rows[-1] + 1, f"| {new} | {slug(text)} | {goal} | - | - | - | - | planned |")
+    at = rows[-1] + 1
+    if first:
+        at = next((i for i in rows if lines[i].rstrip().rstrip("|").rsplit("|", 1)[-1].strip().lower() == "planned"), at)
+    lines.insert(at, f"| {new} | {slug(text)} | {goal} | - | - | - | - | planned |")
     f.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return new, None
 
@@ -108,6 +114,8 @@ def main():
     ap.add_argument("cmd", choices=("add", "review", "merge"))
     ap.add_argument("args", nargs="*")
     ap.add_argument("--goal")
+    ap.add_argument("--source")
+    ap.add_argument("--first", action="store_true")
     ap.add_argument("--root", default=".")
     a = ap.parse_args()
     root = Path(a.root).resolve()
@@ -123,12 +131,21 @@ def main():
             sys.exit(1)
         print("\n".join(out))
         return
-    if len(a.args) != 2:
-        ap.error("add needs <ticket> <text>")
-    a.ticket, a.text = a.args
-    ticket = Path(a.ticket) if Path(a.ticket).is_absolute() else root / a.ticket
-    tid = wf.parse(ticket)["id"]
-    new, err = add(root, tid, a.text)
+    if a.source is not None:
+        if len(a.args) != 1:
+            ap.error("add --source needs <text> only")
+        if not a.source.strip() or "|" in a.source:
+            print("REASON source must be non-blank text without |")
+            sys.exit(1)
+        a.source = " ".join(a.source.split())
+        a.text, tid = a.args[0], ""
+    else:
+        if len(a.args) != 2 or a.first:
+            ap.error("add needs <ticket> <text>")
+        a.ticket, a.text = a.args
+        ticket = Path(a.ticket) if Path(a.ticket).is_absolute() else root / a.ticket
+        tid = wf.parse(ticket)["id"]
+    new, err = add(root, tid, a.text, a.source, a.first)
     if err:
         print(err)
         sys.exit(1)
