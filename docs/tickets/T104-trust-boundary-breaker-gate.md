@@ -1,7 +1,7 @@
 ---
 id: T104
 epic: E00
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [input]
@@ -92,6 +92,13 @@ RESULT S1: fail   (base; expected: no Trust boundary: bullet in Invariants)
 RESULT S2: fail   (base; expected: refused BREAK lines add a row and exit 0)
 RESULT S3: fail   (base; expected: breaker return format lacks via)
 RESULT S4: fail   (base; expected: step 4 passes <BREAK text>)
+
+TEST SHA: 0981e86d206c603fffef351fcebb30e21e1b26ae
+TESTS: features/test_T104_trust_boundary_breaker_gate.py
+RESULT S1: fail   (base b31c37e; expected: no Trust boundary: bullet in Invariants)
+RESULT S2: fail   (base b31c37e; expected: refused BREAK lines add a row and exit 0)
+RESULT S3: fail   (base b31c37e; expected: breaker return format lacks via)
+RESULT S4: fail   (base b31c37e; expected: step 4 passes <BREAK text>)
 
 ## Build notes
 Least sure about:
