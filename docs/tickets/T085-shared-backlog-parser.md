@@ -1,7 +1,7 @@
 ---
 id: T085
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -71,3 +71,7 @@ TESTS: features/test_T085_shared_backlog_parser.py
 RESULT S1: fail   (base; expected: STOP: no planned rows without running T101; got exactly that)
 RESULT S2: fail   (base; expected: shifted cell; got title 'T101: x \' instead of 'T101: x \| y \| z')
 RESULT S3: fail   (base; expected: T202 never eligible; got 'STOP: unmet deps (T202)')
+
+## Build notes
+Least sure about:
+- tools/autorun.py:29 backlog(): 1-2 digit ids now dropped (A1); ID regex still used for deps.

@@ -27,19 +27,13 @@ def positive(v):
 
 
 def backlog(root):
-    """-> [(id, status, [dep ids])] in backlog order, header-keyed."""
-    f = Path(root) / "docs" / "backlog.md"
-    rows, cols = [], None
-    if not f.exists():
-        return rows
-    for line in f.read_text().splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if cells and cells[0].lower() == "id":
-            cols = [c.lower().split(" (")[0] for c in cells]
-        elif cols and ID.match(cells[0]):
-            d = dict(zip(cols, cells))
-            deps = [x for x in re.split(r"[,\s]+", d.get("depends on", "-")) if ID.match(x)]
-            rows.append((cells[0], d.get("status", "").lower(), deps))
+    """-> [(id, status, [dep ids])] in backlog order, header-keyed (shared wf.table parser)."""
+    _, table = wf.table(Path(root))
+    rows = []
+    for tid, (_, cells, cols) in (table or {}).items():
+        d = dict(zip(cols, cells))
+        deps = [x for x in re.split(r"[,\s]+", d.get("depends on", "-")) if ID.match(x)]
+        rows.append((tid, d.get("status", "").lower(), deps))
     return rows
 
 
