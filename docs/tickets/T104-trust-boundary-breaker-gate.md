@@ -1,7 +1,7 @@
 ---
 id: T104
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
