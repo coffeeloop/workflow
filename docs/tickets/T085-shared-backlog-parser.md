@@ -1,7 +1,7 @@
 ---
 id: T085
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -75,3 +75,21 @@ RESULT S3: fail   (base; expected: T202 never eligible; got 'STOP: unmet deps (T
 ## Build notes
 Least sure about:
 - tools/autorun.py:29 backlog(): 1-2 digit ids now dropped (A1); ID regex still used for deps.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/autorun.py tools/ghproject.py
+RUN test: pass (72 tests OK, incl. features/test_T085_shared_backlog_parser.py 3/3)
+RUN lint: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks: sast/boundaries/dupes/mutate all empty, skipped.
+Security (risk: input): no concrete issue; parsing only, no new I/O, shell or path use on changed lines.
+BREAK duplicate id rows: wf.table() collapses duplicate ids (last wins), autorun drops the earlier row -> T088
+
+## Review
+- tools/autorun.py:30 - rows now come from wf.table(): ids need 3+ digits (A1) and duplicate ids collapse to the last row (T088); autorun's eligibility depends on both
+- tools/ghproject.py:48 - board status/title come from the shared parser; escaped `\|` stays in issue titles (A3)
+- tools/wflib.py:536 - not changed, but now the single backlog parser for backlog.py, autorun and ghproject: a change there moves all three
