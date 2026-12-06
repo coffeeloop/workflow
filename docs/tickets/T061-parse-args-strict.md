@@ -1,7 +1,7 @@
 ---
 id: T061
 epic: E00
-status: ready
+status: draft
 depends_on: []
 ui: false
 risk: [input]
@@ -18,14 +18,15 @@ call. `main()` acts on what `parse_args` returns and no longer reads `sys.argv` 
 - Invisible characters in ids (T064, dropped: covered by T087 S1).
 
 ## Design input
-DESIGN INPUT: D1 asked
+DESIGN INPUT: D1, D2 asked
 - D1 What happens to known flags in combinations no caller uses (`--active` without `--pull`, `--pull` with `--init`, a repeated flag)?: Refuse all: exit 2 + ERROR args naming the conflict; only the forms callers use are accepted (root, --init, --pull [id], --pull --active) (user 2026-12-06)
+- D2 `--pull --active <id>` is locked as accepted by T057 S2/S3; refuse it or accept it?: Accept it; T057 wins, drop it from S4 (user 2026-12-06)
 
 ## Assumptions
 - [x] A1 Known flags are exactly `--pull`, `--init`, `--active`, case-sensitive. Any other argument starting with `-` (`--dry-run`, `--Pull`, `-p`, `-h`, a bare `--`) is an unknown flag and refused.
 - [x] A2 `--pull=T001` (or any `--flag=value`) is refused as an unknown flag, never split into flag + value: today it falls through to a full sync, which writes to GitHub.
 - [x] A3 Ids match `T[0-9]+[A-Za-z]*` with ASCII only (`re.ASCII` or `[0-9]`); `T١٢` (Arabic-Indic) and `T0１` (fullwidth) are refused. Suffix letters stay ASCII-only too.
-- [x] A4 Per D1, `--pull --active <id>` is refused (no caller passes both; `--active` means "all open tickets").
+- [x] A4 Per D2, `--pull --active <id>` stays accepted (T057 S2/S3 lock it: pulls that id if it is open).
 - [x] A5 Refusal style follows T057/T060/T087: one stderr line starting `ERROR args:` that names the offending argument(s), exit 2, no `gh` call, no file written.
 - [x] A6 Callers are unaffected: session_start.py passes `<root> --pull --active`, gate.py passes `<root> --pull <id>`, skills pass `. --pull T<nnn>` and `--init`, render_status.py passes `<root>`. The locked tests of T049, T057, T060 and T087 are the regression check.
 - [x] A7 Reuse search done inline (the only parser is `parse_args` in tools/ghproject.py; no subagent needed for a one-function change).
@@ -34,7 +35,7 @@ DESIGN INPUT: D1 asked
 - `--flag=value` form -> S1
 - unknown / wrong-case / single-dash / bare `--` flag -> S2
 - non-ASCII digits in id (Arabic-Indic, fullwidth) -> S3
-- conflicting or repeated known flags (`--active` alone, `--pull --init`, `--pull --pull`, `--pull --active T001`) -> S4
+- conflicting or repeated known flags (`--active` alone, `--pull --init`, `--pull --pull`) -> S4; `--pull --active <id>` accepted per D2 (T057 S2/S3)
 - valid forms in any order -> out of scope: locked by T057 S1-S4 and T049
 - empty string / two ids / invisible character -> out of scope: already refused (T060, T057 S4, T087 S1)
 - concurrent runs -> out of scope: argument parsing is pure
@@ -72,7 +73,7 @@ Scenario: S3 ids with non-ASCII digits are refused
 
 Scenario: S4 conflicting or repeated known flags are refused
   Given the same repo and fake `gh`
-  When `ghproject.py <root>` runs with each of `--active`, `--pull --init`, `--pull --pull`, `--pull --active T001`
+  When `ghproject.py <root>` runs with each of `--active`, `--pull --init`, `--pull --pull`
   Then each run exits 2 with an `ERROR args:` line, and `gh` was never called
   Fails if: any of them exits 0 or calls `gh` (today `--active` syncs, the others pull)
 
@@ -85,6 +86,6 @@ RESULT S3: fail   (base; expected: both non-ASCII-digit ids exit 0)
 RESULT S4: fail   (base; expected: all four forms exit 0)
 
 ## Clarification
-[CLARIFICATION NEEDED] S4 / A4 vs locked T057 tests
+[ANSWERED 2026-12-06: D2, accept `--pull --active <id>`] S4 / A4 vs locked T057 tests
 S4 and A4 refuse `--pull --active T001`, but T057 `test_s2_flag_between_pull_and_id` (features/test_T057_pull_arg_order.py:168) and `test_s3_id_before_root_root_last` (:176, `--pull --active T002 <root>`) lock that form as exit 0 (a pull of that id). Both cannot pass. Question: is `--pull --active <id>` refused (then T057 S2/S3 must be updated, they are not in this ticket's Files) or accepted (then drop that case from S4/A4/D1)?
 State: parse_args implemented per ticket in tools/ghproject.py (uncommitted); all other tests pass, only those 2 T057 tests fail.
