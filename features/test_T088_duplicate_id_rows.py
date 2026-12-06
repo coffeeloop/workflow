@@ -1,7 +1,6 @@
 """T088 S1-S2: a duplicate backlog id takes the position of its last row; autorun warns once per duplicated id."""
 import json
 import os
-import re
 import subprocess
 import tempfile
 import unittest
