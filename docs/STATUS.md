@@ -1,14 +1,15 @@
 # Status
 ## Resume note
-- T065 done on feat/T065-audit-metrics, shipping via PR: new tools/audit.py <root> (stdlib) -> FINDING lines for file-size (>400), function-size (>60), duplicate (6-line windows), layer (```layers block in docs/architecture.md, added for this repo), check:<name>; writes docs/AUDIT.md (Metrics table with Change vs last audit, Findings, Hotspots, Checks). Exit 0 clean / 1 findings / 2 ERROR.
-- Tests: features/test_T065_audit_metrics.py, TEST SHA 28aa3e7; features 201 OK, tests/ 72 OK; ruff clean. No fix rounds.
-- BREAK -> T067 (splitlines splits on \x0c etc., miscounts lines), T068 (previous_metrics reads `|` lines from the check-output block).
-- Running audit.py on this repo already flags ledger.py and wflib.py over 400 lines plus long functions; no AUDIT.md committed yet (T066 /audit will own that).
-- Next by backlog: T066 (/audit skill, depends on T065), T061-T064, T067, T068.
-- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught, autorun clean stops, /audit once T066 ships), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- T066 done on feat/T066-audit-skill, shipping via PR: new skills/audit/SKILL.md (/audit, Opus, disable-model-invocation) runs audit.py, explore survey, P0-P3 rubric; P2/P3 -> `backlog.py add --source "audit <date>" "<text>"`, approved P0/P1 -> same with `--first` (above first planned row).
+- Tests: features/test_T066_audit_skill.py, TEST SHA 96e764a; features 209 OK, tests/ 72 OK; ruff clean. No fix rounds.
+- BREAK -> T069 (blank finding text still writes a row), T070 (source with parens can fake `(from T<id>)`).
+- Review note: several approved P0/P1 with --first land in reverse approval order (untested).
+- /audit has not been run on this repo yet; first run commits docs/AUDIT.md.
+- Next by backlog: T061-T064, T067-T070.
+- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught, autorun clean stops, /audit), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless. Subagent hand-back can arrive as "placeholder": check git log + ticket yourself. Builder may report "no lint": tell verifier the ruff command. Don't leave docs/AUDIT.md behind when probing audit.py on this repo.
+- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless. Subagent hand-back can arrive as "placeholder": check git log + ticket yourself. Don't leave docs/AUDIT.md behind when probing audit.py on this repo.
 
 <!-- BOARD:START -->
 Board: 39/39 tickets done, 184/184 scenarios passing.
