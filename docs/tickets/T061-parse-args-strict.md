@@ -1,7 +1,7 @@
 ---
 id: T061
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -96,3 +96,7 @@ RESULT S1: fail   (base 90e1995; expected: exits 0 / calls gh, falls through to 
 RESULT S2: fail   (base 90e1995; expected: --dry-run, --Pull, -- exit 0)
 RESULT S3: fail   (base 90e1995; expected: both non-ASCII-digit ids exit 0)
 RESULT S4: fail   (base 90e1995; expected: --active, --pull --init, --pull --pull exit 0)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:351 parse_args: `--pull --active <id>` accepted per D2; pull() receives both only and active, check it handles both as T057 expects (T057 S2/S3 pass).

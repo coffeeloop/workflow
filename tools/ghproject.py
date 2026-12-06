@@ -374,8 +374,6 @@ def parse_args(argv):
     only = others[0] if others else None
     if only is not None and not TICKET_ID.fullmatch(only):
         _refuse(f"{only!r} is not a ticket id (expected T<digits>[letters], e.g. T049)")
-    if active and only:
-        _refuse(f"--pull --active cannot take a ticket id ({only!r})")
     mode = "pull" if pulling else "init" if init else "sync"
     return Path(dirs[0] if dirs else ".").resolve(), mode, only, active
 
