@@ -1,0 +1,85 @@
+---
+id: T061
+epic: E00
+status: draft
+depends_on: []
+ui: false
+risk: [input]
+---
+## Goal
+`tools/ghproject.py` accepts only the command forms its callers use: `[root]`, `[root] --init`, `[root] --pull [id]`,
+`[root] --pull --active` (any argument order). Anything else (unknown flag, `--flag=value`, conflicting or repeated
+flags, a ticket id with non-ASCII digits) is refused with exit 2 and an `ERROR args:` line on stderr, before any `gh`
+call. `main()` acts on what `parse_args` returns and no longer reads `sys.argv` itself. Absorbs T103.
+
+## Out of scope
+- `--help`/usage text (no caller needs it; `-h` is refused like any unknown flag).
+- Changing what sync, pull or init do once the arguments are accepted.
+- Invisible characters in ids (T064, dropped: covered by T087 S1).
+
+## Design input
+DESIGN INPUT: D1 asked
+- D1 What happens to known flags in combinations no caller uses (`--active` without `--pull`, `--pull` with `--init`, a repeated flag)?: Refuse all: exit 2 + ERROR args naming the conflict; only the forms callers use are accepted (root, --init, --pull [id], --pull --active) (user 2026-12-06)
+
+## Assumptions
+- [x] A1 Known flags are exactly `--pull`, `--init`, `--active`, case-sensitive. Any other argument starting with `-` (`--dry-run`, `--Pull`, `-p`, `-h`, a bare `--`) is an unknown flag and refused.
+- [x] A2 `--pull=T001` (or any `--flag=value`) is refused as an unknown flag, never split into flag + value: today it falls through to a full sync, which writes to GitHub.
+- [x] A3 Ids match `T[0-9]+[A-Za-z]*` with ASCII only (`re.ASCII` or `[0-9]`); `T١٢` (Arabic-Indic) and `T0１` (fullwidth) are refused. Suffix letters stay ASCII-only too.
+- [x] A4 Per D1, `--pull --active <id>` is refused (no caller passes both; `--active` means "all open tickets").
+- [x] A5 Refusal style follows T057/T060/T087: one stderr line starting `ERROR args:` that names the offending argument(s), exit 2, no `gh` call, no file written.
+- [x] A6 Callers are unaffected: session_start.py passes `<root> --pull --active`, gate.py passes `<root> --pull <id>`, skills pass `. --pull T<nnn>` and `--init`, render_status.py passes `<root>`. The locked tests of T049, T057, T060 and T087 are the regression check.
+- [x] A7 Reuse search done inline (the only parser is `parse_args` in tools/ghproject.py; no subagent needed for a one-function change).
+
+## Edge cases
+- `--flag=value` form -> S1
+- unknown / wrong-case / single-dash / bare `--` flag -> S2
+- non-ASCII digits in id (Arabic-Indic, fullwidth) -> S3
+- conflicting or repeated known flags (`--active` alone, `--pull --init`, `--pull --pull`, `--pull --active T001`) -> S4
+- valid forms in any order -> out of scope: locked by T057 S1-S4 and T049
+- empty string / two ids / invisible character -> out of scope: already refused (T060, T057 S4, T087 S1)
+- concurrent runs -> out of scope: argument parsing is pure
+
+## Files
+budget: 150
+- tools/ghproject.py
+
+## Reuse
+- tools/ghproject.py:345 `parse_args(argv)` -> extend; it already owns blank/ambiguous/id checks
+- tools/ghproject.py:342 `TICKET_ID` -> tighten to ASCII
+- features/test_T087_ghproject_main_args.py fake `gh` + fixture repo -> reuse its pattern for the tests
+
+## Dependencies
+none
+
+## Scenarios
+Scenario: S1 --pull=T001 is refused, not run as a sync
+  Given a repo with a GitHub project config and ticket T001, and a fake `gh` that logs every call
+  When `ghproject.py <root> --pull=T001` runs
+  Then it exits 2, stderr has an `ERROR args:` line naming `--pull=T001`, and `gh` was never called
+  Fails if: it exits 0 or calls `gh` (today it falls through to a full sync)
+
+Scenario: S2 unknown flags are refused
+  Given the same repo and fake `gh`
+  When `ghproject.py <root>` runs with each of `--dry-run`, `--Pull`, `-p`, `--`
+  Then each run exits 2 with an `ERROR args:` line naming that argument, and `gh` was never called
+  Fails if: any of them exits 0 or calls `gh` (today `--dry-run`, `--Pull`, `--` run a sync)
+
+Scenario: S3 ids with non-ASCII digits are refused
+  Given the same repo and fake `gh`
+  When `ghproject.py <root> --pull T١٢` and `ghproject.py <root> --pull T0１` run
+  Then each exits 2 with an `ERROR args:` line naming the id, and `gh` was never called
+  Fails if: either exits 0 (today `\d` matches Unicode digits)
+
+Scenario: S4 conflicting or repeated known flags are refused
+  Given the same repo and fake `gh`
+  When `ghproject.py <root>` runs with each of `--active`, `--pull --init`, `--pull --pull`, `--pull --active T001`
+  Then each run exits 2 with an `ERROR args:` line, and `gh` was never called
+  Fails if: any of them exits 0 or calls `gh` (today `--active` syncs, the others pull)
+
+## Base validation
+TEST SHA: d4ebbf379bd201ef88d4ab93c99f244cb8b3aff5
+TESTS: features/test_T061_parse_args_strict.py
+RESULT S1: fail   (base; expected: exits 0 / calls gh, falls through to a full sync)
+RESULT S2: fail   (base; expected: --dry-run, --Pull, -- exit 0; -p already refused, as the ticket states)
+RESULT S3: fail   (base; expected: both non-ASCII-digit ids exit 0)
+RESULT S4: fail   (base; expected: all four forms exit 0)
