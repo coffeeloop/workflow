@@ -34,7 +34,7 @@ from wfcore.runs import (  # noqa: F401
                            port_busy,
                            write_run,
 )
-from wfcore.tables import CELL_SPLIT, FROM, findings, table  # noqa: F401
+from wfcore.tables import CELL_SPLIT, FROM, duplicates, findings, table  # noqa: F401
 from wfcore.ticket import (  # noqa: F401
                            BLOCKED,
                            DRY_RUN,

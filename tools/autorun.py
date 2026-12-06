@@ -79,6 +79,9 @@ def main(argv=None):
     root = Path(a.root).resolve()
     env = {**os.environ, "WF_AUTORUN": "1"}
     shipped, started = [], 0
+    for tid, using, ignored in wf.duplicates(root):
+        word = "line" if len(ignored) == 1 else "lines"
+        print(f"WARN backlog: duplicate id {tid}, using line {using} (ignoring {word} {', '.join(map(str, ignored))})", file=sys.stderr)
 
     def finish(reason, tid=None):
         print(f"STOP {tid}: {reason}" if tid else f"STOP: {reason}")
