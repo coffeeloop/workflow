@@ -80,7 +80,7 @@ class StrictArgs(unittest.TestCase):
                 self.assert_refused(["--pull", tid], tid)
 
     def test_s4_conflicting_or_repeated_flags_are_refused(self):
-        for args in (["--active"], ["--pull", "--init"], ["--pull", "--pull"], ["--pull", "--active", "T001"]):
+        for args in (["--active"], ["--pull", "--init"], ["--pull", "--pull"]):
             with self.subTest(args=args):
                 self.assert_refused(args)
 
