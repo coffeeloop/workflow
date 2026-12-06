@@ -83,3 +83,8 @@ RESULT S1: fail   (base; expected: exits 0 / calls gh, falls through to a full s
 RESULT S2: fail   (base; expected: --dry-run, --Pull, -- exit 0; -p already refused, as the ticket states)
 RESULT S3: fail   (base; expected: both non-ASCII-digit ids exit 0)
 RESULT S4: fail   (base; expected: all four forms exit 0)
+
+## Clarification
+[CLARIFICATION NEEDED] S4 / A4 vs locked T057 tests
+S4 and A4 refuse `--pull --active T001`, but T057 `test_s2_flag_between_pull_and_id` (features/test_T057_pull_arg_order.py:168) and `test_s3_id_before_root_root_last` (:176, `--pull --active T002 <root>`) lock that form as exit 0 (a pull of that id). Both cannot pass. Question: is `--pull --active <id>` refused (then T057 S2/S3 must be updated, they are not in this ticket's Files) or accepted (then drop that case from S4/A4/D1)?
+State: parse_args implemented per ticket in tools/ghproject.py (uncommitted); all other tests pass, only those 2 T057 tests fail.
