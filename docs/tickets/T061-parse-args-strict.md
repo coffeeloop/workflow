@@ -1,7 +1,7 @@
 ---
 id: T061
 epic: E00
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [input]
