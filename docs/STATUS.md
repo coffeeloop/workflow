@@ -1,14 +1,13 @@
 # Status
 ## Resume note
-- Audit 2026-12-05 (docs/AUDIT.md): P0 T085, P1 T087, P1 T086 done; rows T074-T084 (P2/P3) remain.
-- T086 done on feat/T086-split-wflib, shipping via PR: tools/wflib.py is a re-export facade (sys.path insert of tools/, explicit `from wfcore.<mod> import` lists); code in tools/wfcore/{ticket,edit,yamlish,gitio,hookio,runs,tables}.py. Facade kept at tools/wflib.py because T032/T071 tests load it by path. architecture.md layers: wflib -> wfcore, wfcore -> wfcore. Tests features/test_T086_split_wflib.py, TEST SHA 5bd38d4. 72 + 230 tests OK, lint clean, no fix rounds, breaker held 6.
-- T072/T073 (design_input_problem) now edit tools/wfcore/ticket.py. ticket.py imports private `_strip_comment` from yamlish.
-- T064 (U+200B) is covered by T087 S1: check whether it can be closed. T061 should fold --pull/--init/--active into parse_args.
-- Next by backlog: T061-T064, T067-T070, T072-T084, T088, T103.
+- Roadmap revised 2026-12-06: 9 alike pairs merged, T064 dropped (covered by T087 S1). Planned order: T061 -> T062 -> T072 -> T069 -> T067 -> T078 -> T075 -> T074 -> T081 -> T083 -> T076 -> T079.
+- T088 done on feat/T088-duplicate-id-rows, shipping via PR: wf.table() keeps a duplicated id's last row (cells and position); new wf.duplicates(root) -> [(id, using line, [ignored lines])]; autorun prints `WARN backlog: duplicate id T101, using line 7 (ignoring line 5)` once per run. Design input D1/D2 from the user. 1 fix round: F401 in the locked test; user approved resetting to ready so the base-validator could land TEST SHA b80071c. Breaker held 6.
+- Locked tests can't be fixed past `ready`: base-validator should run `uvx ruff check` on its test file before committing.
+- T061 merged with T103: parse_args refuses unknown/`--flag=value` forms and non-ASCII digits; fold --pull/--init/--active into it.
 - Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught, autorun clean stops, /audit, design input), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
-- Next: `/clear`, then `/ticket`.
-- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. backlog.py has no status command: row status is set with sed. backlog.py add picks ids above the highest seen. GitHub issue for a new ticket lacks markers until sync: `--pull` WARN is expected. audit.py layer check matches import words to file stems: new modules must not share a stem with tools/*.py.
+- Next: `/clear`, then `/ticket` (T061).
+- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`, and `B="python3 x.py"; $B` doesn't word-split (use a function). backlog.py has no status command: set row status with sed. GitHub issue for a new ticket lacks markers until sync: `--pull` WARN is expected. audit.py layer check matches import words to file stems: new modules must not share a stem with tools/*.py.
 
 <!-- BOARD:START -->
 Board: 44/44 tickets done, 199/199 scenarios passing.
