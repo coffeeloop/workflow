@@ -1,7 +1,7 @@
 ---
 id: T104
 epic: E00
-status: verifying
+status: draft
 depends_on: []
 ui: false
 risk: [input]
@@ -112,4 +112,4 @@ SMOKE T104: not configured
 checks: sast/boundaries/dupes/mutate empty, skipped
 Security (risk: input): no concrete issue. backlog.py:~152 VIA regex runs on whitespace-normalised text with bounded patterns, no injection or ReDoS path.
 
-[CLARIFICATION NEEDED] The locked acceptance test fails lint (`uvx ruff check .`: FURB167 at features/test_T104_trust_boundary_breaker_gate.py:17, `re.S | re.M`). The fix is a lint-only revision to `re.DOTALL | re.MULTILINE`, with the same behaviour and a new TEST SHA pair. The lock hook restores the file once the ticket is past ready. Approve the revision via /ticket T104?
+[CLARIFICATION RESOLVED 2026-12-06, user approved via /ticket T104] The locked acceptance test fails lint (`uvx ruff check .`: FURB167 at features/test_T104_trust_boundary_breaker_gate.py:17, `re.S | re.M`). The fix is a lint-only revision to `re.DOTALL | re.MULTILINE`, with the same behaviour and a new TEST SHA pair. The lock hook restores the file once the ticket is past ready. Approve the revision via /ticket T104?
