@@ -1,4 +1,4 @@
-"""T071 S1-S7: /ticket separates design input from assumptions; the ready hook enforces it when the harness opts in."""
+"""T071 S1-S5: /ticket separates design input from assumptions; the ready hook enforces it when the harness opts in."""
 import importlib.util
 import json
 import os
@@ -109,7 +109,7 @@ class Required(Base):
                 p, out = self.run_ticket(self.root, body)
                 self.assert_reset_design(p, out)
 
-    def test_s3_valid_sections_pass(self):
+    def test_s2_valid_sections_pass(self):
         variants = {
             "none": "DESIGN INPUT: none (no undefined terms)",
             "items": "DESIGN INPUT: D1, D2 asked\n" + ITEM.format(n=1) + "\n" + ITEM.format(n=2),
@@ -121,7 +121,7 @@ class Required(Base):
             self.assert_ready(*self.run_ticket(
                 self.root, ("## Design input 2026-12-05", "DESIGN INPUT: none (no undefined terms)")))
 
-    def test_s5_assumption_only_problem_does_not_ask_user(self):
+    def test_s3_assumption_only_problem_does_not_ask_user(self):
         body = "DESIGN INPUT: none (no undefined terms)"
         p, out = self.run_ticket(self.root, body, assumptions="- [ ] A1 open")
         self.assertIsNotNone(out, "hook did not block")
@@ -132,18 +132,23 @@ class Required(Base):
         self.assertNotIn("design input", reason)
 
 
+    def test_s3_design_input_problem_asks_user_even_with_assumption_problem(self):
+        p, out = self.run_ticket(self.root, None, assumptions="- [ ] A1 open")
+        reason = self.assert_reset_design(p, out).lower()
+        self.assertIn("ask the user", reason)
+
 class NoOptIn(Base):
-    def test_s4_no_harness_no_check(self):
+    def test_s1_no_harness_no_check(self):
         root = self.make_repo(None)
         self.assert_ready(*self.run_ticket(root, None))
 
-    def test_s4_optional_no_check(self):
+    def test_s1_optional_no_check(self):
         root = self.make_repo("design_input: optional\n")
         self.assert_ready(*self.run_ticket(root, None))
 
 
 class Templates(unittest.TestCase):
-    def test_s6_ticket_template_heading_before_assumptions(self):
+    def test_s4_ticket_template_heading_before_assumptions(self):
         text = (REPO / "templates" / "ticket.md").read_text()
         m = re.search(r"^## Design input", text, re.MULTILINE)
         a = re.search(r"^## Assumptions", text, re.MULTILINE)
@@ -152,7 +157,7 @@ class Templates(unittest.TestCase):
         self.assertLess(m.start(), a.start())
         self.assertIn("DESIGN INPUT:", text)
 
-    def test_s6_harnesses_require_it(self):
+    def test_s4_harnesses_require_it(self):
         for rel in ("templates/.claude/verify-harness.yaml", ".claude/verify-harness.yaml"):
             with self.subTest(rel):
                 root = REPO if rel.startswith(".claude") else REPO / "templates"
@@ -165,23 +170,23 @@ class Skill(unittest.TestCase):
         self.text = (REPO / "skills" / "ticket" / "SKILL.md").read_text()
         self.low = self.text.lower()
 
-    def test_s7_design_input_line_and_categories(self):
+    def test_s5_design_input_line_and_categories(self):
         self.assertIn("DESIGN INPUT: <items asked>", self.text)
         self.assertIn("DESIGN INPUT: none (<reason>)", self.text)
         for word in ("rubric", "thresholds", "policy", "user-facing wording", "automatic vs asks"):
             self.assertIn(word, self.low)
 
-    def test_s7_rule_of_thumb_and_recording(self):
+    def test_s5_rule_of_thumb_and_recording(self):
         self.assertIn("two reasonable people", self.low)
         self.assertIn("one question at a time", self.low)
         self.assertIn("(user <date>)", self.text)
         self.assertIn("## Design input", self.text)
 
-    def test_s7_assumptions_self_ticked(self):
+    def test_s5_assumptions_self_ticked(self):
         self.assertTrue("resolve each yourself" in self.low or "resolve and tick" in self.low)
         self.assertNotIn("ask the user to tick", self.low)
 
-    def test_s7_headless_clarification(self):
+    def test_s5_headless_clarification(self):
         m = re.search(r"headless[\s\S]{0,800}", self.low)
         self.assertIsNotNone(m, "no Headless paragraph")
         para = m.group(0)
