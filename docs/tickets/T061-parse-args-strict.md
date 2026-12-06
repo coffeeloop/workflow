@@ -1,7 +1,7 @@
 ---
 id: T061
 epic: E00
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [input]
@@ -77,6 +77,11 @@ Scenario: S4 conflicting or repeated known flags are refused
   Then each run exits 2 with an `ERROR args:` line, and `gh` was never called
   Fails if: any of them exits 0 or calls `gh` (today `--active` syncs, the others pull)
 
+## Clarification
+[ANSWERED 2026-12-06: D2, accept `--pull --active <id>`] S4 / A4 vs locked T057 tests
+S4 and A4 refuse `--pull --active T001`, but T057 `test_s2_flag_between_pull_and_id` (features/test_T057_pull_arg_order.py:168) and `test_s3_id_before_root_root_last` (:176, `--pull --active T002 <root>`) lock that form as exit 0 (a pull of that id). Both cannot pass. Question: is `--pull --active <id>` refused (then T057 S2/S3 must be updated, they are not in this ticket's Files) or accepted (then drop that case from S4/A4/D1)?
+State: parse_args implemented per ticket in tools/ghproject.py (uncommitted); all other tests pass, only those 2 T057 tests fail.
+
 ## Base validation
 TEST SHA: d4ebbf379bd201ef88d4ab93c99f244cb8b3aff5
 TESTS: features/test_T061_parse_args_strict.py
@@ -84,11 +89,6 @@ RESULT S1: fail   (base; expected: exits 0 / calls gh, falls through to a full s
 RESULT S2: fail   (base; expected: --dry-run, --Pull, -- exit 0; -p already refused, as the ticket states)
 RESULT S3: fail   (base; expected: both non-ASCII-digit ids exit 0)
 RESULT S4: fail   (base; expected: all four forms exit 0)
-
-## Clarification
-[ANSWERED 2026-12-06: D2, accept `--pull --active <id>`] S4 / A4 vs locked T057 tests
-S4 and A4 refuse `--pull --active T001`, but T057 `test_s2_flag_between_pull_and_id` (features/test_T057_pull_arg_order.py:168) and `test_s3_id_before_root_root_last` (:176, `--pull --active T002 <root>`) lock that form as exit 0 (a pull of that id). Both cannot pass. Question: is `--pull --active <id>` refused (then T057 S2/S3 must be updated, they are not in this ticket's Files) or accepted (then drop that case from S4/A4/D1)?
-State: parse_args implemented per ticket in tools/ghproject.py (uncommitted); all other tests pass, only those 2 T057 tests fail.
 
 TEST SHA: 734cfc922f798a4b56ad75198b8cef65c78b0453
 TESTS: features/test_T061_parse_args_strict.py
