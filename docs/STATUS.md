@@ -1,15 +1,15 @@
 # Status
 ## Resume note
-- T066 done on feat/T066-audit-skill, shipping via PR: new skills/audit/SKILL.md (/audit, Opus, disable-model-invocation) runs audit.py, explore survey, P0-P3 rubric; P2/P3 -> `backlog.py add --source "audit <date>" "<text>"`, approved P0/P1 -> same with `--first` (above first planned row).
-- Tests: features/test_T066_audit_skill.py, TEST SHA 96e764a; features 209 OK, tests/ 72 OK; ruff clean. No fix rounds.
-- BREAK -> T069 (blank finding text still writes a row), T070 (source with parens can fake `(from T<id>)`).
-- Review note: several approved P0/P1 with --first land in reverse approval order (untested).
-- /audit has not been run on this repo yet; first run commits docs/AUDIT.md.
-- Next by backlog: T061-T064, T067-T070.
-- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught, autorun clean stops, /audit), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
+- T071 done on feat/T071-ticket-design-input, shipping via PR. /ticket step 1 ends with `DESIGN INPUT: <items asked>` or `DESIGN INPUT: none (<reason>)`. Design input goes to the user and is recorded under `## Design input` as `(user <date>)`. Assumptions are still self-ticked.
+- Ready hook: with harness `design_input: required` (on in this repo and the template), status ready needs a valid ## Design input (tools/wflib.py design_input_problem). Repos without the key are unchanged. Decision 0005.
+- Every ticket here revised to ready again now needs a ## Design input (user choice D2).
+- Tests: features/test_T071_design_input.py, TEST SHA 9c2f85f (the first pair, e548b2e, had 3 guard scenarios passing on base, folded). features 222 OK, tests/ 72 OK, ruff clean. No fix rounds.
+- BREAK -> T072 (fenced `none` line accepted), T073 (`none-ish` accepted).
+- Next by backlog: T061-T064, T067-T070, T072, T073.
+- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught, autorun clean stops, /audit, design input), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. ghproject --pull WARNs "no ticket markers" for a ticket first written this session: harmless. Subagent hand-back can arrive as "placeholder": check git log + ticket yourself. Don't leave docs/AUDIT.md behind when probing audit.py on this repo.
+- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags any literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. `## Files` one path per line. Base-validator records guard scenarios as `pass`: fold them into failing ones before ready. Edit on a ticket can race a subagent's write: Read first.
 
 <!-- BOARD:START -->
 Board: 40/40 tickets done, 189/189 scenarios passing.
