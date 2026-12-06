@@ -1,18 +1,16 @@
 # Status
 ## Resume note
-- T104 done on feat/T104-trust-boundary-breaker-gate, shipping via PR: backlog.py add refuses a `BREAK` without `via <real caller|user command|builder|GitHub edit> <source>` (REASON, exit 1, no row); breaker.md via format; build step 4 passes `<BREAK line>`; architecture.md `Trust boundary:` invariant (0006 D1/D2). D1 (category + named source) from the user.
-- One clarification round: the locked test failed lint (FURB167 `re.S|re.M`); user approved a lint-only revision (TEST SHA 0981e86).
-- Breaker: T105 (source check accepts `-`/`->` as a source; quoted examples inside a finding pass the gate, which is how both breaks got filed), T106 (via allowed in verdict half; by design per A2, likely drop).
-- Lesson: base-validator should run `uvx ruff check` on its test before committing.
-- Next: `/clear`, then `/ticket` (T062, then T078; consider T105 before more breaker runs).
+- T105 done on feat/T105-break-placeholder-source, shipping via PR: backlog.py VIA source must have a letter/digit in its first token (`\S*[^\W_]`), so `-`, `->`, `?`, `|`, `...` are refused (D1 from the user; a `|` separator was considered and dropped).
+- Breaker: T107 (template placeholders like `<source>`, `N/A`, `none`, `TBD` still pass the letter rule; design gap, needs a user call on a word blocklist).
+- Next: `/clear`, then `/ticket` (T062, then T078; T106 likely drop, T107 needs design input).
 - Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact update, local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
-- Gotchas: ruff not on PATH, use `uvx ruff check .`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines. backlog.py has no status command: sed. `--pull` refuses to overwrite a local ticket with newer Base validation pairs (expected).
+- Gotchas: ruff not on PATH, use `uvx ruff check .`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines. backlog.py has no status command: sed. ghproject `--pull` WARNs "no ticket markers" on a fresh issue (kept local, fine).
 
 <!-- BOARD:START -->
-Board: 46/46 tickets done, 207/207 scenarios passing.
+Board: 47/47 tickets done, 208/208 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-06 05:59 -->
