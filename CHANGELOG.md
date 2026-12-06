@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-06 T088: When docs/backlog.md has two rows with the same id, the last row wins everywhere: its values and its position in the order; autorun warns once per duplicated id.
 - 2026-12-05 T086: tools/wflib.py (563 lines, top audit hotspot) is split by responsibility into a stdlib-only package `tools/wfcore/`, so later tickets (T072/T073 on design_input_problem) edit a small module.
 - 2026-12-05 T087: `tools/ghproject.py` parses and validates its command line in one function (`parse_args(argv)`), called once by `main()`; a `--pull` id that isn't `T<digits>[letters]` is refused with exit 2 and an `ERROR args:` line.
 - 2026-12-05 T085: tools/autorun.py and tools/ghproject.py read docs/backlog.md through the shared `wf.table()` parser instead of their own copies, so an escaped `\|` in a goal no longer shifts cells (T068/T069 were misread).
