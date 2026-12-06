@@ -1,7 +1,7 @@
 ---
 id: T061
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -100,3 +100,24 @@ RESULT S4: fail   (base 90e1995; expected: --active, --pull --init, --pull --pul
 ## Build notes
 Least sure about:
 - tools/ghproject.py:351 parse_args: `--pull --active <id>` accepted per D2; pull() receives both only and active, check it handles both as T057 expects (T057 S2/S3 pass).
+
+## Verify 2026-12-06
+GUARD: 0 fail, 0 warn
+CHANGED: tools/ghproject.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RUN test: pass
+RUN lint: pass
+(features/ run via unittest discover -s features: 236 tests OK, includes T061 and T057)
+SMOKE T061: not configured (exit 0)
+Checks: sast/boundaries/dupes/mutate not configured.
+Security (risk: input): no issue. Unknown/prefixed args refused, ids matched with re.ASCII, refusals exit 2 before any gh call.
+BREAK: none (breaker held 19 probes)
+
+## Review
+- tools/ghproject.py:363 parse_args - any argument starting with `-` is a flag, so a root directory literally named `-x` is now refused as unknown (no caller passes one).
+- tools/ghproject.py:351 parse_args - `--pull --active <id>` accepted per D2; pull() gets both only and active (T057 S2/S3 cover it).
+- tools/ghproject.py:342 TICKET_ID - `re.ASCII` + `[0-9]` narrows ids; its only use is the --pull id check (:375).
+- tools/ghproject.py:380 main - acts on parse_args' mode only; no sys.argv reads left.
