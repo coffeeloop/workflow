@@ -1,7 +1,7 @@
 ---
 id: T104
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -120,3 +120,26 @@ checks: sast/boundaries/dupes/mutate empty, skipped
 Security (risk: input): no concrete issue. backlog.py:~152 VIA regex runs on whitespace-normalised text with bounded patterns, no injection or ReDoS path.
 
 [CLARIFICATION RESOLVED 2026-12-06, user approved via /ticket T104] The locked acceptance test fails lint (`uvx ruff check .`: FURB167 at features/test_T104_trust_boundary_breaker_gate.py:17, `re.S | re.M`). The fix is a lint-only revision to `re.DOTALL | re.MULTILINE`, with the same behaviour and a new TEST SHA pair. The lock hook restores the file once the ticket is past ready. Approve the revision via /ticket T104?
+
+## Verify 2026-12-06
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+WARN .claude/github-project.json: not in ## Files
+GUARD: 0 fail, 1 warn
+RUN test: pass
+RUN lint: pass
+features: python3 -m unittest discover -s features -p "test_*.py": 242 tests OK
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+checks.*: all empty, skipped
+security (risk: input): tools/backlog.py regex gate reviewed; no concrete issue (compiled regex, no shell/path use of text).
+BREAK placeholder source: `BREAK x via builder -> y` and `BREAK x via real caller - : a` -> expected refused (a source must name a concrete caller/command/file per D1) vs actual accepted (VIA regex only needs a non-space, non-colon char) -> T105
+BREAK via in the expected/actual half: `BREAK x: input via builder foo vs y` -> accepted by design per A2; borderline -> T106
+HELD 10
+
+## Review
+- tools/backlog.py:31 - VIA source check is one non-space, non-colon char; quoted examples inside a finding (`via builder -> y`) satisfy it, which is how this ticket's own two BREAKs got rows (T105, T106).
+- tools/backlog.py:153 - gate lives in main(), ticket form only; `--source` rows bypass it by design (A5), and a bad BREAK with no backlog table reports the via REASON first.
+- skills/build/SKILL.md:17 - installed plugin 0.10.44 still passes `<BREAK text>` until /ship bumps the version; this run filed its breaks with the repo's tools/backlog.py.
+- docs/architecture.md:27 - new Trust boundary invariant is re-injected after compaction; wording sets what /ticket hardens from now on.
