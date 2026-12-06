@@ -662,6 +662,14 @@ The plugin blocks a manual compaction if `docs/STATUS.md` is older than 15 minut
 It does not block automatic compaction.
 Run `/wrap` before the compact operation.
 
+## `/audit`
+
+`/audit` runs on demand only; no hook, pipeline step, `/wrap` or `/autorun` starts it.
+It runs `tools/audit.py`, has the `explore` agent survey hotspots and layer breaches, and ranks every finding P0 to P3 with `file:line`.
+P2/P3 findings go straight into `docs/backlog.md` as `(audit <date>)` rows through `tools/backlog.py add --source`.
+P0/P1 findings are proposed one at a time; approved ones are placed ahead of the other planned rows (`--first`).
+The record is `docs/AUDIT.md`.
+
 ## Tools
 
 The repository has these main components:
@@ -672,6 +680,7 @@ The repository has these main components:
 | `agents/` | Builder, verifier, breaker, base-validator, retro, and read-only explore agents |
 | `hooks/` | Tool guards and session hooks |
 | `tools/backlog.py` | Turns an advisory finding into a backlog row |
+| `tools/audit.py` | Structural metrics and findings for `/audit` (`docs/AUDIT.md`) |
 | `tools/guard_diff.py` | Diff and test-theater guard |
 | `tools/run_verb.py` | Runs a harness verb with its full log; error lines in a passing run fail |
 | `tools/smoke.py`, `tools/smoke.mjs` | Builds and loads the built site in a browser; screenshots |
