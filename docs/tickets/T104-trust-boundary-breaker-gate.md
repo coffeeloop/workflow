@@ -1,7 +1,7 @@
 ---
 id: T104
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -92,3 +92,7 @@ RESULT S1: fail   (base; expected: no Trust boundary: bullet in Invariants)
 RESULT S2: fail   (base; expected: refused BREAK lines add a row and exit 0)
 RESULT S3: fail   (base; expected: breaker return format lacks via)
 RESULT S4: fail   (base; expected: step 4 passes <BREAK text>)
+
+## Build notes
+Least sure about:
+- tools/backlog.py:~140 gate sits in main (ticket form only), before add(); a missing backlog table with a bad BREAK reports the via REASON first.

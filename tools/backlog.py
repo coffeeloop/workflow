@@ -5,6 +5,8 @@
       -> `BACKLOG T<nnn>: <text>` (exit 0). Same finding from the same ticket again -> the existing id, no new row.
       No table in docs/backlog.md -> `REASON no backlog table in docs/backlog.md` (exit 1); run /roadmap first.
 
+      A text starting `BREAK ` needs `via <real caller|user command|builder|GitHub edit> <source>`, else REASON (exit 1), no row.
+
   backlog.py add --source "audit <date>" [--first] "<text>" [--root DIR]
       -> row goal ends `(audit <date>)`; --first inserts above the first planned row. Blank or `|` source -> REASON, exit 1.
 
@@ -26,6 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wflib as wf
 
 TID = re.compile(r"\bT(\d{3,})\b")
+VIA = re.compile(r"\bvia (?:real caller|user command|builder|GitHub edit)\s+[^\s:]")
+VIA_REASON = "REASON BREAK without via <real caller|user command|builder|GitHub edit> <source>: no backlog row"
 
 
 def slug(text):
@@ -145,6 +149,10 @@ def main():
         a.ticket, a.text = a.args
         ticket = Path(a.ticket) if Path(a.ticket).is_absolute() else root / a.ticket
         tid = wf.parse(ticket)["id"]
+        norm = " ".join(a.text.split())
+        if norm.startswith("BREAK ") and not VIA.search(norm):
+            print(VIA_REASON)
+            sys.exit(1)
     new, err = add(root, tid, a.text, a.source, a.first)
     if err:
         print(err)
