@@ -692,7 +692,7 @@ The repository has these main components:
 | `tools/ledger.py` | Token ledger and `docs/RETRO.md` from session files |
 | `tools/replay.py` | Sampled plain-Claude re-run for `/retro replay` |
 | `tools/prices.json` | API list prices used for dollar figures |
-| `tools/wflib.py` | Ticket parser and shared hook functions |
+| `tools/wflib.py`, `tools/wfcore/` | Ticket parser and shared hook functions (wflib re-exports the wfcore modules) |
 | `templates/` | Project, ticket, backlog, and epic templates, and the e2e console guard |
 | `tests/` | Plugin unit tests |
 
