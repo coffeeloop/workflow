@@ -15,12 +15,14 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
 
 **Rule: a ticket is not ready until its assumptions are approved, its acceptance tests exist and fail on base for the right reason, and every scenario is shown failing on base. Done = every scenario passes.**
 
-**Headless (`WF_AUTORUN=1` set)**: no one to ask. Any question you would ask the user (an interview question, the `ui_review` look, a confirmation) becomes `[CLARIFICATION NEEDED] <question>` appended to the ticket; commit it and stop the session.
+**Headless (`WF_AUTORUN=1` set)**: no one to ask. Any question you would ask the user (an interview question, the `ui_review` look, a confirmation) becomes `[CLARIFICATION NEEDED] <question>` appended to the ticket; commit it and stop the session. Design input is never self-resolved: each design-input question becomes a `[CLARIFICATION NEEDED]`.
 
 ## New ticket
 1. **Interview**, one question at a time, until each outcome is testable. Check for conflicts with existing scenarios, `docs/architecture.md` invariants, and decisions.
+   Design input is anything the goal names but doesn't define, or any choice between valid behaviours the repo doesn't settle: a rubric, thresholds, priority/severity rules, policy, user-facing wording, automatic vs asks. Rule of thumb: two reasonable people could choose differently and the repo can't break the tie. Ask each one to the user, one question at a time, and record the answer as `- D<n> <question>: <answer> (user <date>)` in `## Design input`. Never self-resolve it. End the interview with one line: `DESIGN INPUT: <items asked>` or `DESIGN INPUT: none (<reason>)`.
 2. **Reuse search**: spawn `explore` with the nouns/verbs of the goal ("find existing helpers for X, Y"). Record what it found in `## Reuse`.
 3. **Write** `docs/tickets/T<nnn>-<slug>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/ticket.md`. Fill every section:
+   - `## Design input`: the `DESIGN INPUT:` line and the user's recorded answers from step 1 (the ready hook refuses `ready` without a valid section when the harness sets `design_input: required`).
    - `## Assumptions`: every gap you filled, as `- [ ]`. Resolve each yourself with the best-supported answer and tick it `- [x]`; never put assumptions to the user.
    - `## Edge cases`: list the failure modes (empty, boundary, duplicate, concurrent, unauthorized, malformed). Each one maps to a scenario or is ruled out with a reason.
    - `## Files` + `budget:`: files you expect to change and a line budget (default 400). Too big? Split the ticket: add the new row to `docs/backlog.md` with the next free id and tell the user.

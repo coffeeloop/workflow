@@ -5,6 +5,9 @@ verbs:
 fixtures: {}
 cleanup: []
 
+# /ticket: `required` refuses status ready without a valid `## Design input` (answers recorded by the user).
+design_input: required
+
 # Optional checks the verifier runs on changed files. Leave a value empty to skip it.
 # {files} expands to the changed non-test files.
 checks:

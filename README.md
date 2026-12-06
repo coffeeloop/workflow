@@ -334,6 +334,7 @@ Use these required sections:
 
 - `## Goal`
 - `## Out of scope`
+- `## Design input` (when the harness sets `design_input: required`)
 - `## Assumptions`
 - `## Edge cases`
 - `## Files`
@@ -343,6 +344,7 @@ Use these required sections:
 
 The `Goal` section defines the observable result.
 The `Out of scope` section prevents scope expansion.
+The `Design input` section holds the user's answers to anything the goal leaves undefined, each marked `(user <date>)`, or `DESIGN INPUT: none (<reason>)`.
 The `Assumptions` section lists unchecked decisions.
 The `Edge cases` section identifies failure modes.
 The `Files` section lists expected source files and a line budget.
@@ -366,7 +368,7 @@ Ticket frontmatter uses these statuses:
 | Status | Meaning |
 | --- | --- |
 | `draft` | The ticket is not approved. |
-| `ready` | Assumptions and tests are approved. |
+| `ready` | Design input is answered, assumptions are ticked, and tests fail on base. |
 | `building` | The builder agent is working, or a fix round is due. |
 | `verifying` | The verifier and review agents are checking the change. |
 | `done` | Verification passed; the change is shipped or ready for `/ship`. |

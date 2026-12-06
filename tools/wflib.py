@@ -78,6 +78,34 @@ def sections(body):
     return out
 
 
+def design_input_problem(body):
+    """None when ## Design input is valid, else a short reason (A2). Fences and HTML comments are masked."""
+    sec = sections(body).get("design input")
+    if sec is None:
+        return "missing"
+    sec = re.sub(r"<!--.*?(-->|\Z)", "", sec, flags=re.DOTALL)
+    items, fence = [], None
+    for ln in sec.splitlines():
+        m = FENCE.match(ln)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                fence = None
+        elif m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+            fence = m.group(1)
+        elif re.match(r"\s*[-*] ", ln):
+            items.append(ln)
+    none = re.search(r"^DESIGN INPUT:\s*none\b(.*)$", sec, re.MULTILINE)
+    if none:
+        if items:
+            return "`none` line plus items"
+        return None if re.search(r"\(\s*[^)\s][^)]*\)", none.group(1)) else "`none` needs a reason"
+    if not items:
+        return "empty"
+    if any(not re.search(r"\(user \d{4}-\d\d-\d\d\)", i) for i in items):
+        return "an item lacks `(user YYYY-MM-DD)`"
+    return None
+
+
 def dry_run(body):
     """True when ## Base validation has a `BASE <sha>: NOT RUN` line (a real dry run)."""
     return bool(DRY_RUN.search(sections(body).get("base validation", "")))
