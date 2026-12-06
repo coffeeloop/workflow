@@ -14,7 +14,7 @@ ROW = "| T004 | a | b | - | - | 1 | x | done |\n"
 class Docs(unittest.TestCase):
     def test_S1_trust_boundary_invariant(self):
         text = (REPO / "docs/architecture.md").read_text()
-        m = re.search(r"^## Invariants\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+        m = re.search(r"^## Invariants\n(.*?)(?=^## |\Z)", text, re.DOTALL | re.MULTILINE)
         self.assertIsNotNone(m, "no Invariants section")
         bullets = [b for b in re.split(r"\n(?=- )", m.group(1)) if b.startswith("- Trust boundary:")]
         self.assertEqual(len(bullets), 1, "need exactly one 'Trust boundary:' bullet")
