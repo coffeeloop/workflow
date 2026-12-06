@@ -1,7 +1,7 @@
 ---
 id: T066
 epic: -
-status: verifying
+status: done
 depends_on: [T065]
 ui: false
 risk: [input, io]
@@ -107,3 +107,28 @@ RESULT S6: fail   (base; no /audit section in README; expected: section missing)
 Least sure about:
 - tools/backlog.py:55 `--first` planned-row detection reads the last cell as status
 - tools/backlog.py:40 goal suffix is `(audit <date>)` via the source string, `(from T..)` otherwise
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+GUARD: 0 fail, 0 warn
+CHANGED: README.md skills/audit/SKILL.md tools/backlog.py
+RUN test: pass
+Feature tests (unittest discover features): 209 tests OK
+Lint (uvx ruff check features/ tools/): All checks passed!
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks (sast/boundaries/dupes/mutate): all empty in harness, skipped
+Security (risk input, io): source is whitespace-normalised, `|` rejected, text pipes escaped; no concrete issue.
+BREAK blank finding text: `add --source "audit d" ""` -> refusal (a row needs a goal) vs actual: writes `| T<n> | finding |  (audit d) | ... | planned |`, exit 0 (tools/backlog.py add; A8 covers blank source only) -> T069
+BREAK source with parentheses: `--source "x) (from T001"` -> refusal or a goal ending in one `(audit ...)` vs actual: goal `... (x) (from T001)`, read as from T001 by `backlog.py review` and the from-T dedup (tools/backlog.py add) -> T070
+
+## Review
+- tools/backlog.py:51 - `--first` reads the last cell as status; a later approved P0/P1 lands above an earlier one (reverse approval order), untested
+- tools/backlog.py:43 - source text goes into the goal unchecked except `|`; parentheses can fake `(from T<id>)` -> T070
+- tools/backlog.py:137 - blank finding text still writes a row -> T069
+- tools/backlog.py:143 - plain `add <ticket> <text>` path unchanged; `--first` without `--source` is a usage error
+- skills/audit/SKILL.md:20 - skill commits on the current branch; on main it rides along with the next ticket's PR
