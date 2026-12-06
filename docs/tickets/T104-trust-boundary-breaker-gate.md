@@ -1,7 +1,7 @@
 ---
 id: T104
 epic: E00
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [input]
@@ -84,3 +84,11 @@ Scenario: S4 /build passes the whole BREAK line and records refusals
   When step 4 (Break) is read
   Then it runs `backlog.py add <ticket path> "<BREAK line>"` with the whole line, and on a `REASON` appends the BREAK line with `-> no backlog` under the latest `## Verify`
   Fails if: step 4 passes `<BREAK text>` (or anything but the whole BREAK line) to backlog.py, or drops the `-> no backlog` record for a refusal
+
+## Base validation
+TEST SHA: b01d844e7f6e86284c9c15e772ac6cb8aec0d535
+TESTS: features/test_T104_trust_boundary_breaker_gate.py
+RESULT S1: fail   (base; expected: no Trust boundary: bullet in Invariants)
+RESULT S2: fail   (base; expected: refused BREAK lines add a row and exit 0)
+RESULT S3: fail   (base; expected: breaker return format lacks via)
+RESULT S4: fail   (base; expected: step 4 passes <BREAK text>)
