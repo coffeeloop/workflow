@@ -96,3 +96,20 @@ RESULT S4: fail   (base; expected: step 4 passes <BREAK text>)
 ## Build notes
 Least sure about:
 - tools/backlog.py:~140 gate sits in main (ticket form only), before add(); a missing backlog table with a bad BREAK reports the via REASON first.
+
+## Verify 2026-12-06
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+GUARD: 0 fail, 0 warn
+CHANGED: agents/breaker.md skills/build/SKILL.md tools/backlog.py
+RUN test: pass
+RUN lint: fail
+ERROR features/test_T104_trust_boundary_breaker_gate.py:17:66 FURB167 Use of regular expression alias `re.S` (and :73 `re.M`); log .claude/workflow-state/logs/T104-lint.log
+Also: features/ unittest 242 tests OK. Lint is clean on tools/. The failure is only in the locked acceptance test file, so the builder can't fix it. It needs /ticket.
+SMOKE T104: not configured
+checks: sast/boundaries/dupes/mutate empty, skipped
+Security (risk: input): no concrete issue. backlog.py:~152 VIA regex runs on whitespace-normalised text with bounded patterns, no injection or ReDoS path.
+
+[CLARIFICATION NEEDED] The locked acceptance test fails lint (`uvx ruff check .`: FURB167 at features/test_T104_trust_boundary_breaker_gate.py:17, `re.S | re.M`). The fix is a lint-only revision to `re.DOTALL | re.MULTILINE`, with the same behaviour and a new TEST SHA pair. The lock hook restores the file once the ticket is past ready. Approve the revision via /ticket T104?
