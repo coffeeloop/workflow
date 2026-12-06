@@ -1,7 +1,7 @@
 ---
 id: T088
 epic: -
-status: verifying
+status: ready
 depends_on: []
 ui: false
 risk: [input]
@@ -68,3 +68,21 @@ TEST SHA: e04fb231e4184ccf68f18d202e48f46c47cebeef
 TESTS: features/test_T088_duplicate_id_rows.py
 RESULT S1: fail   (base; expected: autorun starts T101 first, because the id keeps the earlier row's position)
 RESULT S2: fail   (base; expected: no WARN line is printed)
+
+TEST SHA: b80071c1dac5236ffb9783cc9526e76d2e856fba
+TESTS: features/test_T088_duplicate_id_rows.py
+RESULT S1: fail   (base 6c1dfcf; expected: autorun starts T101 first, because the id keeps the earlier row's position)
+RESULT S2: fail   (base 6c1dfcf; expected: no WARN line is printed)
+
+## Verify 2026-12-06
+RESULT S1: pass
+RESULT S2: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/autorun.py tools/wfcore/tables.py tools/wflib.py
+RUN test: pass (tests/ , 72 tests OK; log .claude/workflow-state/logs/T088-test.log)
+features/ unittest discover: 232 tests OK
+RUN lint (uvx ruff check features/ tools/): fail
+ERROR F401 [*] `re` imported but unused --> features/test_T088_duplicate_id_rows.py:4:8
+SMOKE: not configured (exit 0)
+checks.*: all empty, skipped
+Security (risk: input): no concrete issue found in diff review of CHANGED files
