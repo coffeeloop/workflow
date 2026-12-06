@@ -10,7 +10,7 @@
 - Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. backlog.py has no status command: row status is set with sed. backlog.py add picks ids above the highest seen (T103, not T089). GitHub issue for a new ticket lacks markers until sync: `--pull` WARN is expected.
 
 <!-- BOARD:START -->
-Board: 42/42 tickets done, 194/194 scenarios passing.
+Board: 43/43 tickets done, 197/197 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T065, T066, T071 ⚠, T085, T087
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T065, T066, T071 ⚠, T085, T086, T087
 <!-- BOARD:END -->

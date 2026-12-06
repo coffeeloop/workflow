@@ -1,7 +1,7 @@
 ---
 id: T086
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: []
@@ -100,3 +100,18 @@ RESULT S3: fail   (base; expected: tools/wfcore has no modules)
 Least sure about:
 - tools/wflib.py:1 facade import block (ruff reformatted the multi-name imports); a name missed here would break importers silently.
 - tools/wfcore/ticket.py:1 imports yamlish for `_strip_comment`/`harness` (private helper crosses modules by design).
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+GUARD: 0 fail, 0 warn
+RUN test: pass (tests/, 72 tests); features/ 230 tests OK; ruff check features/ tools/ hooks/ tests/: All checks passed
+SMOKE: not configured (exit 2)
+Checks (sast/boundaries/dupes/mutate): all empty, skipped. Security: risk empty, skipped.
+
+## Review
+- tools/wflib.py:9 - facade inserts tools/ into sys.path on every load; by-path loads (T032/T071) rely on it, check no importer depends on path order
+- tools/wfcore/ticket.py:5 - imports private `_strip_comment` across modules (read() frontmatter comments); a rename in yamlish breaks ticket parsing
+- docs/architecture.md:14 - layers block gains wflib -> wfcore and wfcore -> wfcore rules ahead of `tools/*.py` (first fnmatch match wins in audit)
+- tools/wfcore/hookio.py:1 - largest behavior surface for hooks (log_event, session_ticket, emit); pure move, covered by existing hook tests only
