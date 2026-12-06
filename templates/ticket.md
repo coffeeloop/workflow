@@ -12,6 +12,11 @@ risk: []          # any of: auth, input, io, serialization, crypto, migration. N
 ## Out of scope
 - 
 
+## Design input
+<!-- The user's answers, never self-resolved. First line: `DESIGN INPUT: D1, D2 asked` or `DESIGN INPUT: none (<reason>)`.
+     Then one item per answer: `- D1 <question>: <answer> (user YYYY-MM-DD)`. `ready` is refused (harness `design_input: required`) without a valid section. -->
+DESIGN INPUT: none (<reason>)
+
 ## Assumptions
 Every gap you filled. Tick each box yourself once resolved; `ready` is refused while any `- [ ]` remains.
 - [ ] A1 

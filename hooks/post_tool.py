@@ -108,6 +108,10 @@ def track_ticket(inp, root):
     problems = []
     if re.search(r"^\s*[-*] \[ \]", secs.get("assumptions", ""), re.MULTILINE):
         problems.append("unticked `- [ ]` items in ## Assumptions")
+    di = []
+    if wf.harness(root).get("design_input") == "required" and (why := wf.design_input_problem(body)):
+        di.append(f"## Design input is not valid ({why})")
+    problems += di
     dry = wf.dry_run(body)
     if not (wf.test_sha(body) or dry):
         problems.append("no `TEST SHA:` in ## Base validation")
@@ -125,7 +129,9 @@ def track_ticket(inp, root):
     if problems:
         wf.set_field(path, "status", "draft")
         wf.log_event(root, inp, "reset", "; ".join(problems))
-        tail = (" Base-validation mismatch: stop and ask the user." if bad
+        tail = (" Design input comes from the user: ask the user (one question at a time), record each answer"
+                " as `(user <date>)` under ## Design input, then set ready again." if di
+                else " Base-validation mismatch: stop and ask the user." if bad
                 else " Fix these yourself (resolve and tick each assumption), then set ready again.")
         block(f"{meta.get('id')} reset to draft: " + "; ".join(problems) + "." + tail)
 

@@ -1,7 +1,7 @@
 ---
 id: T071
 epic: -
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -116,3 +116,9 @@ RESULT S2: fail   (base; all 8 invalid variants stay ready; valid variants pass)
 RESULT S3: fail   (base; design-input + assumption problem: reason lacks ## Design input / ask the user)
 RESULT S4: fail   (base; template heading missing, harnesses lack design_input: required)
 RESULT S5: fail   (base; skill lacks DESIGN INPUT line, two reasonable people, headless design input)
+
+## Build notes
+Least sure about:
+- tools/wflib.py design_input_problem: comment/fence masking and the `none (reason)` regex.
+- hooks/post_tool.py ready gate: tail precedence (design input over base mismatch).
+Off-plan edits: none
