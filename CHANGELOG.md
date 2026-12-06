@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-06 T104: Decision 0006 D1/D2 enforced by code: `docs/architecture.md` states the trust boundary as an invariant, and `tools/backlog.py add` refuses a `BREAK` finding without `via <real caller | user command | builder | GitHub edit> <source>` (REASON, exit 1, no row).
 - 2026-12-06 T061: `tools/ghproject.py` accepts only the command forms its callers use: `[root]`, `[root] --init`, `[root] --pull [id]`, `[root] --pull --active [id]`; anything else (unknown flag, `--flag=value`, conflicting or repeated flags, non-ASCII-digit ids) exits 2 with an `ERROR args:` line before any `gh` call.
 - 2026-12-06 T088: When docs/backlog.md has two rows with the same id, the last row wins everywhere: its values and its position in the order; autorun warns once per duplicated id.
 - 2026-12-05 T086: tools/wflib.py (563 lines, top audit hotspot) is split by responsibility into a stdlib-only package `tools/wfcore/`, so later tickets (T072/T073 on design_input_problem) edit a small module.
