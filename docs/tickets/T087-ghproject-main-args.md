@@ -1,7 +1,7 @@
 ---
 id: T087
 epic: E00
-status: draft
+status: ready
 depends_on: []
 ui: false
 risk: [input]
@@ -61,3 +61,9 @@ Scenario: S2 Malformed ids are refused, well-formed ids still pull
   Then each exits 2 with an `ERROR args:` line on stderr and makes no `gh` call
   And `--pull T999a` still exits 0 with no `gh` call, and `--pull T002` still pulls only T002
   Fails if: any malformed id exits 0 and silently pulls nothing
+
+## Base validation
+TEST SHA: 51c2988
+TESTS: features/test_T087_ghproject_main_args.py
+RESULT S1: fail   (base; expected: exits 0 having treated U+200B as an id that matches nothing; got exit 0)
+RESULT S2: fail   (base; expected: malformed id exits 0 and pulls nothing; foo, t001, ' T001', 'T001 ', ./missing all exit 0; T999a and T002 guards pass on base)
