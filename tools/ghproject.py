@@ -30,7 +30,6 @@ BY_STATUS = {"planned": "Backlog", "ticketed": "Ticketing", "draft": "Ticketing"
 LABEL = "needs-you"
 BODY_LIMIT = 65536
 T_START, T_END = "<!-- workflow:ticket:start -->\n", "\n<!-- workflow:ticket:end -->"
-ROW = re.compile(r"^\|\s*(T\d+)\s*\|")
 
 
 class GhError(Exception):
@@ -46,18 +45,12 @@ def gh(*args, json_out=False):
 
 def backlog_rows(root):
     """-> {id: {slug, goal, epic, status}} from the backlog table (header names, any column order)."""
-    f = root / "docs" / "backlog.md"
-    if not f.exists():
-        return {}
-    rows, cols = {}, None
-    for line in f.read_text().splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if cells and cells[0].lower() == "id":
-            cols = [c.lower().split(" (")[0] for c in cells]
-        elif cols and ROW.match(line):
-            d = dict(zip(cols, cells))
-            rows[cells[0]] = {"slug": d.get("slug", ""), "goal": d.get("goal", ""),
-                              "epic": d.get("epic", "-"), "status": d.get("status", "planned").lower()}
+    _, table = wf.table(Path(root))
+    rows = {}
+    for tid, (_, cells, cols) in (table or {}).items():
+        d = dict(zip(cols, cells))
+        rows[tid] = {"slug": d.get("slug", ""), "goal": d.get("goal", ""),
+                     "epic": d.get("epic", "-"), "status": d.get("status", "planned").lower()}
     return rows
 
 
