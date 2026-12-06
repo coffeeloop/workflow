@@ -339,36 +339,50 @@ def pull(root, only=None, active=False):
     return rc
 
 
-TICKET_ID = re.compile(r"T\d+[A-Za-z]*")
+TICKET_ID = re.compile(r"T[0-9]+[A-Za-z]*", re.ASCII)
+FLAGS = ("--pull", "--init", "--active")
+
+
+def _refuse(msg):
+    print(f"ERROR args: {msg}", file=sys.stderr)
+    sys.exit(2)
 
 
 def parse_args(argv):
-    """Validate the command line; return (root, only). Exits 2 with an ERROR args line on bad input."""
-    args = [a for a in argv if not a.startswith("--")]
+    """Validate the command line; return (root, mode, only, active). mode is "sync", "init" or "pull".
+    Exits 2 with an ERROR args line on anything but [root], --init, --pull [id], --pull --active."""
+    flags = [a for a in argv if a.startswith("-")]
+    unknown = [a for a in flags if a not in FLAGS]
+    if unknown:
+        _refuse(f"unknown flag {unknown[0]!r}: expected only {', '.join(FLAGS)}")
+    repeated = sorted({f for f in flags if flags.count(f) > 1})
+    if repeated:
+        _refuse(f"repeated flag {repeated[0]}")
+    pulling, init, active = ("--pull" in flags, "--init" in flags, "--active" in flags)
+    if pulling and init:
+        _refuse("conflicting flags --pull and --init")
+    if active and not pulling:
+        _refuse("--active only works with --pull")
+    args = [a for a in argv if not a.startswith("-")]
     if any(not a.strip() for a in args):
-        print(f"ERROR args: blank argument {args}: pass a ticket id or root directory, not an empty string",
-              file=sys.stderr)
-        sys.exit(2)
+        _refuse(f"blank argument {args}: pass a ticket id or root directory, not an empty string")
     dirs = [a for a in args if Path(a).is_dir()]
     others = [a for a in args if not Path(a).is_dir()]
-    pulling = "--pull" in argv
     if len(dirs) > 1 or len(others) > (1 if pulling else 0):
-        print(f"ERROR args: ambiguous arguments {args}: expected at most one root directory"
-              + (" and one ticket id" if pulling else ""), file=sys.stderr)
-        sys.exit(2)
+        _refuse(f"ambiguous arguments {args}: expected at most one root directory"
+                + (" and one ticket id" if pulling else ""))
     only = others[0] if others else None
     if only is not None and not TICKET_ID.fullmatch(only):
-        print(f"ERROR args: {only!r} is not a ticket id (expected T<digits>[letters], e.g. T049)",
-              file=sys.stderr)
-        sys.exit(2)
-    return Path(dirs[0] if dirs else ".").resolve(), only
+        _refuse(f"{only!r} is not a ticket id (expected T<digits>[letters], e.g. T049)")
+    mode = "pull" if pulling else "init" if init else "sync"
+    return Path(dirs[0] if dirs else ".").resolve(), mode, only, active
 
 
 def main():
-    root, only = parse_args(sys.argv[1:])
-    if "--pull" in sys.argv:
-        sys.exit(pull(root, only, "--active" in sys.argv))
-    if "--init" in sys.argv:
+    root, mode, only, active = parse_args(sys.argv[1:])
+    if mode == "pull":
+        sys.exit(pull(root, only, active))
+    if mode == "init":
         try:
             init(root)
         except (GhError, StopIteration, KeyError) as e:
