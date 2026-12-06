@@ -7,11 +7,13 @@ Who may import whom, top to bottom. A layer may only import layers below it.
 - skills/*/SKILL.md, agents/*.md: prose; call tools by `python3 ${CLAUDE_PLUGIN_ROOT}/tools/<x>.py`, never inline logic
 - hooks/*.py: may import tools/wflib.py only
 - tools/*.py: CLI scripts; may import tools/wflib.py, not each other
-- tools/wflib.py: shared parsing (ticket frontmatter, sections, harness, git); imports stdlib only
+- tools/wflib.py: facade re-exporting tools/wfcore/*.py (shared parsing: ticket frontmatter, sections, harness, git)
+- tools/wfcore/*.py: the parts of wflib, split by responsibility; import stdlib and each other only
 
 ```layers
 hooks/*.py -> tools/wflib.py
-tools/wflib.py ->
+tools/wflib.py -> tools/wfcore/*.py
+tools/wfcore/*.py -> tools/wfcore/*.py
 tools/*.py -> tools/wflib.py
 ```
 

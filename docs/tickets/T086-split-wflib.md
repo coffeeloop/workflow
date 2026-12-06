@@ -1,7 +1,7 @@
 ---
 id: T086
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: []
@@ -95,3 +95,8 @@ TESTS: features/test_T086_split_wflib.py
 RESULT S1: fail   (base; expected: tools/wfcore is missing)
 RESULT S2: fail   (base; expected: tools/wflib.py 563 lines over 400; test asserts wfcore modules exist first)
 RESULT S3: fail   (base; expected: tools/wfcore has no modules)
+
+## Build notes
+Least sure about:
+- tools/wflib.py:1 facade import block (ruff reformatted the multi-name imports); a name missed here would break importers silently.
+- tools/wfcore/ticket.py:1 imports yamlish for `_strip_comment`/`harness` (private helper crosses modules by design).
