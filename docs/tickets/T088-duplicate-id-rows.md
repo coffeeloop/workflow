@@ -1,7 +1,7 @@
 ---
 id: T088
 epic: -
-status: ready
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -86,3 +86,24 @@ ERROR F401 [*] `re` imported but unused --> features/test_T088_duplicate_id_rows
 SMOKE: not configured (exit 0)
 checks.*: all empty, skipped
 Security (risk: input): no concrete issue found in diff review of CHANGED files
+
+fix round 1: F401 in locked test fixed via base-validator revision (TEST SHA b80071c, user approved reset to ready 2026-12-06); build unchanged
+
+## Verify 2026-12-06 (verifier)
+RESULT S1: pass
+RESULT S2: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/autorun.py tools/wfcore/tables.py tools/wflib.py
+RUN test: pass (tests/ via run_verb; log .claude/workflow-state/logs/T088-test.log)
+RUN features: pass (unittest discover -s features, 232 tests OK)
+RUN lint: pass (uvx ruff check features/ tools/: All checks passed)
+SMOKE T088: not configured (exit 0)
+CHECKS: sast/boundaries/dupes/mutate empty in harness, skipped
+SECURITY (risk: input): backlog read locally, ids regex-gated (^T\d{3,}$), printed to stderr only; no issue
+BREAK: none (breaker held 6: 3+ duplicates, two tables, empty/missing backlog, CRLF, padded and compact cells)
+
+## Review
+- tools/wfcore/tables.py:38 - `del rows[...]` changes row order for every `table()` caller (backlog.py, ghproject.py, findings), not only autorun (A3); existing suites pass, no caller depends on first-occurrence order
+- tools/wfcore/tables.py:52 - new `duplicates()` re-scans the file separately from `table()`; both go through `_scan`, so they agree
+- tools/autorun.py:82 - the plural `ignoring lines 3, 5` branch is reached by no acceptance test; the breaker checked the line numbers through `duplicates()` only
+- backlog.py set/merge on a duplicated id edit only the last row (follows from last-wins; the earlier row stays as written)
