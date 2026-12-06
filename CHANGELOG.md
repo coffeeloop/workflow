@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05 T071: /ticket separates design input from assumptions: design input (rubrics, thresholds, policy, wording, automatic vs asks, any choice the repo can't settle) goes to the user one question at a time and is recorded under `## Design input` as `(user <date>)`; assumptions stay self-ticked; with harness `design_input: required` the ready hook refuses a ticket without a valid section.
 - 2026-12-05 T066: On-demand `/audit` (Opus, user-invoked only) runs `tools/audit.py`, has an `explore` agent survey hotspots and layer breaches, ranks findings P0-P3, files P2/P3 as `(audit <date>)` backlog rows via `backlog.py add --source`, and proposes P0/P1 one at a time; approved ones go ahead of the other planned rows (`--first`).
 - 2026-12-05 T065: `python3 tools/audit.py <root>` measures a repo's code structure in any language with the standard library only: oversize files and functions, duplicated line windows, layer-rule import breaches, hotspots, test:src ratio and harness `checks`, printing `FINDING` lines and writing `docs/AUDIT.md` with changes since the last audit.
 - 2026-12-05 T060: `ghproject.py` refuses a blank argument instead of reading it as the current directory: `--pull ""` and sync `ghproject.py ""` now print `ERROR args:` and exit 2 instead of silently pulling or syncing every ticket.
