@@ -1,13 +1,14 @@
 # Status
 ## Resume note
-- Audit 2026-12-05 (docs/AUDIT.md): rows T074-T084 (P2/P3), P0 T085 done, P1 T087 done, P1 T086 (split wflib) next.
-- T087 done on feat/T087-ghproject-main-args, shipping via PR: ghproject.py parse_args(argv) holds blank/ambiguous checks plus a `--pull` id check (`T\d+[A-Za-z]*` full match, else exit 2 `ERROR args:`). T064 (U+200B) is now covered by T087 S1, so check whether it can be closed. Tests features/test_T087_ghproject_main_args.py, TEST SHA 51c2988. 227 tests OK, lint clean, no fix rounds.
-- BREAK -> T103 (`\d` accepts non-ASCII digits; use [0-9]/re.ASCII). T061 should fold the --pull/--init/--active flags into parse_args.
-- Next by backlog: T086, then T061-T064, T067-T070, T072-T084, T088, T103.
+- Audit 2026-12-05 (docs/AUDIT.md): P0 T085, P1 T087, P1 T086 done; rows T074-T084 (P2/P3) remain.
+- T086 done on feat/T086-split-wflib, shipping via PR: tools/wflib.py is a re-export facade (sys.path insert of tools/, explicit `from wfcore.<mod> import` lists); code in tools/wfcore/{ticket,edit,yamlish,gitio,hookio,runs,tables}.py. Facade kept at tools/wflib.py because T032/T071 tests load it by path. architecture.md layers: wflib -> wfcore, wfcore -> wfcore. Tests features/test_T086_split_wflib.py, TEST SHA 5bd38d4. 72 + 230 tests OK, lint clean, no fix rounds, breaker held 6.
+- T072/T073 (design_input_problem) now edit tools/wfcore/ticket.py. ticket.py imports private `_strip_comment` from yamlish.
+- T064 (U+200B) is covered by T087 S1: check whether it can be closed. T061 should fold --pull/--init/--active into parse_args.
+- Next by backlog: T061-T064, T067-T070, T072-T084, T088, T103.
 - Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact (add /autorun, /roadmap review, retro Bugs caught, autorun clean stops, /audit, design input), local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
 - Next: `/clear`, then `/ticket`.
-- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. backlog.py has no status command: row status is set with sed. backlog.py add picks ids above the highest seen (T103, not T089). GitHub issue for a new ticket lacks markers until sync: `--pull` WARN is expected.
+- Gotchas: ruff not on PATH, use `uvx ruff check features/ tools/`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines: reword. zsh: quote `"$SHA:path"`. backlog.py has no status command: row status is set with sed. backlog.py add picks ids above the highest seen. GitHub issue for a new ticket lacks markers until sync: `--pull` WARN is expected. audit.py layer check matches import words to file stems: new modules must not share a stem with tools/*.py.
 
 <!-- BOARD:START -->
 Board: 43/43 tickets done, 197/197 scenarios passing.
