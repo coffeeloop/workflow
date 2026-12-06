@@ -1,14 +1,13 @@
 # Status
 ## Resume note
-- Active: T104 trust-boundary-breaker-gate on feat/T104-trust-boundary-breaker-gate, status verifying, [CLARIFICATION NEEDED].
-- Built (3fef89f): backlog.py add refuses `BREAK` without `via <real caller|user command|builder|GitHub edit> <source>` (REASON, exit 1, no row); breaker.md via format; build step 4 passes `<BREAK line>`; architecture.md `Trust boundary:` invariant. D1 (category + named source) from the user.
-- Verify: S1-S4 pass, guard clean, tests/ 72 OK, features/ 242 OK. Only failure: `RUN lint: fail`, FURB167 at features/test_T104_trust_boundary_breaker_gate.py:17 (`re.S | re.M`) in the locked test. post_tool hook restored the attempted fix.
-- Next: `/ticket T104`, approve the lint-only test revision (`re.DOTALL | re.MULTILINE`), base-validator appends a new TEST SHA pair, then `/build T104` (re-verify, break, ship).
-- Lesson: base-validator must run `uvx ruff check` on the test it writes before committing; lint in a locked test costs a clarification round.
-- After T104: backlog has T062, T078 planned (0006 D3).
+- T104 done on feat/T104-trust-boundary-breaker-gate, shipping via PR: backlog.py add refuses a `BREAK` without `via <real caller|user command|builder|GitHub edit> <source>` (REASON, exit 1, no row); breaker.md via format; build step 4 passes `<BREAK line>`; architecture.md `Trust boundary:` invariant (0006 D1/D2). D1 (category + named source) from the user.
+- One clarification round: the locked test failed lint (FURB167 `re.S|re.M`); user approved a lint-only revision (TEST SHA 0981e86).
+- Breaker: T105 (source check accepts `-`/`->` as a source; quoted examples inside a finding pass the gate, which is how both breaks got filed), T106 (via allowed in verdict half; by design per A2, likely drop).
+- Lesson: base-validator should run `uvx ruff check` on its test before committing.
+- Next: `/clear`, then `/ticket` (T062, then T078; consider T105 before more breaker runs).
 - Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact update, local branch archive/T002-test-lock-precision-v1 (ask before deleting).
 - Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
-- Gotchas: ruff not on PATH, use `uvx ruff check .`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines. backlog.py has no status command: sed. New ticket's issue lacks markers until sync: `--pull` WARN expected.
+- Gotchas: ruff not on PATH, use `uvx ruff check .`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines. backlog.py has no status command: sed. `--pull` refuses to overwrite a local ticket with newer Base validation pairs (expected).
 
 <!-- BOARD:START -->
 Board: 46/46 tickets done, 207/207 scenarios passing.
