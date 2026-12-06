@@ -30,7 +30,6 @@ BY_STATUS = {"planned": "Backlog", "ticketed": "Ticketing", "draft": "Ticketing"
 LABEL = "needs-you"
 BODY_LIMIT = 65536
 T_START, T_END = "<!-- workflow:ticket:start -->\n", "\n<!-- workflow:ticket:end -->"
-ROW = re.compile(r"^\|\s*(T\d+)\s*\|")
 
 
 class GhError(Exception):
