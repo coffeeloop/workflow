@@ -10,8 +10,9 @@
 - Gotchas: ruff not on PATH, use `uvx ruff check .`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines. backlog.py has no status command: sed. `--pull` refuses to overwrite a local ticket with newer Base validation pairs (expected).
 
 <!-- BOARD:START -->
-Board: 46/46 tickets done, 207/207 scenarios passing.
+Board: 46/47 tickets done, 207/208 scenarios passing.
 
+- **ready**: T105
 - **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104
 <!-- BOARD:END -->
 

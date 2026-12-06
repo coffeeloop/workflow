@@ -1,7 +1,7 @@
 ---
 id: T105
 epic: E00
-status: ready
+status: verifying
 depends_on: [T104]
 ui: false
 risk: [input]
@@ -61,3 +61,7 @@ Scenario: S1 BREAK with a placeholder source is refused, a concrete source still
 TEST SHA: fef7e30d84e6869eb31d55a46e43e400e1a52e27
 TESTS: features/test_T105_break_placeholder_source.py
 RESULT S1: fail   (base; expected: any placeholder line adds a row, exits 0, or changes docs/backlog.md; 6 of 6 placeholder subtests fail with "0 != 1", the 5 concrete subtests pass)
+
+## Build notes
+Least sure about:
+- tools/backlog.py:31 `\S*[^\W_]` also accepts a first token like `-x` or `->y` (has a letter); matches A1.
