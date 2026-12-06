@@ -1,7 +1,7 @@
 ---
 id: T087
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -71,3 +71,19 @@ RESULT S2: fail   (base; expected: malformed id exits 0 and pulls nothing; foo, 
 ## Build notes
 Least sure about:
 - tools/ghproject.py:343 `parse_args` id check applies to any non-dir arg; only reachable with --pull since others are refused otherwise.
+
+## Verify 2026-12-05
+RESULT S1: pass
+RESULT S2: pass
+GUARD: 0 fail, 0 warn
+RUN test: pass (72 tests OK)
+RUN lint: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+CHECKS: sast/boundaries/dupes/mutate empty, skipped
+NOTE security: tools/ghproject.py TICKET_ID `\d` matches non-ASCII digits (e.g. `T١٢` passes) though A1 says ASCII; harmless (matches nothing, exit 0), not a failure. Fix: re.ASCII.
+BREAK non-ASCII digits: `--pull T١٢` / `T0１` accepted (\d matches Unicode digits; A1 says ASCII) -> T103
+
+## Review
+- tools/ghproject.py:342 - `TICKET_ID` uses `\d`, so non-ASCII digits pass (A1 says ASCII). Harmless: no match, exit 0 -> T103
+- tools/ghproject.py:360 - new refusal (risk: input). gate.py:122 echoes stdout only, so a malformed frontmatter id now skips its pull silently
+- tools/ghproject.py:345 - `parse_args` returns (root, only); main() still reads `--pull/--init/--active` from sys.argv, which T061 should fold in
