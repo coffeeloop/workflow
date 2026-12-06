@@ -339,21 +339,33 @@ def pull(root, only=None, active=False):
     return rc
 
 
-def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+TICKET_ID = re.compile(r"T\d+[A-Za-z]*")
+
+
+def parse_args(argv):
+    """Validate the command line; return (root, only). Exits 2 with an ERROR args line on bad input."""
+    args = [a for a in argv if not a.startswith("--")]
     if any(not a.strip() for a in args):
         print(f"ERROR args: blank argument {args}: pass a ticket id or root directory, not an empty string",
               file=sys.stderr)
         sys.exit(2)
     dirs = [a for a in args if Path(a).is_dir()]
     others = [a for a in args if not Path(a).is_dir()]
-    pulling = "--pull" in sys.argv
+    pulling = "--pull" in argv
     if len(dirs) > 1 or len(others) > (1 if pulling else 0):
         print(f"ERROR args: ambiguous arguments {args}: expected at most one root directory"
               + (" and one ticket id" if pulling else ""), file=sys.stderr)
         sys.exit(2)
     only = others[0] if others else None
-    root = Path(dirs[0] if dirs else ".").resolve()
+    if only is not None and not TICKET_ID.fullmatch(only):
+        print(f"ERROR args: {only!r} is not a ticket id (expected T<digits>[letters], e.g. T049)",
+              file=sys.stderr)
+        sys.exit(2)
+    return Path(dirs[0] if dirs else ".").resolve(), only
+
+
+def main():
+    root, only = parse_args(sys.argv[1:])
     if "--pull" in sys.argv:
         sys.exit(pull(root, only, "--active" in sys.argv))
     if "--init" in sys.argv:

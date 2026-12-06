@@ -1,7 +1,7 @@
 ---
 id: T087
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [input]
@@ -67,3 +67,7 @@ TEST SHA: 51c2988
 TESTS: features/test_T087_ghproject_main_args.py
 RESULT S1: fail   (base; expected: exits 0 having treated U+200B as an id that matches nothing; got exit 0)
 RESULT S2: fail   (base; expected: malformed id exits 0 and pulls nothing; foo, t001, ' T001', 'T001 ', ./missing all exit 0; T999a and T002 guards pass on base)
+
+## Build notes
+Least sure about:
+- tools/ghproject.py:343 `parse_args` id check applies to any non-dir arg; only reachable with --pull since others are refused otherwise.
