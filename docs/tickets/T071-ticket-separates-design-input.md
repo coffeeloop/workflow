@@ -1,7 +1,7 @@
 ---
 id: T071
 epic: -
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [input]
@@ -122,3 +122,27 @@ Least sure about:
 - tools/wflib.py design_input_problem: comment/fence masking and the `none (reason)` regex.
 - hooks/post_tool.py ready gate: tail precedence (design input over base mismatch).
 Off-plan edits: none
+
+## Verify 2026-12-05
+GUARD: 0 fail, 0 warn
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RUN test: pass (tests/, 72 tests; log .claude/workflow-state/logs/T071-test.log)
+RUN lint: pass (log .claude/workflow-state/logs/T071-lint.log)
+features: python3 -m unittest discover -s features: 222 tests OK
+ruff (features/ tools/ hooks/): All checks passed!
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+checks.*: all empty, none run
+SECURITY (risk: input): no concrete issue in hooks/post_tool.py or tools/wflib.py; regexes linear, input is local ticket text.
+BREAK fenced none line: only DESIGN INPUT: none (reason) inside a fence is accepted (none regex not fence-masked) -> T072
+BREAK none word boundary: DESIGN INPUT: none-ish (x) accepted (none\b) -> T073
+
+## Review
+- tools/wflib.py:97 - none regex runs on the comment-stripped section, not fence-masked; `none\b` also accepts `none-ish` (BREAK -> T072, T073)
+- tools/wflib.py:87 - hand-rolled fence loop next to the existing fence_scan(); a fence-parsing fix must touch both
+- hooks/post_tool.py:132 - design-input tail now wins over the base-mismatch tail; that order is untested when both happen
+- hooks/post_tool.py:112 - enforcement is opt-in per harness: repos without `design_input: required` (existing installs) get no check until they add the key
+- .claude/verify-harness.yaml - turns the check on here: any done ticket revised and set ready must add ## Design input (D2)
