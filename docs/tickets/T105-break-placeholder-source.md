@@ -1,7 +1,7 @@
 ---
 id: T105
 epic: E00
-status: verifying
+status: done
 depends_on: [T104]
 ui: false
 risk: [input]
@@ -65,3 +65,20 @@ RESULT S1: fail   (base; expected: any placeholder line adds a row, exits 0, or 
 ## Build notes
 Least sure about:
 - tools/backlog.py:31 `\S*[^\W_]` also accepts a first token like `-x` or `->y` (has a letter); matches A1.
+
+## Verify 2026-12-06
+RESULT S1: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/backlog.py
+RUN test: pass (72 tests OK)
+RUN lint: pass
+typecheck, e2e: no verb configured
+SMOKE: not configured (exit 2 acceptable)
+checks.sast/boundaries/dupes/mutate: all empty, skipped
+Security (risk: input): VIA regex `\S*[^\W_]` at tools/backlog.py:31 is token-bounded (no whitespace crossing), worst-case backtracking quadratic on a single long symbol token; trusted input per 0006 D1. NOTE only, no issue.
+BREAK literal template placeholder as source via builder agents/breaker.md:14 (`<source>`, `<src>`, `[source]`, `N/A`, `none`, `TBD` accepted under the D1 letter-or-digit rule) -> T107
+
+## Review
+- tools/backlog.py:31 - VIA source part now `\S*[^\W_]`: first token needs a letter/digit; `-x`, `->y`, `<source>` still pass (D1 rule; T107 tracks placeholder words)
+- tools/backlog.py:153 - refusal path unchanged; T104 S2 and tests/test_backlog.py stay green as regression
+- tools/backlog.py:8 - docstring states the letter-or-digit rule; no other docs changed (A5)
