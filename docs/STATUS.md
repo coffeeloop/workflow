@@ -1,16 +1,15 @@
 # Status
 ## Resume note
-- T105 done on feat/T105-break-placeholder-source, shipping via PR: backlog.py VIA source must have a letter/digit in its first token (`\S*[^\W_]`), so `-`, `->`, `?`, `|`, `...` are refused (D1 from the user; a `|` separator was considered and dropped).
-- Breaker: T107 (template placeholders like `<source>`, `N/A`, `none`, `TBD` still pass the letter rule; design gap, needs a user call on a word blocklist).
-- Next: `/clear`, then `/ticket` (T062, then T078; T106 likely drop, T107 needs design input).
-- Still open: "ticket approval = merge" wording in ~/.claude/CLAUDE.md, workflow-map artifact update, local branch archive/T002-test-lock-precision-v1 (ask before deleting).
-- Sign-in for headless runs expires 2026-12-09..12: `claude auth login` or `claude setup-token`.
-- Gotchas: ruff not on PATH, use `uvx ruff check .`. run_verb `test` runs tests/ only; features via `python3 -m unittest discover -s features -p "test_*.py"`. gate.py CHECK flags literal `NOT RUN`/`not run`/`TODO`/`check that` in Review lines. backlog.py has no status command: sed. ghproject `--pull` WARNs "no ticket markers" on a fresh issue (kept local, fine).
+- Phase 1 (decision 0007, CI as merge gate): T108 done on feat/T108-ci-gen-repo, shipping via PR. `tools/ci_gen.py` renders `.github/workflows/ci.yml` from committed harness verbs (`--check` = drift); `features` verb added.
+- Next: `/clear`, then `/ticket` (T109 ship-waits-ci; then T110 init-project-ci, T111 main-protection, user approved 2026-12-12).
+- Open: breaker finding on env-prefixed commands (`CI=1 npm test` misses setup-node) was refused by backlog.py (`via harness edit` not a category); fold into T110, which owns setup detection.
+- Parked: branch `wip/security-baseline` (unreviewed security pass, edits a locked test + STATUS by hand); Phase 2 input, must go through /ticket.
+- Gotchas: ruff via `uvx ruff check .`. Feature suite is now `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed.
 
 <!-- BOARD:START -->
-Board: 47/47 tickets done, 208/208 scenarios passing.
+Board: 48/48 tickets done, 216/216 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-06 05:59 -->
