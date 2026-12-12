@@ -14,6 +14,8 @@ def poll(pr, root):
                            cwd=root, capture_output=True, text=True, timeout=60, check=False)
     except (OSError, subprocess.SubprocessError) as e:
         raise RuntimeError(f"gh failed: {e}")
+    if p.returncode == 1 and not p.stdout.strip() and "no checks reported" in p.stderr:
+        return []
     try:
         data = json.loads(p.stdout)
     except ValueError:
