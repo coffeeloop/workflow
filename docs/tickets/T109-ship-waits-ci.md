@@ -1,7 +1,7 @@
 ---
 id: T109
 epic: E00
-status: draft
+status: ready
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -186,3 +186,15 @@ BREAK unknown or missing bucket next to a pass: [{pass},{bucket:"weird"}] -> exp
 ## Verify 2026-12-12 (live, PR #158)
 LIVE ci_wait.py 158 right after gh pr create: `CI pr 158: error` / `REASON gh pr checks failed (exit 1): no checks reported on the 'feat/T109-ship-waits-ci' branch`, exit 2. Real gh reports zero checks as exit 1 + stderr, not `[]`. Not merged.
 fix round 2: A2 amended, S5 extended; new test pair below.
+
+## Base validation
+TEST SHA: fdacd0c
+TESTS: features/test_T109_ci_wait.py
+RESULT S1: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
+RESULT S2: fail   (base main; expected: tools/ci_wait.py absent, no fail/FAIL lines)
+RESULT S3: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
+RESULT S4: fail   (base main; expected: tools/ci_wait.py absent, no timeout line)
+RESULT S5: fail   (base main; expected: tools/ci_wait.py absent, no fail line; new clause also confirmed failing on branch HEAD: `CI pr 12: error`, exit 2)
+RESULT S6: fail   (base main; expected: tools/ci_wait.py absent, no none line)
+RESULT S7: fail   (base main; expected: tools/ci_wait.py absent, no REASON line)
+RESULT S8: fail   (base main; expected: old SKILL.md step 7 lacks ci_wait between pr create and pr merge)
