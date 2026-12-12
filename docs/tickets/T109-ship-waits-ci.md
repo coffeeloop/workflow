@@ -130,7 +130,7 @@ Off-plan edits: none
 Live proof on the real PR (0007 E2/E3): to be checked by hand.
 Least sure about:
 - tools/ci_wait.py:72 sleep bound while zero checks (min of deadline and grace end) so grace is not overshot
-- tools/ci_wait.py:11 gh exit 1 with a valid JSON list is treated as normal; any other non-JSON is an error
+- tools/ci_wait.py:17 gh exit 1 + empty stdout + stderr "no checks reported" returns zero checks (match is a substring on stderr)
 
 ## Verify 2026-12-12
 GUARD: 0 fail, 0 warn
