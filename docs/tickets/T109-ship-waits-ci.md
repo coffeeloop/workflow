@@ -1,7 +1,7 @@
 ---
 id: T109
 epic: E00
-status: done
+status: building
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -24,7 +24,7 @@ DESIGN INPUT: D1, D2, D3 asked
 
 ## Assumptions
 - [x] A1 CLI: `ci_wait.py <pr> [--root DIR] [--timeout SEC] [--grace SEC] [--interval SEC]`. The defaults are 600 (D1), 60 (D2) and 10. The flags let tests run in well under a second. `gh` runs with cwd `--root`.
-- [x] A2 Each poll runs `gh pr checks <pr> --json name,bucket,link`. Exit codes 0, 1 (some check failed) and 8 (pending) are normal answers when stdout is a JSON list, and that JSON is parsed. Any other exit code, or stdout that isn't a JSON list, is an error. So exit 1 with `no pull requests found` and empty stdout is an error.
+- [x] A2 Each poll runs `gh pr checks <pr> --json name,bucket,link`. Exit codes 0, 1 (some check failed) and 8 (pending) are normal answers when stdout is a JSON list, and that JSON is parsed. Any other exit code, or stdout that isn't a JSON list, is an error. So exit 1 with `no pull requests found` and empty stdout is an error. Exception: exit 1 whose stderr contains `no checks reported` means zero checks so far (real gh, right after `gh pr create`, on PR #158), and falls under A7's grace rule.
 - [x] A3 Result line `CI pr <pr>: pass|fail|timeout|none`. Each failing check gets a line `FAIL <name> <link>`. On timeout, each still-pending check gets a line `PENDING <name> <link>`. Errors print `REASON <text>`, following the ci_gen.py convention.
 - [x] A4 Exit codes: 0 for pass or none, 1 for fail, 2 for an error (gh missing, not authenticated, PR unknown, bad JSON), 3 for timeout. /ship merges only on exit 0.
 - [x] A5 Fail fast. As soon as any check is in bucket `fail` or `cancel`, the result is fail, even while other checks are still pending. This matches `gh pr checks --fail-fast`.
@@ -92,7 +92,8 @@ Scenario: S5 With ci.yml, no checks is a failure after grace; late checks are ac
   When `ci_wait.py 12 --interval 0.05 --grace 0.3 --timeout 5` runs
   Then it prints `CI pr 12: fail` and a `REASON` line containing `no checks reported`, and exits 1
   And with a fake `gh` returning `[]` on the first poll and then `ci` = `pass`, it prints `CI pr 12: pass` and exits 0
-  Fails if: no checks counts as pass, it waits the whole timeout, or one empty first poll is already a fail
+  And with a fake `gh` that first exits 1 with stderr `no checks reported on the 'feat/x' branch` and empty stdout, then returns `ci` = `pass`, it prints `CI pr 12: pass` and exits 0
+  Fails if: no checks counts as pass, it waits the whole timeout, or one empty first poll is already a fail, or gh's `no checks reported` exit is an error
 
 Scenario: S6 Without ci.yml, no checks does not block
   Given a repo with no `.github/workflows/ci.yml` and a fake `gh` that always returns `[]`
@@ -181,3 +182,7 @@ BREAK unknown or missing bucket next to a pass: [{pass},{bucket:"weird"}] -> exp
 - tools/ci_wait.py:62-74 - grace vs timeout deadlines; --timeout < --grace with ci.yml reports timeout, not fail (BREAK, unreachable with defaults 600/60)
 - skills/ship/SKILL.md:26-30 - the only merge call is now gated on exit 0; until the plugin update lands, this PR itself ships through the old /ship
 - tools/ci_wait.py:13 - `pr` goes to gh unvalidated (leading `-` read as a flag); caller is /ship only
+
+## Verify 2026-12-12 (live, PR #158)
+LIVE ci_wait.py 158 right after gh pr create: `CI pr 158: error` / `REASON gh pr checks failed (exit 1): no checks reported on the 'feat/T109-ship-waits-ci' branch`, exit 2. Real gh reports zero checks as exit 1 + stderr, not `[]`. Not merged.
+fix round 2: A2 amended, S5 extended; new test pair below.
