@@ -127,6 +127,12 @@ class CiWait(Base):
         code, out = self.wait("--interval", "0.05", "--grace", "0.3", "--timeout", "5")
         self.assertIn("CI pr 12: pass", out)
         self.assertEqual(code, 0, out)
+        self.setup_run([{"out": "", "err": "no checks reported on the 'feat/x' branch\n", "code": 1},
+                        resp([chk("ci", "pass")])], ci_yml=True)
+        code, out = self.wait("--interval", "0.05", "--grace", "0.3", "--timeout", "5")
+        self.assertIn("CI pr 12: pass", out)
+        self.assertNotRegex(out, r"(?m)^REASON ")
+        self.assertEqual(code, 0, out)
 
     def test_S6_no_ci_yml_no_checks_does_not_block(self):
         """S6 Without ci.yml, no checks prints none and exits 0."""
