@@ -11,7 +11,7 @@ from pathlib import Path
 def poll(pr, root):
     try:
         p = subprocess.run(["gh", "pr", "checks", pr, "--json", "name,bucket,link"],
-                           cwd=root, capture_output=True, text=True, timeout=60)
+                           cwd=root, capture_output=True, text=True, timeout=60, check=False)
     except (OSError, subprocess.SubprocessError) as e:
         raise RuntimeError(f"gh failed: {e}")
     try:
