@@ -1,7 +1,7 @@
 ---
 id: T108
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: [io]
@@ -128,3 +128,9 @@ RESULT S5: fail   (base; expected: no REASON line, exit not 2)
 RESULT S6: fail   (base; expected: no ci.yml, setup steps absent)
 RESULT S7: fail   (base; expected: no ci.yml / no current line)
 RESULT S8: fail   (base; expected: no committed ci.yml, no features verb)
+
+## Build notes
+Least sure about:
+- tools/ci_gen.py:30 `command_words` takes the first word of each shell segment; env-prefixed commands (`FOO=1 npm test`) would miss setup.
+- tools/ci_gen.py:45 upload step adds `name`/`if-no-files-found: ignore` (not in ticket) so a run with no logs does not fail.
+- .github/workflows/ci.yml: live run on the PR is not yet checked by hand.

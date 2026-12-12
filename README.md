@@ -522,6 +522,8 @@ A line that leaves something to check must end with `-> T<nnn>`, a row in `docs/
 
 Configure project commands in `.claude/verify-harness.yaml`.
 
+After changing `verbs`, regenerate the CI workflow with `python3 tools/ci_gen.py` (`--check` reports drift).
+
 ```yaml
 verbs: {}
 fixtures: {}
