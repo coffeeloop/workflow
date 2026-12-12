@@ -1,10 +1,11 @@
 # Status
 ## Resume note
-- Phase 1 (decision 0007, CI as merge gate): T108 done on feat/T108-ci-gen-repo, shipping via PR. `tools/ci_gen.py` renders `.github/workflows/ci.yml` from committed harness verbs (`--check` = drift); `features` verb added.
-- Next: `/clear`, then `/ticket` (T109 ship-waits-ci; then T110 init-project-ci, T111 main-protection, user approved 2026-12-12).
-- Open: breaker finding on env-prefixed commands (`CI=1 npm test` misses setup-node) was refused by backlog.py (`via harness edit` not a category); fold into T110, which owns setup detection.
+- Phase 1 (decision 0007, CI as merge gate): T109 done on feat/T109-ship-waits-ci, shipping via PR. `tools/ci_wait.py <pr>` polls `gh pr checks` (timeout 600s, no-checks grace 60s, cancel=fail, skip neutral; D1-D3); /ship step 7 merges only on exit 0.
+- Next: `/clear`, then `/ticket` (T110 init-project-ci, then T111 main-protection, user approved 2026-12-12).
+- Open: T110 should fold in the env-prefixed command finding (`CI=1 npm test` misses setup-node). T109 breaker found 3 edge cases (null link prints `None`, --timeout < --grace reports timeout, unknown bucket next to a pass ignored). backlog.py refused them: no `via` path. They are recorded in the ticket's Verify section.
+- Live proof (0007 E2): T109's own PR shipped through the old installed /ship; run `python3 tools/ci_wait.py <pr>` by hand on the next PR to confirm it works.
 - Parked: branch `wip/security-baseline` (unreviewed security pass, edits a locked test + STATUS by hand); Phase 2 input, must go through /ticket.
-- Gotchas: ruff via `uvx ruff check .`. Feature suite is now `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed.
+- Gotchas: ruff via `uvx ruff check .`. Feature suite is `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed. New tools/*.py need the exec bit (ruff EXE001).
 
 <!-- BOARD:START -->
 Board: 49/49 tickets done, 224/224 scenarios passing.
