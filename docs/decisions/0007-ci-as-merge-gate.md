@@ -1,5 +1,5 @@
 # 0007 CI as the merge gate (Phase 1 of the 2026-12-12 audit plan)
-status: proposed (2026-12-12)
+status: accepted (user, 2026-12-12; D5 branch protection on main approved)
 
 ## Context
 The 2026-12-12 external audit scored the plugin 73%. Its largest gap was that nothing outside the local
