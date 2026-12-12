@@ -1,7 +1,7 @@
 ---
 id: T108
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: [io]
@@ -134,3 +134,31 @@ Least sure about:
 - tools/ci_gen.py:30 `command_words` takes the first word of each shell segment; env-prefixed commands (`FOO=1 npm test`) would miss setup.
 - tools/ci_gen.py:45 upload step adds `name`/`if-no-files-found: ignore` (not in ticket) so a run with no logs does not fail.
 - .github/workflows/ci.yml: live run on the PR is not yet checked by hand.
+
+## Verify 2026-12-12
+GUARD: 0 fail, 1 warn
+WARN .claude/github-project.json: not in ## Files
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+RUN test: pass
+RUN lint: pass
+RUN features: pass (251 tests, includes features/test_T108_ci_gen.py)
+SMOKE: not configured (exit 2 acceptable)
+`ci_gen.py --check` on repo: `CI ci.yml: current`; all `uses:` lines SHA-pinned.
+Checks: sast/boundaries/dupes/mutate all empty, skipped.
+Security (risk io): no concrete issue. NOTE tools/ci_gen.py:56 verb names and --runner are interpolated unquoted into ci.yml; accepted as trusted harness content (A10, 0006 D1).
+BREAK env-prefixed verb command misses setup via harness edit .claude/verify-harness.yaml: `t: CI=1 npm test` -> ci.yml gets setup-node per A6 (npm word) vs actual no setup-node step (tools/ci_gen.py:42 command_words takes the first word of each segment, so `CI=1` is read; same for `(npm test)`, `sudo npm`, `env X=1 uvx ...`), so the CI job runs the verb without node. -> no backlog
+HELD 7 (missing harness, list/scalar/empty harness, `cd x && npm`, null command, runner path with spaces, duplicate verbs, .local.yaml ignored)
+
+## Review
+- tools/ci_gen.py:35 - `command_words` reads only the first word per segment; env-prefixed / subshell commands miss setup (breaker finding, refused by backlog.py: `via harness edit` is not a category; re-file under T110, which owns setup detection)
+- tools/ci_gen.py:56 - verb names and `--runner` interpolated unquoted into ci.yml; trusted per A10/0006 D1 (risk: io)
+- .github/workflows/ci.yml - first live run happens on this PR; /ship must see the `ci` check pass before merging (T109 automates this)
+- tools/ci_gen.py:45 - off-plan: upload step adds `name` + `if-no-files-found: ignore`
+- .claude/github-project.json - off-plan (render_status board sync), not in ## Files
