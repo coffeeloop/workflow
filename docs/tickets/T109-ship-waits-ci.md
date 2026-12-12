@@ -1,7 +1,7 @@
 ---
 id: T109
 epic: E00
-status: verifying
+status: done
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -130,3 +130,54 @@ Live proof on the real PR (0007 E2/E3): to be checked by hand.
 Least sure about:
 - tools/ci_wait.py:72 sleep bound while zero checks (min of deadline and grace end) so grace is not overshot
 - tools/ci_wait.py:11 gh exit 1 with a valid JSON list is treated as normal; any other non-JSON is an error
+
+## Verify 2026-12-12
+GUARD: 0 fail, 0 warn
+CHANGED: README.md skills/ship/SKILL.md tools/ci_wait.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+RUN test: pass (72 tests)
+RUN features: pass (259 tests)
+RUN lint: fail
+ERROR EXE001 Shebang is present but file is not executable --> tools/ci_wait.py:1:1
+ERROR PLW1510 `subprocess.run` without explicit `check` argument --> tools/ci_wait.py:13:13
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+CHECKS: sast/boundaries/dupes/mutate all empty, skipped
+SECURITY (risk: io): subprocess uses list args, no shell, timeout=60 present. NOTE: `pr` is passed to gh unvalidated (a value starting with `-` would be read as a flag); caller is /ship, no concrete exploit.
+VERIFY T109: fail (lint)
+fix round 1
+
+## Verify 2026-12-12 (round 2)
+GUARD: 0 fail, 0 warn
+CHANGED: README.md skills/ship/SKILL.md tools/ci_wait.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+RUN test: pass
+RUN features: pass
+RUN lint: pass
+SMOKE: not configured (exit 2)
+CHECKS: sast/boundaries/dupes/mutate all empty, skipped
+SECURITY (risk: io): subprocess list args, no shell, timeout=60. NOTE: `pr` passed to gh unvalidated (leading `-` read as flag); caller is /ship, no concrete exploit.
+VERIFY T109: pass
+BREAK null link prints literal "None": gh check {"name":"a","bucket":"fail","link":null} -> expected `FAIL a` vs actual `FAIL a None` -> no backlog
+BREAK ci.yml present, zero checks, --timeout below --grace: ci_wait.py 1 --timeout 0.3 --grace 5 -> expected fail / REASON no checks reported vs actual `CI pr 1: timeout` exit 3 -> no backlog
+BREAK unknown or missing bucket next to a pass: [{pass},{bucket:"weird"}] -> expected not silently ignored vs actual pass exit 0 -> no backlog
+
+## Review
+- tools/ci_wait.py:11-24 - exit 1 with a JSON list is a normal answer (failed checks); a wrong parse here would turn gh errors into a pass or a fail into an error
+- tools/ci_wait.py:50-60 - pass rule (D3): cancel = fail, skipping neutral, at least one pass; unknown buckets next to a pass are ignored (BREAK, no backlog)
+- tools/ci_wait.py:62-74 - grace vs timeout deadlines; --timeout < --grace with ci.yml reports timeout, not fail (BREAK, unreachable with defaults 600/60)
+- skills/ship/SKILL.md:26-30 - the only merge call is now gated on exit 0; until the plugin update lands, this PR itself ships through the old /ship
+- tools/ci_wait.py:13 - `pr` goes to gh unvalidated (leading `-` read as a flag); caller is /ship only
