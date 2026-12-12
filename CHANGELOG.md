@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-12 T108: `tools/ci_gen.py` turns the committed harness verbs into `.github/workflows/ci.yml`, and `--check` reports drift.
 - 2026-12-06 T105: `tools/backlog.py add` refuses a `BREAK` whose `via <category>` source is a placeholder (`-`, `->`, `?`, `|`, `...`) instead of a concrete caller/command/file (0006 D2, T104 D1).
 - 2026-12-06 T104: Decision 0006 D1/D2 enforced by code: `docs/architecture.md` states the trust boundary as an invariant, and `tools/backlog.py add` refuses a `BREAK` finding without `via <real caller | user command | builder | GitHub edit> <source>` (REASON, exit 1, no row).
 - 2026-12-06 T061: `tools/ghproject.py` accepts only the command forms its callers use: `[root]`, `[root] --init`, `[root] --pull [id]`, `[root] --pull --active [id]`; anything else (unknown flag, `--flag=value`, conflicting or repeated flags, non-ASCII-digit ids) exits 2 with an `ERROR args:` line before any `gh` call.
