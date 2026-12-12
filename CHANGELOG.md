@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-12 T109: `tools/ci_wait.py <pr>` waits for the PR's checks and reports pass, fail or timeout; /ship step 7 merges only on pass.
 - 2026-12-12 T108: `tools/ci_gen.py` turns the committed harness verbs into `.github/workflows/ci.yml`, and `--check` reports drift.
 - 2026-12-06 T105: `tools/backlog.py add` refuses a `BREAK` whose `via <category>` source is a placeholder (`-`, `->`, `?`, `|`, `...`) instead of a concrete caller/command/file (0006 D2, T104 D1).
 - 2026-12-06 T104: Decision 0006 D1/D2 enforced by code: `docs/architecture.md` states the trust boundary as an invariant, and `tools/backlog.py add` refuses a `BREAK` finding without `via <real caller | user command | builder | GitHub edit> <source>` (REASON, exit 1, no row).
