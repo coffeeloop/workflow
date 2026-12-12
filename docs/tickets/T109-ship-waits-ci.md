@@ -1,7 +1,7 @@
 ---
 id: T109
 epic: E00
-status: ready
+status: verifying
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -123,3 +123,10 @@ RESULT S5: fail   (base; expected: tools/ci_wait.py absent, no fail line)
 RESULT S6: fail   (base; expected: tools/ci_wait.py absent, no none line)
 RESULT S7: fail   (base; expected: tools/ci_wait.py absent, no REASON line)
 RESULT S8: fail   (base; expected: SKILL.md step 7 lacks ci_wait between pr create and pr merge)
+
+## Build notes
+Off-plan edits: none
+Live proof on the real PR (0007 E2/E3): to be checked by hand.
+Least sure about:
+- tools/ci_wait.py:72 sleep bound while zero checks (min of deadline and grace end) so grace is not overshot
+- tools/ci_wait.py:11 gh exit 1 with a valid JSON list is treated as normal; any other non-JSON is an error
