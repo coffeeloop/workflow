@@ -1,7 +1,7 @@
 ---
 id: T109
 epic: E00
-status: verifying
+status: done
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -125,6 +125,18 @@ RESULT S6: fail   (base; expected: tools/ci_wait.py absent, no none line)
 RESULT S7: fail   (base; expected: tools/ci_wait.py absent, no REASON line)
 RESULT S8: fail   (base; expected: SKILL.md step 7 lacks ci_wait between pr create and pr merge)
 
+## Base validation
+TEST SHA: fdacd0c
+TESTS: features/test_T109_ci_wait.py
+RESULT S1: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
+RESULT S2: fail   (base main; expected: tools/ci_wait.py absent, no fail/FAIL lines)
+RESULT S3: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
+RESULT S4: fail   (base main; expected: tools/ci_wait.py absent, no timeout line)
+RESULT S5: fail   (base main; expected: tools/ci_wait.py absent, no fail line; new clause also confirmed failing on branch HEAD: `CI pr 12: error`, exit 2)
+RESULT S6: fail   (base main; expected: tools/ci_wait.py absent, no none line)
+RESULT S7: fail   (base main; expected: tools/ci_wait.py absent, no REASON line)
+RESULT S8: fail   (base main; expected: old SKILL.md step 7 lacks ci_wait between pr create and pr merge)
+
 ## Build notes
 Off-plan edits: none
 Live proof on the real PR (0007 E2/E3): to be checked by hand.
@@ -177,6 +189,7 @@ BREAK ci.yml present, zero checks, --timeout below --grace: ci_wait.py 1 --timeo
 BREAK unknown or missing bucket next to a pass: [{pass},{bucket:"weird"}] -> expected not silently ignored vs actual pass exit 0 -> no backlog
 
 ## Review
+- tools/ci_wait.py:17 - gh exit 1 + stderr substring `no checks reported` = zero checks (found live on PR #158); a gh wording change brings back exit 2 (fails safe, no merge)
 - tools/ci_wait.py:11-24 - exit 1 with a JSON list is a normal answer (failed checks); a wrong parse here would turn gh errors into a pass or a fail into an error
 - tools/ci_wait.py:50-60 - pass rule (D3): cancel = fail, skipping neutral, at least one pass; unknown buckets next to a pass are ignored (BREAK, no backlog)
 - tools/ci_wait.py:62-74 - grace vs timeout deadlines; --timeout < --grace with ci.yml reports timeout, not fail (BREAK, unreachable with defaults 600/60)
@@ -187,14 +200,23 @@ BREAK unknown or missing bucket next to a pass: [{pass},{bucket:"weird"}] -> exp
 LIVE ci_wait.py 158 right after gh pr create: `CI pr 158: error` / `REASON gh pr checks failed (exit 1): no checks reported on the 'feat/T109-ship-waits-ci' branch`, exit 2. Real gh reports zero checks as exit 1 + stderr, not `[]`. Not merged.
 fix round 2: A2 amended, S5 extended; new test pair below.
 
-## Base validation
-TEST SHA: fdacd0c
-TESTS: features/test_T109_ci_wait.py
-RESULT S1: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
-RESULT S2: fail   (base main; expected: tools/ci_wait.py absent, no fail/FAIL lines)
-RESULT S3: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
-RESULT S4: fail   (base main; expected: tools/ci_wait.py absent, no timeout line)
-RESULT S5: fail   (base main; expected: tools/ci_wait.py absent, no fail line; new clause also confirmed failing on branch HEAD: `CI pr 12: error`, exit 2)
-RESULT S6: fail   (base main; expected: tools/ci_wait.py absent, no none line)
-RESULT S7: fail   (base main; expected: tools/ci_wait.py absent, no REASON line)
-RESULT S8: fail   (base main; expected: old SKILL.md step 7 lacks ci_wait between pr create and pr merge)
+## Verify 2026-12-12 (round 3)
+GUARD: 0 fail, 2 warn
+WARN .claude-plugin/plugin.json: not in ## Files
+WARN CHANGELOG.md: not in ## Files
+CHANGED: .claude-plugin/plugin.json CHANGELOG.md README.md skills/ship/SKILL.md tools/ci_wait.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass (incl. no-checks exit 1 clause)
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+RUN test: pass (72 tests)
+RUN features: pass (259 tests)
+RUN lint: pass
+SMOKE: not configured (exit 2)
+CHECKS: sast/boundaries/dupes/mutate all empty, skipped
+SECURITY (risk: io): subprocess list args, no shell, timeout=60. New clause tools/ci_wait.py:17 requires exit 1 + empty stdout + stderr substring, returns [] only then; no concrete issue. NOTE: `pr` unvalidated to gh (as before).
+VERIFY T109: pass
