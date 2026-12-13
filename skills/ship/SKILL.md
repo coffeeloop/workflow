@@ -23,7 +23,7 @@ The user is a solo developer and new to git. Running /ship is their approval to 
                                         # ticket branch: --title "<id>: <goal>" and a --body of the ticket's
                                         # Goal, its ## Review lines, the latest RESULT lines, and
                                         # `Closes #<issue>` from .claude/github-project.json items[<id>]
-   python3 ${CLAUDE_PLUGIN_ROOT}/tools/ci_wait.py <pr>   # waits for checks; exit 0 = pass (or no CI)
+   python3 ${CLAUDE_PLUGIN_ROOT}/tools/ci_wait.py <pr> --sha $(git rev-parse HEAD)   # waits for checks; exit 0 = pass (or no CI)
    gh pr merge --merge --delete-branch                   # only when ci_wait exited 0
    git switch main && git pull --ff-only
    ```

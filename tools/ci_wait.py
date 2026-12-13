@@ -26,6 +26,18 @@ def poll(pr, root):
     return [c for c in data if isinstance(c, dict)]
 
 
+def head_oid(pr, root):
+    try:
+        p = subprocess.run(["gh", "pr", "view", pr, "--json", "headRefOid"],
+                           cwd=root, capture_output=True, text=True, timeout=60, check=False)
+        oid = json.loads(p.stdout).get("headRefOid")
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError) as e:
+        raise RuntimeError(f"gh pr view failed: {e}")
+    if p.returncode != 0 or not isinstance(oid, str):
+        raise RuntimeError(f"gh pr view failed (exit {p.returncode}): {p.stderr.strip()[:200] or 'no output'}")
+    return oid
+
+
 def line(prefix, c):
     return f"{prefix} {c.get('name', '?')} {c.get('link', '')}".rstrip()
 
@@ -37,6 +49,7 @@ def main():
     ap.add_argument("--timeout", type=float, default=600)
     ap.add_argument("--grace", type=float, default=60)
     ap.add_argument("--interval", type=float, default=10)
+    ap.add_argument("--sha")
     a = ap.parse_args()
     root = Path(a.root).resolve()
     has_ci = (root / ".github" / "workflows" / "ci.yml").exists()
@@ -45,6 +58,14 @@ def main():
     head = f"CI pr {a.pr}:"
     while True:
         try:
+            if a.sha:
+                oid = head_oid(a.pr, root)
+                if not (oid.startswith(a.sha) or a.sha.startswith(oid)):
+                    if time.monotonic() >= deadline:
+                        print(f"{head} timeout\nREASON PR head {oid} is not {a.sha}")
+                        sys.exit(3)
+                    time.sleep(max(0, min(a.interval, deadline - time.monotonic())))
+                    continue
             checks = poll(a.pr, root)
         except RuntimeError as e:
             print(f"{head} error\nREASON {e}")

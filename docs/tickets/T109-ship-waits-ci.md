@@ -245,3 +245,4 @@ RESULT S6: fail   (base main; expected: tools/ci_wait.py absent, no none line)
 RESULT S7: fail   (base main; expected: tools/ci_wait.py absent, no REASON line)
 RESULT S8: fail   (base main; expected: old SKILL.md step 7 lacks ci_wait; on branch HEAD also fails: ci_wait call has no --sha)
 RESULT S9: fail   (base main; expected: tools/ci_wait.py absent; on branch HEAD also fails: `unrecognized arguments: --sha bbb222`, no pass line; S1-S7 still pass on HEAD)
+Least sure about: tools/ci_wait.py main loop --sha branch (sha prefix match, timeout path); skills/ship/SKILL.md:26.
