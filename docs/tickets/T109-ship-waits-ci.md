@@ -1,7 +1,7 @@
 ---
 id: T109
 epic: E00
-status: ready
+status: done
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -145,6 +145,20 @@ RESULT S6: fail   (base main; expected: tools/ci_wait.py absent, no none line)
 RESULT S7: fail   (base main; expected: tools/ci_wait.py absent, no REASON line)
 RESULT S8: fail   (base main; expected: old SKILL.md step 7 lacks ci_wait between pr create and pr merge)
 
+## Base validation
+TEST SHA: 4f25199
+TESTS: features/test_T109_ci_wait.py
+RESULT S1: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
+RESULT S2: fail   (base main; expected: tools/ci_wait.py absent, no fail/FAIL lines)
+RESULT S3: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
+RESULT S4: fail   (base main; expected: tools/ci_wait.py absent, no timeout line)
+RESULT S5: fail   (base main; expected: tools/ci_wait.py absent, no fail line)
+RESULT S6: fail   (base main; expected: tools/ci_wait.py absent, no none line)
+RESULT S7: fail   (base main; expected: tools/ci_wait.py absent, no REASON line)
+RESULT S8: fail   (base main; expected: old SKILL.md step 7 lacks ci_wait; on branch HEAD also fails: ci_wait call has no --sha)
+RESULT S9: fail   (base main; expected: tools/ci_wait.py absent; on branch HEAD also fails: `unrecognized arguments: --sha bbb222`, no pass line; S1-S7 still pass on HEAD)
+Least sure about: tools/ci_wait.py main loop --sha branch (sha prefix match, timeout path); skills/ship/SKILL.md:26.
+
 ## Build notes
 Off-plan edits: none
 Live proof on the real PR (0007 E2/E3): to be checked by hand.
@@ -197,11 +211,11 @@ BREAK ci.yml present, zero checks, --timeout below --grace: ci_wait.py 1 --timeo
 BREAK unknown or missing bucket next to a pass: [{pass},{bucket:"weird"}] -> expected not silently ignored vs actual pass exit 0 -> no backlog
 
 ## Review
+- tools/ci_wait.py --sha head-match loop - prefix match both ways: empty headRefOid or empty/short --sha weakens the stale-check guard -> T112, T113, T114
+- skills/ship/SKILL.md:26 - `--sha $(git rev-parse HEAD)` is what makes stale runs not count (found live on PR #158)
 - tools/ci_wait.py:17 - gh exit 1 + stderr substring `no checks reported` = zero checks (found live on PR #158); a gh wording change brings back exit 2 (fails safe, no merge)
 - tools/ci_wait.py:11-24 - exit 1 with a JSON list is a normal answer (failed checks); a wrong parse here would turn gh errors into a pass or a fail into an error
 - tools/ci_wait.py:50-60 - pass rule (D3): cancel = fail, skipping neutral, at least one pass; unknown buckets next to a pass are ignored (BREAK, no backlog)
-- tools/ci_wait.py:62-74 - grace vs timeout deadlines; --timeout < --grace with ci.yml reports timeout, not fail (BREAK, unreachable with defaults 600/60)
-- skills/ship/SKILL.md:26-30 - the only merge call is now gated on exit 0; until the plugin update lands, this PR itself ships through the old /ship
 - tools/ci_wait.py:13 - `pr` goes to gh unvalidated (leading `-` read as a flag); caller is /ship only
 
 ## Verify 2026-12-12 (live, PR #158)
@@ -233,16 +247,28 @@ VERIFY T109: pass
 LIVE ci_wait.py 158 right after `git push`: `CI pr 158: pass` exit 0 in seconds, but PR head 05edd68 had no run yet (only ff1ba8f success). Stale pass. Not merged. User chose to fix in T109 (2026-12-12): A10 + S9, S8 extended.
 fix round 3
 
-## Base validation
-TEST SHA: 4f25199
-TESTS: features/test_T109_ci_wait.py
-RESULT S1: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
-RESULT S2: fail   (base main; expected: tools/ci_wait.py absent, no fail/FAIL lines)
-RESULT S3: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
-RESULT S4: fail   (base main; expected: tools/ci_wait.py absent, no timeout line)
-RESULT S5: fail   (base main; expected: tools/ci_wait.py absent, no fail line)
-RESULT S6: fail   (base main; expected: tools/ci_wait.py absent, no none line)
-RESULT S7: fail   (base main; expected: tools/ci_wait.py absent, no REASON line)
-RESULT S8: fail   (base main; expected: old SKILL.md step 7 lacks ci_wait; on branch HEAD also fails: ci_wait call has no --sha)
-RESULT S9: fail   (base main; expected: tools/ci_wait.py absent; on branch HEAD also fails: `unrecognized arguments: --sha bbb222`, no pass line; S1-S7 still pass on HEAD)
-Least sure about: tools/ci_wait.py main loop --sha branch (sha prefix match, timeout path); skills/ship/SKILL.md:26.
+## Verify 2026-12-12 (round 4, --sha)
+GUARD: 0 fail, 2 warn
+WARN .claude-plugin/plugin.json: not in ## Files
+WARN CHANGELOG.md: not in ## Files
+CHANGED: .claude-plugin/plugin.json CHANGELOG.md README.md skills/ship/SKILL.md tools/ci_wait.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass (step 7 passes --sha)
+RESULT S9: pass
+RUN test: pass (72 tests)
+RUN features: pass (260 tests)
+RUN lint: pass
+SMOKE: not configured (exit 2)
+CHECKS: sast/boundaries/dupes/mutate all empty, skipped
+SECURITY (risk: io): list args, no shell, timeout=60; --sha is only compared locally, never passed to gh. NOTE: `pr` unvalidated to gh (as before).
+VERIFY T109: pass
+BREAK empty headRefOid matches any --sha via real caller skills/ship/SKILL.md:26 (ci_wait.py <pr> --sha $(git rev-parse HEAD)): gh pr view returns headRefOid "" -> expected timeout/error vs actual "CI pr 1: pass", exit 0 (a.sha.startswith("") is True) -> T112
+BREAK empty --sha disables guard via real caller skills/ship/SKILL.md:26 (git rev-parse HEAD yields empty): --sha "" with PR head "zzz" -> expected error/refusal vs actual guard skipped, pass exit 0 -> T113
+BREAK short --sha accepted as match via real caller skills/ship/SKILL.md:26: --sha a vs head abc123def -> expected reject or min length vs actual pass (prefix both ways, no minimum length) -> T114
+BREAK uppercase --sha never matches (no real caller: git emits lowercase): --sha ABC123DEF vs head abc123def -> expected match vs actual timeout exit 3 -> no backlog
