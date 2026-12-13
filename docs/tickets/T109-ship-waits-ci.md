@@ -1,7 +1,7 @@
 ---
 id: T109
 epic: E00
-status: done
+status: draft
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -32,6 +32,7 @@ DESIGN INPUT: D1, D2, D3 asked
 - [x] A7 "ci.yml present" means `<root>/.github/workflows/ci.yml` exists on disk. With it present, zero checks for longer than `--grace` is fail with `REASON no checks reported`. Without it, zero checks after `--grace` gives `CI pr <pr>: none` and exit 0, so a repo without CI merges as before. 0007 D4 scopes the failure rule to repos with ci.yml. Once T110 lands, every project gets ci.yml.
 - [x] A8 Time is measured with `time.monotonic()` from the start of the run. The tool sleeps `--interval` between polls and never sleeps past the deadline.
 - [x] A9 /ship step 7 becomes: push, create the PR, `python3 ${CLAUDE_PLUGIN_ROOT}/tools/ci_wait.py <pr>`, and then `gh pr merge` only when it exits 0. Otherwise /ship shows the tool's output in plain words and stops without merging. This applies to every /ship run, not only ticket branches.
+- [x] A10 `--sha SHA` (optional): before reading checks, poll `gh pr view <pr> --json headRefOid` until it equals SHA (full or prefix match), then read checks. A mismatch past `--timeout` prints `CI pr <pr>: timeout` with `REASON PR head <head> is not <sha>` and exits 3. Found live on PR #158: right after a push, `gh pr checks` still showed the previous commit's passing run. /ship always passes `--sha $(git rev-parse HEAD)`. Without `--sha` the behaviour is unchanged.
 
 ## Edge cases
 - all checks pass -> S1
@@ -110,8 +111,15 @@ Scenario: S7 gh errors are reported, never passed
 Scenario: S8 /ship merges only after ci_wait passes
   Given `skills/ship/SKILL.md`
   When step 7 is read
-  Then it runs `tools/ci_wait.py` after `gh pr create` and before `gh pr merge`, and says to merge only when it exits 0 and otherwise stop without merging
+  Then it runs `tools/ci_wait.py` with `--sha` after `gh pr create` and before `gh pr merge`, and says to merge only when it exits 0 and otherwise stop without merging
   Fails if: `gh pr merge` comes before ci_wait or without it, or there is no stop-on-failure rule
+
+Scenario: S9 With --sha, checks from an older commit never count
+  Given a fake `gh` whose `pr view` returns `headRefOid` `aaa111` on the first call and `bbb222` after that, and whose `pr checks` returns `ci` = `pass`
+  When `ci_wait.py 12 --sha bbb222 --interval 0.05 --timeout 5` runs
+  Then it prints `CI pr 12: pass` and exits 0, and the log shows a `pr view` call with `headRefOid` before any `pr checks` call that the result is based on
+  And with `pr view` always returning `aaa111`, `ci_wait.py 12 --sha bbb222 --interval 0.05 --timeout 0.5` prints `CI pr 12: timeout` and a `REASON` line containing `bbb222`, never prints `CI pr 12: pass`, and exits 3
+  Fails if: checks are read and passed while the PR head is still the old commit, or the mismatch exits 0
 
 ## Base validation
 TEST SHA: 8a8cee4
@@ -220,3 +228,7 @@ SMOKE: not configured (exit 2)
 CHECKS: sast/boundaries/dupes/mutate all empty, skipped
 SECURITY (risk: io): subprocess list args, no shell, timeout=60. New clause tools/ci_wait.py:17 requires exit 1 + empty stdout + stderr substring, returns [] only then; no concrete issue. NOTE: `pr` unvalidated to gh (as before).
 VERIFY T109: pass
+
+## Verify 2026-12-12 (live 2, PR #158)
+LIVE ci_wait.py 158 right after `git push`: `CI pr 158: pass` exit 0 in seconds, but PR head 05edd68 had no run yet (only ff1ba8f success). Stale pass. Not merged. User chose to fix in T109 (2026-12-12): A10 + S9, S8 extended.
+fix round 3
