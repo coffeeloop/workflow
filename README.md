@@ -523,6 +523,7 @@ A line that leaves something to check must end with `-> T<nnn>`, a row in `docs/
 Configure project commands in `.claude/verify-harness.yaml`.
 
 After changing `verbs`, regenerate the CI workflow with `python3 tools/ci_gen.py` (`--check` reports drift).
+/ship waits for PR checks with `python3 tools/ci_wait.py <pr>` and merges only when it exits 0 (1 fail, 2 error, 3 timeout).
 
 ```yaml
 verbs: {}

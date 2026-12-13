@@ -23,8 +23,10 @@ The user is a solo developer and new to git. Running /ship is their approval to 
                                         # ticket branch: --title "<id>: <goal>" and a --body of the ticket's
                                         # Goal, its ## Review lines, the latest RESULT lines, and
                                         # `Closes #<issue>` from .claude/github-project.json items[<id>]
-   gh pr merge --merge --delete-branch
+   python3 ${CLAUDE_PLUGIN_ROOT}/tools/ci_wait.py <pr> --sha $(git rev-parse HEAD)   # waits for checks; exit 0 = pass (or no CI)
+   gh pr merge --merge --delete-branch                   # only when ci_wait exited 0
    git switch main && git pull --ff-only
    ```
+   Merge only when `ci_wait.py` exits 0. On any other exit (1 fail, 2 error, 3 timeout) stop without merging: show its `FAIL`/`PENDING`/`REASON` lines in plain words and let the user decide. This applies to every /ship run.
 8. **Plugin repo only**: read the marketplace name from `.claude-plugin/marketplace.json`, then `claude plugin marketplace update <marketplace>` and `claude plugin update <plugin>@<marketplace>`. Tell the user to restart Claude Code to use it.
 9. **Report** in 3-4 lines: PR link, this ticket's API-equivalent cost from `docs/RETRO.md`, what got merged (one line per commit), that this computer and GitHub now match, and that the next piece of work will start on a new branch.
