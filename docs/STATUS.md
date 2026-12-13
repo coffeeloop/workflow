@@ -1,9 +1,9 @@
 # Status
 ## Resume note
-- Phase 1 (decision 0007, CI as merge gate): T109 done on feat/T109-ship-waits-ci, shipping via PR. `tools/ci_wait.py <pr>` polls `gh pr checks` (timeout 600s, no-checks grace 60s, cancel=fail, skip neutral; D1-D3); /ship step 7 merges only on exit 0.
-- Next: `/clear`, then `/ticket` (T110 init-project-ci, then T111 main-protection, user approved 2026-12-12).
+- Phase 1 (decision 0007, CI as merge gate): T109 done, shipping via PR #158. `tools/ci_wait.py <pr> --sha <HEAD>` waits until the PR head is that commit, then polls checks (timeout 600s, no-checks grace 60s, cancel=fail, skip neutral). /ship step 7 merges only on exit 0.
+- Next: `/clear`, then `/ticket` (T110 init-project-ci, then T111 main-protection, user approved 2026-12-12; T112-T114 before T111 is wise).
 - Open: T110 should fold in the env-prefixed command finding (`CI=1 npm test` misses setup-node). T109 breaker found 3 edge cases (null link prints `None`, --timeout < --grace reports timeout, unknown bucket next to a pass ignored). backlog.py refused them: no `via` path. They are recorded in the ticket's Verify section.
-- Live proof (0007 E2): the first live run on PR #158 found that gh reports zero checks as exit 1 + `no checks reported`. The fix is at ci_wait.py:17 (S5 extended). PR #158 is gated by the repo's own `tools/ci_wait.py`.
+- Live runs on PR #158 found two gh quirks, both fixed in T109: zero checks comes back as exit 1 + `no checks reported`, and right after a push gh shows the previous commit's run (hence `--sha`). Breaker findings on `--sha` hardening are T112-T114 (empty head/sha, short sha).
 - Parked: branch `wip/security-baseline` (unreviewed security pass, edits a locked test + STATUS by hand); Phase 2 input, must go through /ticket.
 - Gotchas: ruff via `uvx ruff check .`. Feature suite is `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed. New tools/*.py need the exec bit (ruff EXE001).
 
