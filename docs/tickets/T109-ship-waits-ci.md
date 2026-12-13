@@ -1,7 +1,7 @@
 ---
 id: T109
 epic: E00
-status: draft
+status: ready
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -232,3 +232,16 @@ VERIFY T109: pass
 ## Verify 2026-12-12 (live 2, PR #158)
 LIVE ci_wait.py 158 right after `git push`: `CI pr 158: pass` exit 0 in seconds, but PR head 05edd68 had no run yet (only ff1ba8f success). Stale pass. Not merged. User chose to fix in T109 (2026-12-12): A10 + S9, S8 extended.
 fix round 3
+
+## Base validation
+TEST SHA: 4f25199
+TESTS: features/test_T109_ci_wait.py
+RESULT S1: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
+RESULT S2: fail   (base main; expected: tools/ci_wait.py absent, no fail/FAIL lines)
+RESULT S3: fail   (base main; expected: tools/ci_wait.py absent, no pass line)
+RESULT S4: fail   (base main; expected: tools/ci_wait.py absent, no timeout line)
+RESULT S5: fail   (base main; expected: tools/ci_wait.py absent, no fail line)
+RESULT S6: fail   (base main; expected: tools/ci_wait.py absent, no none line)
+RESULT S7: fail   (base main; expected: tools/ci_wait.py absent, no REASON line)
+RESULT S8: fail   (base main; expected: old SKILL.md step 7 lacks ci_wait; on branch HEAD also fails: ci_wait call has no --sha)
+RESULT S9: fail   (base main; expected: tools/ci_wait.py absent; on branch HEAD also fails: `unrecognized arguments: --sha bbb222`, no pass line; S1-S7 still pass on HEAD)
