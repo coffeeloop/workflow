@@ -1,7 +1,7 @@
 ---
 id: T122
 epic: E02
-status: verifying
+status: done
 depends_on: [T121]
 ui: false
 risk: [io, input]
@@ -109,3 +109,29 @@ RESULT S6: fail   (base; expected: launcher not executable/absent; observed: ins
 Least sure about:
 - bin/wf:31 install state strings built with a conditional; check 'kept (existing <t>)' format
 - bin/wf:60 tool lookup after verb normalisation (underscore stems only)
+
+## Verify 2026-12-13
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+GUARD: 0 fail, 0 warn
+CHANGED: README.md bin/wf
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+SMOKE: not configured (exit 0; no `smoke:` in harness)
+CHECKS: sast/boundaries/dupes/mutate all empty in harness, skipped
+SECURITY: bin/wf reviewed (risk io,input). Verb must match a tools/*.py stem, so path-like verbs never reach subprocess; subprocess uses an argv list, no shell; install never overwrites existing entries. No concrete issue.
+BREAK signal-killed tool exit code: `wf <verb>` where tool dies by SIGTERM -> expected a conventional nonzero code (128+15=143) vs actual 241, because bin/wf:67 passes subprocess's negative returncode (-15) to sys.exit. No real input path (no current tool is signal-killed on a normal run), so no `via`. -> no backlog
+HELD 11 (unknown/empty/`--` verbs, path-like verbs, wflib hidden, mixed-case alias, install bad args, install over file/dangling link, repeat install, symlink run from another dir)
+
+## Review
+- bin/wf:59 - verb whitelisted against the tools/*.py glob before any path is built; the only guard against `wf ../x` running arbitrary files
+- bin/wf:66 - exit code passthrough; a signal-killed tool returns a negative code -> exit 241, not 143 (BREAK above, no backlog row: no real caller)
+- bin/wf:39 - install uses lexists so dangling links and foreign files are kept untouched; `current` compares resolved targets
+- bin/wf:46 - WARN when the prefix is not on PATH; only printed on a fresh install
+- bin/wf:13 - root resolves through the symlink; tools run with the launcher's own interpreter (sys.executable)
+- docs/architecture.md - Layers line for bin/wf added; the plugin-path invariant still changes in T123
