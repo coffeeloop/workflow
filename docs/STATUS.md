@@ -1,12 +1,12 @@
 # Status
 ## Resume note
-- T122 done (feat/T122-wf-cli, ships via PR): `bin/wf <verb>` runs `tools/<verb>.py` from its own clone (hyphenated verbs, `_` alias), any cwd, no CLAUDE_PLUGIN_ROOT, same interpreter as wf.
-- Bare `wf` / unknown verb: `VERB <name>` lines, exit 2 (`REASON unknown verb: x` first); `wf --help` exit 0. Verbs = tools/*.py minus wflib, plus `install`.
-- `bin/wf install [--prefix DIR]` symlinks to ~/.local/bin/wf: `WF install: installed|current|kept (existing <path>)`; WARN when DIR not on PATH.
-- Breaker: signal-killed tool exits 241 not 143 (bin/wf:66); no backlog row (no real caller).
-- Not yet: skills/agents/hooks/ci.yml/pre-push still call `${CLAUDE_PLUGIN_ROOT}/tools` -> T123.
-- Next: `/clear`, then `/ticket` (T123 callers-use-wf).
-- Gotchas: installed plugin's gate (0.10.51) reports ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Review base-validator tests with `uvx ruff check .`; new tools need mode 0755.
+- T123 done (feat/T123-callers-use-wf, ships via PR): skills call `${CLAUDE_PLUGIN_ROOT}/bin/wf <verb>` (hyphenated verbs); hooks spawn `[sys.executable, <root>/bin/wf, <verb>]` (pre_tool ledger, session_start ghproject, post_tool gate).
+- features/test_T123 is the leftover check: any `CLAUDE_PLUGIN_ROOT}/tools` in skills/agents/hooks fails CI (features verb). architecture.md rule updated.
+- ci.yml and pre-push stay vendored (`.claude/wf/` / `tools/`) by design (T123 D2).
+- D3: done-ticket tests asserting old skill text (T029, T039, T054, T066, T104, T109, T110, T111) were amended in T123's test commits (call text only).
+- Leftover prose: hooks/pre_tool.py:233,248 still say "tools/ledger.py" in docstring/deny text (cosmetic, no row).
+- Next: `/clear`, then `/ticket` (T124 host-runner).
+- Gotchas: installed plugin's gate (0.10.51) reports `ci.yml is not what ci_gen.py generates (CI ci.yml: drift)` until the plugin updates after ship; `python3 tools/gate.py` passes. Review base-validator tests with `uvx ruff check .`; new tools need mode 0755.
 - Open: T139 (two tickets in one PR false-fail the test lock); T140/T141 prepush install follow-ups; T111 D1 (make repo public, `ci_protect.py --apply`).
 - This repo has no pre-push hook installed yet: `python3 tools/prepush.py --install` to dogfood it.
 - docs/ledger.jsonl/RETRO.md uncommitted: /ship commits them. Parked: branch `wip/security-baseline`.
