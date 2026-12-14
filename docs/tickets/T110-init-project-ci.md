@@ -1,7 +1,7 @@
 ---
 id: T110
 epic: E01
-status: verifying
+status: ready
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -128,6 +128,16 @@ RESULT S5: fail   (base; expected: --vendor unrecognized)
 RESULT S6: fail   (base; expected: hand-written ci.yml overwritten)
 RESULT S7: fail   (base; expected: gate passes with drifted ci.yml)
 RESULT S8: fail   (base; expected: SKILL.md never calls ci_gen.py --vendor)
+TEST SHA: ce8b798b5754e3a16bf41f2e048746a434ae3f56
+TESTS: features/test_T110_init_project_ci.py
+RESULT S1: fail   (base 2d131de; same 26 failures as the first pair; change is lint-only: PLAIN: ClassVar[dict])
+RESULT S2: fail   (base 2d131de)
+RESULT S3: fail   (base 2d131de)
+RESULT S4: fail   (base 2d131de)
+RESULT S5: fail   (base 2d131de)
+RESULT S6: fail   (base 2d131de)
+RESULT S7: fail   (base 2d131de)
+RESULT S8: fail   (base 2d131de)
 
 ## Build notes
 Off-plan edits: none. pnpm/action-setup pinned v6.1.1 -> 73e46992 (gh api). 0007 E5 not run on a scratch repo by hand.
@@ -137,4 +147,4 @@ Least sure about:
 - tools/ci_gen.py main(): vendored-mode autodetect also triggers on a stray hand-made `.claude/wf/run_verb.py`.
 - tools/gate.py ci_drift: 30s timeout counts as drift.
 
-[CLARIFICATION NEEDED] `uvx ruff check .` (harness `lint`) fails with 2 RUF012 in the locked test features/test_T110_init_project_ci.py:82 and :141 (`PLAIN = {...}` class attributes). Proposed test-only fix, no behaviour change: `from typing import ClassVar` and `PLAIN: ClassVar[dict] = {...}`, committed as a new TEST SHA + TESTS pair. OK to apply?
+Clarification (answered: apply fix, user 2026-12-13; done in ce8b798): `uvx ruff check .` (harness `lint`) fails with 2 RUF012 in the locked test features/test_T110_init_project_ci.py:82 and :141 (`PLAIN = {...}` class attributes). Proposed test-only fix, no behaviour change: `from typing import ClassVar` and `PLAIN: ClassVar[dict] = {...}`, committed as a new TEST SHA + TESTS pair. OK to apply?
