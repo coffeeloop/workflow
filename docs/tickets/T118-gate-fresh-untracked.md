@@ -1,7 +1,7 @@
 ---
 id: T118
 epic: E00
-status: verifying
+status: done
 depends_on: []
 ui: false
 risk: []
@@ -82,3 +82,19 @@ RESULT S3: fail   (base; expected: gate passes because the untracked file was al
 ## Build notes
 Least sure about:
 - tools/gate.py:50 untracked check uses text=True stdout; any untracked non-docs/.claude file (incl. tests) marks stale
+
+## Verify 2026-12-13
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/gate.py
+RUN test: pass
+RUN features: pass
+RUN lint: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks: sast/boundaries/dupes/mutate not configured. Security: risk empty, skipped.
+
+## Review
+- tools/gate.py:56 - untracked check shells out to git ls-files; any untracked non-docs/.claude file (tests included) now marks evidence stale, so commit before verify
+- tools/gate.py:54 - a missing git binary raises FileNotFoundError from fresh(), same as the existing git diff call (breaker OUT, not new)
