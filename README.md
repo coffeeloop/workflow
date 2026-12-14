@@ -524,6 +524,7 @@ Configure project commands in `.claude/verify-harness.yaml`.
 
 After changing `verbs`, regenerate the CI workflow with `python3 tools/ci_gen.py` (`--check` reports drift).
 /ship waits for PR checks with `python3 tools/ci_wait.py <pr>` and merges only when it exits 0 (1 fail, 2 error, 3 timeout).
+`python3 tools/ci_protect.py [--branch main] [--apply]` checks that main requires the `ci` check (admins included); `--apply` turns it on, keeping existing settings (exit 0 ok/applied, 1 missing, 2 error, 3 unavailable on a free private repo).
 
 ```yaml
 verbs: {}
