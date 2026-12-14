@@ -216,12 +216,12 @@ class PullBeforeRead(Base):
     def test_s6_skills_pull_first(self):
         build = (PLUGIN / "skills" / "build" / "SKILL.md").read_text()
         start = next((x for x in build.splitlines() if x.startswith("1. **Start**")), "")
-        cmd = "tools/ghproject.py . --pull $ARGUMENTS"
+        cmd = "${CLAUDE_PLUGIN_ROOT}/bin/wf ghproject . --pull $ARGUMENTS"
         self.assertIn(cmd, start)
         self.assertLess(start.index(cmd), start.index("refuse"))
         ticket = (PLUGIN / "skills" / "ticket" / "SKILL.md").read_text()
         sec = ticket.split("## Revising", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("tools/ghproject.py . --pull T<nnn>", sec)
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/bin/wf ghproject . --pull T<nnn>", sec)
 
 
 if __name__ == "__main__":

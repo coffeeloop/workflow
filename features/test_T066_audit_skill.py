@@ -106,7 +106,7 @@ class Skill(unittest.TestCase):
         self.assertIn("explore", body)
         for lvl in ("P0", "P1", "P2", "P3"):
             self.assertIn(lvl, body)
-        self.assertIn('backlog.py add --source "audit', body)
+        self.assertIn('bin/wf backlog add --source "audit', body)
         self.assertIn("--first", body)
 
     def test_S5_nothing_else_invokes_audit(self):
