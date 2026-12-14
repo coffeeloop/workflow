@@ -102,3 +102,16 @@ Scenario: S5 Done tickets' skill-text tests follow the new call form
   When the features suite runs
   Then they pass against skills that call `${CLAUDE_PLUGIN_ROOT}/bin/wf autorun|audit|ci-gen --vendor|ci-protect --apply`
   Fails if: the skills still use the `tools/<x>.py` path (the amended assertions fail on base)
+
+## Base validation
+TEST SHA: 4003ddb3a7427ff15521ec273c9cdd38e2e29e95
+TESTS: features/test_T123_callers_use_wf.py features/test_T054_autorun.py features/test_T066_audit_skill.py features/test_T110_init_project_ci.py features/test_T111_ci_protect.py
+RESULT S1: fail   (base; expected: any skill, agent or hook still contains ${CLAUDE_PLUGIN_ROOT}/tools)
+RESULT S2: fail   (base; expected: a skill has no bin/wf calls; all 9 skills fail)
+RESULT S3: fail   (base; expected: hooks still build tools/<x>.py or with_name("<x>.py") paths)
+RESULT S4: fail   (base; expected: old python3 ${CLAUDE_PLUGIN_ROOT}/tools/<x>.py rule still in architecture.md)
+RESULT S5: fail   (base; expected: amended T054/T066/T110/T111 assertions fail on the tools/<x>.py skill text)
+
+TEST SHA: 1bebc29a9e51fdf91f1ccf877316ffa7383db508
+TESTS: features/test_T029_roadmap_review.py features/test_T039_pull_before_read.py features/test_T066_audit_skill.py features/test_T104_trust_boundary_breaker_gate.py features/test_T109_ci_wait.py
+RESULT S5: fail   (base; expected: T029, T039, T066:109, T104, T109 amended assertions fail on the old tools/<x>.py skill text)
