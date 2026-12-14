@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 REPO = Path(__file__).resolve().parent.parent
 TOOL = REPO / "tools" / "ci_gen.py"
@@ -79,7 +80,7 @@ class Base(unittest.TestCase):
 
 
 class Node(Base):
-    PLAIN = {"test": "python3 -m unittest"}
+    PLAIN: ClassVar[dict] = {"test": "python3 -m unittest"}
 
     def node_repo(self, lock=None, pkg='{"name": "x"}', extra=None):
         files = {"package.json": pkg}
@@ -138,7 +139,7 @@ class Node(Base):
 
 
 class Python(Base):
-    PLAIN = {"test": "python3 -m unittest"}
+    PLAIN: ClassVar[dict] = {"test": "python3 -m unittest"}
 
     def test_S2_python_manifests(self):
         """S2 Python manifests add the matching install, before the first verb."""
