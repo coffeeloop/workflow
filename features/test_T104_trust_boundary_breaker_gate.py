@@ -36,8 +36,8 @@ class Docs(unittest.TestCase):
 
     def test_S4_build_passes_whole_line(self):
         text = (REPO / "skills/build/SKILL.md").read_text()
-        calls = re.findall(r"backlog\.py\s+add[^\n]*", text)
-        self.assertTrue(calls, "no backlog.py add call")
+        calls = re.findall(r"bin/wf\s+backlog\s+add[^\n]*", text)
+        self.assertTrue(calls, "no bin/wf backlog add call")
         self.assertTrue(any("<BREAK line>" in c for c in calls), calls)
         self.assertFalse(any("<BREAK text>" in c for c in calls), calls)
         self.assertIn("-> no backlog", text)

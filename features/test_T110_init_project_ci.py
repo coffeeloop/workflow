@@ -388,9 +388,9 @@ class Skill(unittest.TestCase):
     def test_S8_init_project_generates_ci(self):
         """S8 /init-project runs ci_gen.py --vendor after the harness verbs step."""
         lines = (REPO / "skills" / "init-project" / "SKILL.md").read_text().splitlines()
-        call = [i for i, ln in enumerate(lines) if "ci_gen.py --vendor" in ln]
-        self.assertTrue(call, "init-project never calls ci_gen.py --vendor")
-        self.assertIn("${CLAUDE_PLUGIN_ROOT}/tools/ci_gen.py --vendor", lines[call[0]])
+        call = [i for i, ln in enumerate(lines) if "ci-gen --vendor" in ln]
+        self.assertTrue(call, "init-project never calls ci-gen --vendor")
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/bin/wf ci-gen --vendor", lines[call[0]])
         verbs = [i for i, ln in enumerate(lines) if re.search(r"harness `verbs`", ln)]
         self.assertTrue(verbs)
         self.assertGreater(call[0], verbs[0], "ci_gen is called before the verbs are filled")

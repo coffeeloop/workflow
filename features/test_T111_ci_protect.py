@@ -211,10 +211,10 @@ class InitProjectSkill(unittest.TestCase):
     def test_S8_init_project_offers_protection_and_applies_on_yes(self):
         """S8 /init-project asks before running ci_protect.py --apply, after the ci.yml step."""
         lines = SKILL.read_text().splitlines()
-        call = [i for i, ln in enumerate(lines) if "ci_protect.py" in ln]
+        call = [i for i, ln in enumerate(lines) if "ci-protect" in ln]
         self.assertTrue(call, "init-project never references ci_protect.py")
-        self.assertIn("${CLAUDE_PLUGIN_ROOT}/tools/ci_protect.py --apply", "\n".join(lines))
-        ci = [i for i, ln in enumerate(lines) if "ci_gen.py --vendor" in ln]
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/bin/wf ci-protect --apply", "\n".join(lines))
+        ci = [i for i, ln in enumerate(lines) if "ci-gen --vendor" in ln]
         self.assertTrue(ci)
         self.assertGreater(call[0], ci[0], "protection step must come after the ci.yml step")
         text = "\n".join(lines[call[0] - 2:call[0] + 6])

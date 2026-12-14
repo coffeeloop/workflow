@@ -102,11 +102,11 @@ class Skill(unittest.TestCase):
         self.assertRegex(fm, r"(?m)^model:\s*opus\s*$")
         self.assertRegex(fm, r"(?m)^disable-model-invocation:\s*true\s*$")
         body = text[m.end():]
-        self.assertIn("${CLAUDE_PLUGIN_ROOT}/tools/audit.py", body)
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/bin/wf audit", body)
         self.assertIn("explore", body)
         for lvl in ("P0", "P1", "P2", "P3"):
             self.assertIn(lvl, body)
-        self.assertIn('backlog.py add --source "audit', body)
+        self.assertIn('bin/wf backlog add --source "audit', body)
         self.assertIn("--first", body)
 
     def test_S5_nothing_else_invokes_audit(self):

@@ -113,8 +113,8 @@ class Skill(unittest.TestCase):
         m = re.search(r"^## Revising.*?(?=^## |\Z)", text, re.DOTALL | re.MULTILINE)
         self.assertTrue(m, "no Revising section")
         sec = m.group(0)
-        self.assertIn("backlog.py review", sec)
-        self.assertIn("backlog.py merge", sec)
+        self.assertIn("bin/wf backlog review", sec)
+        self.assertIn("bin/wf backlog merge", sec)
         self.assertRegex(sec, r"(?i)renumber")
 
 

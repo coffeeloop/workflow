@@ -141,7 +141,7 @@ def gate_done(inp, root, rel, path, meta):
     before = re.search(r"^status:\s*(\S+)", wf.git_out(root, "show", f"HEAD:{rel}"), re.MULTILINE)
     if before and before.group(1) == "done":
         return
-    r = subprocess.run([sys.executable, str(Path(wf.__file__).with_name("gate.py")), rel, "--root", str(root)],
+    r = subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "bin" / "wf"), "gate", rel, "--root", str(root)],
                        capture_output=True, text=True, check=False)
     if r.returncode == 0:
         return

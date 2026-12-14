@@ -199,7 +199,7 @@ class ShipSkill(unittest.TestCase):
         m = re.search(r"(?ms)^7\. \*\*Merge\*\*.*?(?=^8\. )", t)
         self.assertTrue(m, "step 7 not found")
         s = m.group(0)
-        create, wait, merge = s.find("gh pr create"), s.find("ci_wait.py"), s.find("gh pr merge")
+        create, wait, merge = s.find("gh pr create"), s.find("bin/wf ci-wait"), s.find("gh pr merge")
         self.assertTrue(0 <= create < wait < merge, "ci_wait must sit between pr create and pr merge")
         self.assertIn("--sha", s[wait:merge], "ci_wait call in step 7 must pass --sha")
         self.assertRegex(s, r"(?i)exit(s|ed)?\s*0|exit code 0")
