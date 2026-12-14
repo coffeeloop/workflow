@@ -2,6 +2,8 @@
 """Done gate: a ticket may become `status: done` only with runtime evidence and no untriaged problems.
 
   gate.py docs/tickets/T006-x.md [--root DIR]
+  gate.py --base REF [--root DIR]     CI: gate every ticket the PR marks done, on CI's `ci-<verb>.json` evidence;
+                                      smoke is skipped (local gate only)
 
 Refuses (exit 1, one REASON line each) when:
   - the latest `## Verify` has no RESULT lines, or any that isn't pass;
@@ -74,7 +76,7 @@ def ci_drift(root):
     return [f"ci.yml is not what ci_gen.py generates ({detail}); rerun python3 {tool}"]
 
 
-def check(root, ticket):
+def check(root, ticket, ci=False):
     meta, body = wf.read(ticket)
     tid = meta.get("id") or ticket.stem.split("-")[0]
     h = wf.harness(root)
@@ -88,7 +90,7 @@ def check(root, ticket):
 
     verbs = h.get("verbs") or {}
     for v in h.get("gate_verbs") or [v for v in ("test", "e2e") if v in verbs]:
-        rec = wf.load_json(wf.logs_dir(root) / f"{tid}-{v}.json", None)
+        rec = wf.load_json(wf.logs_dir(root) / (f"ci-{v}.json" if ci else f"{tid}-{v}.json"), None)
         if not rec:
             out.append(f"no evidence run for `{v}`: python3 <plugin>/tools/run_verb.py {v} --ticket {tid}")
         elif rec.get("result") != "pass":
@@ -98,7 +100,9 @@ def check(root, ticket):
     sm = h.get("smoke") or {}
     if sm.get("build") and sm.get("preview"):
         rec = wf.load_json(wf.logs_dir(root) / f"{tid}-smoke.json", None)
-        if not rec:
+        if ci:
+            pass
+        elif not rec:
             out.append(f"built site never smoked: python3 <plugin>/tools/smoke.py --ticket {tid}")
         elif rec.get("result") != "pass":
             out.append("smoke failed: " + "; ".join(rec.get("errors", [])[:3]))
@@ -152,12 +156,60 @@ def pull_first(root, ticket):
         print("WARN pull: failed, using the local copy")
 
 
+def newly_done(root, ref):
+    """Ticket paths the range merge-base(ref, HEAD)..HEAD sets to `done` (not done at the merge-base); None if ref is unusable."""
+    mb = wf.git_out(root, "merge-base", ref, "HEAD")
+    if not mb:
+        return None
+    names = wf.git_out(root, "diff", "--name-only", "--no-renames", "--diff-filter=AM", f"{mb}..HEAD",
+                       "--", "docs/tickets/").splitlines()
+    hits = []
+    for name in names:
+        path = root / name
+        if not re.fullmatch(r"T[^/]*\.md", path.name) or not path.is_file():
+            continue
+        if wf.read(path)[0].get("status") != "done":
+            continue
+        old = wf.git_out(root, "show", f"{mb}:{name}")
+        m = wf.FM.match(old + "\n") if old else None
+        if not (m and re.search(r"^status:\s*done\s*$", m.group(1), re.MULTILINE)):
+            hits.append(path)
+    return hits
+
+
+def run_base(root, ref):
+    """CI mode: -> exit code."""
+    paths = newly_done(root, ref)
+    if paths is None:
+        print(f"REASON cannot find a merge-base between `{ref}` and HEAD (unknown ref or no common history)")
+        return 2
+    if not paths:
+        print("GATE: none")
+        return 0
+    smoke = wf.harness(root).get("smoke") or {}
+    code = 0
+    for path in sorted(paths):
+        tid, reasons = check(root, path, ci=True)
+        for r in reasons:
+            print(f"REASON {r}")
+        if smoke.get("build") and smoke.get("preview"):
+            print(f"SKIP {tid}: smoke (local gate only)")
+        print(f"GATE {tid}: {'fail' if reasons else 'pass'}")
+        code = code or (1 if reasons else 0)
+    return code
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("ticket")
+    ap.add_argument("ticket", nargs="?")
+    ap.add_argument("--base")
     ap.add_argument("--root", default=".")
     a = ap.parse_args()
     root = Path(a.root).resolve()
+    if a.base:
+        sys.exit(run_base(root, a.base))
+    if not a.ticket:
+        ap.error("a ticket path or --base REF is required")
     path = (root / a.ticket) if not Path(a.ticket).is_absolute() else Path(a.ticket)
     pull_first(root, path)
     tid, reasons = check(root, path)

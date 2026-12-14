@@ -1,7 +1,7 @@
 ---
 id: T120
 epic: E01
-status: ready
+status: verifying
 depends_on: [T119]
 ui: false
 risk: [io]
@@ -112,6 +112,11 @@ Scenario: S8 Vendored repos get the gate too
   When ci.yml and `.claude/wf/` are written
   Then the gate step runs `python3 .claude/wf/gate.py --base ...`, `.claude/wf/gate.py` and `.claude/wf/ci_gen.py` exist, and `ci_gen.py --check` reports `CI vendor: current`
   Fails if: the step points at `tools/gate.py`, either file is missing, or `--check` reports vendor drift right after writing
+
+## Build notes
+Least sure about:
+- tools/gate.py:newly_done (status at merge-base via regex on frontmatter text)
+- tools/gate.py:run_base prints SKIP per gated ticket whenever smoke is configured
 
 ## Base validation
 TEST SHA: a05a1eb
