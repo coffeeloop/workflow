@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-13 T122: One entry point: `wf <verb> [args]` runs `tools/<verb>.py` from the clone it lives in, from any directory, with no Claude Code and no `CLAUDE_PLUGIN_ROOT`.
 - 2026-12-13 T121: A git pre-push hook runs the test lock (`guard_diff.py --base`) and the done gate (`gate.py --base`) on the pushed commits and refuses the push when either fails, so a host without Claude hooks is stopped before CI runs.
 - 2026-12-13 T120: CI runs the done gate: on a pull request, `gate.py --base <PR base sha>` runs gate.py's checks for every ticket the PR marks `done`, using CI's own verb runs as test evidence, and the `ci` check fails when one of those tickets doesn't pass its gate.
 - 2026-12-13 T119: CI runs the test lock: on a pull request, `guard_diff.py --base <PR base sha>` runs the full guard for every ticket built in the PR, and the `ci` check fails when one of them changed a locked acceptance test (or other test theater) since its own TEST SHA.

@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""wf <verb> [args]: run tools/<verb>.py from the clone this launcher lives in.
+
+  wf                          list verbs (exit 2)
+  wf --help                   list verbs (exit 0)
+  wf install [--prefix DIR]   symlink this launcher to DIR/wf (default ~/.local/bin/wf)
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LIBS = {"wflib"}
+
+
+def verbs():
+    stems = {p.stem for p in (ROOT / "tools").glob("*.py")} - LIBS
+    return sorted({s.replace("_", "-") for s in stems} | {"install"})
+
+
+def listing(code, reason=None):
+    if reason:
+        print(f"REASON {reason}")
+    for v in verbs():
+        print(f"VERB {v}")
+    return code
+
+
+def install(args):
+    prefix = Path.home() / ".local" / "bin"
+    if args[:1] == ["--prefix"] and len(args) == 2:
+        prefix = Path(args[1])
+    elif args:
+        print("REASON usage: wf install [--prefix DIR]")
+        return 2
+    target = prefix / "wf"
+    me = ROOT / "bin" / "wf"
+    if os.path.lexists(target):
+        same = target.is_symlink() and target.resolve() == me.resolve()
+        print(f"WF install: {'current' if same else 'kept (existing'} {target}" + ("" if same else ")"))
+        return 0
+    prefix.mkdir(parents=True, exist_ok=True)
+    target.symlink_to(me)
+    print(f"WF install: installed {target}")
+    on_path = {str(Path(p).resolve()) for p in os.environ.get("PATH", "").split(os.pathsep) if p}
+    if str(prefix.resolve()) not in on_path:
+        print(f"WARN {prefix} is not on PATH")
+    return 0
+
+
+def main(argv):
+    if not argv:
+        return listing(2)
+    verb, args = argv[0], argv[1:]
+    if verb in ("--help", "-h"):
+        return listing(0)
+    name = verb.replace("_", "-")
+    if name not in verbs():
+        return listing(2, f"unknown verb: {verb}")
+    if name == "install":
+        return install(args)
+    tool = ROOT / "tools" / (name.replace("-", "_") + ".py")
+    if not tool.exists():
+        tool = ROOT / "tools" / (name + ".py")
+    return subprocess.run([sys.executable, str(tool), *args], check=False).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
