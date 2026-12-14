@@ -8,6 +8,7 @@ WARN          - scope (P3): files outside `## Files`, line budget exceeded.
 Last line     - CHANGED: <non-test files>, for expanding {files} in harness checks.
 
 Usage: guard_diff.py docs/tickets/T001-x.md [--root DIR]
+       guard_diff.py --base REF [--root DIR]   CI: the full guard for every ticket base-validated in merge-base(REF, HEAD)..HEAD
 """
 import argparse
 import re
@@ -130,12 +131,67 @@ def hunks(root, base, paths):
     return res
 
 
+def is_ancestor(root, sha, rev):
+    return subprocess.run(["git", "merge-base", "--is-ancestor", sha, rev], cwd=root, capture_output=True,
+                          check=False).returncode == 0
+
+
+def run_base(root, ref):
+    """CI mode: -> (lines, fails, warns, exit code)."""
+    try:
+        mb = git(root, "merge-base", ref, "HEAD").strip()
+        names = git(root, "diff", "--name-only", "--no-renames", "--diff-filter=AM", f"{mb}..HEAD",
+                    "--", "docs/tickets/").splitlines()
+    except (subprocess.CalledProcessError, OSError):
+        return [f"REASON cannot find a merge-base between `{ref}` and HEAD (unknown ref or no common history)"], 0, 0, 2
+    lines, fails, warns = [], 0, 0
+    found = False
+    for name in names:
+        path = root / name
+        if not re.fullmatch(r"T[^/]*\.md", path.name) or not path.is_file():
+            continue
+        found = True
+        tid = path.name.split("-")[0].removesuffix(".md")
+        meta, body = wf.read(path)
+        shas = list(dict.fromkeys(x for x in [wf.test_sha(body), *wf.test_baselines(body).values()] if x))
+        if not shas:
+            if meta.get("status") in wf.LOCKED | {"done"} and not wf.dry_run(body):
+                lines += [f"LOCK {tid}: fail", f"REASON status {meta.get('status')} but no `TEST SHA:` in ## Base validation"]
+                fails += 1
+            else:
+                lines += [f"LOCK {tid}: skipped", "REASON no TEST SHA (not base-validated yet)"]
+            continue
+        if all(is_ancestor(root, x, mb) for x in shas):
+            lines += [f"LOCK {tid}: skipped", "REASON tests locked before this PR (TEST SHA is in the base)"]
+            continue
+        findings, _ = check(root, path)
+        bad = [m for lvl, m in findings if lvl == "FAIL"]
+        lines.append(f"LOCK {tid}: {'fail' if bad else 'ok'}")
+        if bad:
+            lines.append(f"REASON {len(bad)} guard failure(s) since the ticket's TEST SHA")
+        lines += [f"{lvl} {m}" for lvl, m in findings]
+        fails += len(bad)
+        warns += len(findings) - len(bad)
+    if not found:
+        return ["LOCK: none"], 0, 0, 0
+    return lines, fails, warns, 1 if fails else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("ticket")
+    ap.add_argument("ticket", nargs="?")
+    ap.add_argument("--base")
     ap.add_argument("--root", default=".")
     a = ap.parse_args()
     root = Path(a.root).resolve()
+    if a.base:
+        lines, fails, warns, code = run_base(root, a.base)
+        print("\n".join(lines))
+        if code != 2:
+            print(f"GUARD: {fails} fail, {warns} warn")
+        sys.exit(code)
+    if not a.ticket:
+        ap.error("a ticket path or --base REF is required")
     findings, changed = check(root, (root / a.ticket) if not Path(a.ticket).is_absolute() else Path(a.ticket))
     for level, msg in findings:
         print(f"{level} {msg}")

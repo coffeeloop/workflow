@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-13 T119: CI runs the test lock: on a pull request, `guard_diff.py --base <PR base sha>` runs the full guard for every ticket built in the PR, and the `ci` check fails when one of them changed a locked acceptance test (or other test theater) since its own TEST SHA.
 - 2026-12-13 T111: `tools/ci_protect.py` checks whether `main` requires the `ci` check and, with `--apply`, turns that on via `gh api`.
 - 2026-12-13 T112: `tools/ci_wait.py --sha` refuses an empty, short or non-hex SHA, and refuses an empty or malformed PR `headRefOid`, instead of reporting pass.
 - 2026-12-13 T110: /init-project gives every project a generated `.github/workflows/ci.yml` that runs its harness verbs through a vendored `run_verb.py`, with setup and install steps detected from the repo's manifests (Python, Node).
