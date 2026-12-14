@@ -116,3 +116,15 @@ Scenario: S8 /init-project generates CI
   When it is read
   Then a step after the harness verbs step runs `python3 ${CLAUDE_PLUGIN_ROOT}/tools/ci_gen.py --vendor` and says to ask the user before `--force` on a hand-written ci.yml
   Fails if: /init-project never calls ci_gen.py --vendor, calls it before the verbs are filled, or replaces a hand-written ci.yml without asking
+
+## Base validation
+TEST SHA: 4cb617872c565488d17d967186fa494d4cde58df
+TESTS: features/test_T110_init_project_ci.py
+RESULT S1: fail   (base; expected: no setup-node/install, Playwright not installed, malformed JSON generates)
+RESULT S2: fail   (base; expected: manifest installs missing)
+RESULT S3: fail   (base; expected: setup-node/setup-uv missing for CI=1, env, (, sudo)
+RESULT S4: fail   (base; expected: --vendor unrecognized)
+RESULT S5: fail   (base; expected: --vendor unrecognized)
+RESULT S6: fail   (base; expected: hand-written ci.yml overwritten)
+RESULT S7: fail   (base; expected: gate passes with drifted ci.yml)
+RESULT S8: fail   (base; expected: SKILL.md never calls ci_gen.py --vendor)
