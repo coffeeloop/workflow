@@ -1,7 +1,7 @@
 ---
 id: T112
 epic: E01
-status: verifying
+status: done
 depends_on: [T109]
 ui: false
 risk: [input]
@@ -91,3 +91,41 @@ T109 S1-S9: pass on base after the A6 fixture rewrite
 ## Build notes
 Least sure about:
 - tools/ci_wait.py:main SHA guard placement and lowercase compare; head_oid now validates hex (raises RuntimeError -> exit 2).
+
+## Verify 2026-12-13
+GUARD: 0 fail, 0 warn; CHANGED: tools/ci_wait.py
+RESULT S1: pass (features suite 278 ok, includes test_T112_ci_wait_sha.py)
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RUN test: pass
+RUN features: pass
+RUN lint: fail
+ERROR I001 [*] Import block is un-sorted or un-formatted --> tools/ci_wait.py:3:1 (two blank lines after imports before SHA_RE; log .claude/workflow-state/logs/T112-lint.log)
+SMOKE: not configured (exit 2, fine)
+Checks: sast/boundaries/dupes/mutate all empty, skipped
+Security (risk: input): --sha validated before any gh call, regex anchored; no concrete issue.
+VERIFY T112: fail (lint)
+fix round 1
+
+## Verify 2026-12-13 (round 2)
+GUARD: 0 fail, 0 warn; CHANGED: tools/ci_wait.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RUN test: pass
+RUN features: pass
+RUN lint: pass
+SMOKE: not configured (exit 2, fine)
+Checks: sast/boundaries/dupes/mutate empty, skipped
+Security (risk: input): no concrete issue; --sha validated before any gh call.
+VERIFY T112: pass
+BREAK trailing newline in --sha via user command tools/ci_wait.py:15: `--sha "<40 hex>\n"` -> expected exit 2 REASON before any gh call (A1/A2/D1) vs actual accepted (SHA_RE ends in `$`, re.match allows a trailing newline; same for headRefOid); fix with re.fullmatch or \Z -> T137
+
+## Review
+- tools/ci_wait.py:11 - `SHA_RE` uses `$` with `re.match`: a trailing newline passes validation (breaker) -> T137
+- tools/ci_wait.py:59-62 - `--sha` refused before any gh call; `""` now refused because the check is `is not None`, not truthiness
+- tools/ci_wait.py:41-43 - malformed `headRefOid` raises RuntimeError -> exit 2 via the existing error path, never a match
+- tools/ci_wait.py:72 - equality on lowercased SHAs replaces the two-way prefix match
+- features/test_T109_ci_wait.py:174-187 - T109's locked S9 fixtures rewritten to 40-hex in T112's test commit (A6), assertions unchanged
