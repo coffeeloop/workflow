@@ -1,16 +1,23 @@
 # Status
 ## Resume note
-- T118 done (feat/T118-gate-fresh-untracked, ships via PR): `tools/gate.py` fresh() now also treats untracked code (outside docs/, .claude/, gitignored) as stale evidence. Verify and breaker passed, no BREAK.
-- Next: `/clear`, then `/ticket` (T110 init-project-ci, then T111 main-protection; T112-T114 before T111 is wise). Phase 1 = decision 0007, CI as merge gate; `ci_wait.py <pr> --sha <HEAD>` is live in /ship.
-- Open: T110 should fold in the env-prefixed command finding (`CI=1 npm test` misses setup-node). T109 breaker edge cases (null link prints `None`, --timeout < --grace reports timeout, unknown bucket next to a pass ignored) are in T109's Verify section.
-- Consequence of T118: commit new files before running evidence; an untracked src or test file now makes the done-gate refuse.
-- Parked: branch `wip/security-baseline` (unreviewed security pass, edits a locked test + STATUS by hand); Phase 2 input, must go through /ticket.
-- Gotchas: ruff via `uvx ruff check .`. Feature suite is `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed. New tools/*.py need the exec bit (ruff EXE001).
+- T110 init-project-ci on `feat/T110-init-project-ci`, status `verifying`, stopped on [CLARIFICATION NEEDED]. Builder done (33d7beb): ci_gen.py manifest setup/installs, `--vendor` (.claude/wf/), hand-written refusal + `--force`, env-prefix fix; gate.py runs `ci_gen --check` when ci.yml exists; /init-project step added. T110 tests 11/11 pass, features 274, tests 72.
+- Blocker: `uvx ruff check .` fails, 2 RUF012 in locked features/test_T110_init_project_ci.py:82,:141 (`PLAIN = {...}`). Proposed fix: `PLAIN: ClassVar[dict]`, new TEST SHA + TESTS pair. Hook refuses test edits past `ready`.
+- Next: `/ticket T110` (answer the clarification, apply the test fix with a new TEST SHA pair), then `/build T110` resumes at verify.
+- Not yet run: verifier, breaker, 0007 E5 scratch-repo hand check. Builder unsure: `env -i X` yields `-i` in command_words; stray `.claude/wf/run_verb.py` flips vendored mode; gate counts ci_gen timeout (30s) as drift.
+- After T110: T112 (ci_wait empty sha), then T111 main-protection.
+- Gotchas: ruff via `uvx ruff check .` (review base-validator tests with it before `ready`). Feature suite is `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed. New tools/*.py need the exec bit (ruff EXE001).
+- Parked: branch `wip/security-baseline` (unreviewed), Phase 2 input via /ticket.
 
 <!-- BOARD:START -->
-Board: 50/50 tickets done, 228/228 scenarios passing.
+Board: 50/51 tickets done, 228/236 scenarios passing.
 
+- **verifying**: T110 ⚠
 - **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T118
+- E01: 0/1 tickets, 0/8 scenarios
+- E02: 0/0 tickets, 0/0 scenarios
+- E03: 0/0 tickets, 0/0 scenarios
+- E04: 0/0 tickets, 0/0 scenarios
+- E05: 0/0 tickets, 0/0 scenarios
 <!-- BOARD:END -->
 
 <!-- auto-backstop 2026-12-06 05:59 -->
@@ -46,3 +53,13 @@ The audit is committed as `2d363bc` on `main`. Next step: `/clear`, then `/ticke
 Two things in `docs/STATUS.md` are stale:
 - The resume note still says next is T110. It should say T118 first, then T110.
 - The auto-backstop entries at the bottom mention a theme change and "mod work" (CRT starter). Nothing in this repo matches that, so it looks like it came from another project's notes. I haven't edited it, since STATUS is owned by `/wrap`. Check it before the next `/wrap`.
+
+<!-- auto-backstop 2026-12-13 19:04 -->
+Nothing is in flight. You haven't sent a new request since the Factory decision, so I haven't changed anything.
+
+- **Shipped:** T118 (PR #166) is merged.
+- **Next, in order:**
+  1. `/clear`, then start an Opus session and run `/roadmap` with the brief I gave above. It adds the Codex-first Phase A items and decision 0008.
+  2. `/clear`, then `/ticket`. T110 goes first, then T111.
+- **Stale notes:** `docs/STATUS.md` still says T110 is next, and its auto-backstop entries mention a theme change and CRT mod work that don't belong to this repo. `/wrap` should fix both. I haven't edited it.
+- **Deadline:** headless sign-in expires 2026-12-09 to 12. Renew it with `claude auth login` or `claude setup-token` before any unattended run.
