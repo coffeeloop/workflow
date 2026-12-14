@@ -132,9 +132,8 @@ def hunks(root, base, paths):
 
 
 def is_ancestor(root, sha, rev):
-    return subprocess.run(["git", "rev-parse", "-q", "--verify", f"{sha}^{{commit}}"], cwd=root,
-                          capture_output=True).returncode == 0 and subprocess.run(
-        ["git", "merge-base", "--is-ancestor", sha, rev], cwd=root, capture_output=True).returncode == 0
+    return subprocess.run(["git", "merge-base", "--is-ancestor", sha, rev], cwd=root, capture_output=True,
+                          check=False).returncode == 0
 
 
 def run_base(root, ref):
