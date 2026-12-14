@@ -1,10 +1,10 @@
 # Status
 ## Resume note
-- T110 done (feat/T110-init-project-ci, ships via PR): ci_gen.py detects root manifests (Node lockfiles, Playwright, uv/pip), `--vendor` copies run_verb+wflib+wfcore to `.claude/wf/` (drift fails --check), refuses hand-written ci.yml without `--force`, env-prefix fix; gate.py fails on ci.yml/vendor drift; /init-project runs `ci_gen.py --vendor`. 0007 E5 hand check passed on scratch Python and Node repos.
-- Breaker findings -> backlog T133 (package.json shape traceback), T134 (`FOO="a b"` quoting), T135 (`env -i`/`sudo -E` flags), T136 (`[ project ]` spacing).
-- Next: `/clear`, then `/ticket` (T112 ci_wait empty sha, then T111 main-protection).
-- Consequence: a project with a vendored `.claude/wf/` fails the done gate after a plugin update until `ci_gen.py` is rerun (D4, by design).
-- Gotchas: review base-validator tests with `uvx ruff check .` before `ready` (T110 lost a round to RUF012 in a locked test). Feature suite is `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed. New tools/*.py need the exec bit (ruff EXE001).
+- T112 done (feat/T112-break-empty-headrefoid-matches, ships via PR): ci_wait.py `--sha` must be full 40/64 hex (D1, user 2026-12-13), checked before any gh call, exit 2 otherwise; `--sha ""` refused; malformed headRefOid is a gh error (exit 2); match is equality on lowercased SHAs.
+- T109's locked S9 fixtures were rewritten to 40-hex SHAs in T112's test commit (first cross-ticket test edit; assertions unchanged).
+- Breaker finding -> backlog T137 (trailing newline passes `SHA_RE` `$`; use fullmatch).
+- Next: `/clear`, then `/ticket` (T111 main-protection).
+- Gotchas: builder skipped lint once (said "no lint config"); verifier caught ruff I001. Review base-validator tests with `uvx ruff check .` before `ready`. Feature suite is `run_verb features`. backlog.py has no status command: sed.
 - Parked: branch `wip/security-baseline` (unreviewed), Phase 2 input via /ticket.
 
 <!-- BOARD:START -->
