@@ -1,13 +1,14 @@
 # Status
 ## Resume note
-- T120 done (feat/T120-ci-gate, ships via PR): `gate.py --base REF` gates every ticket whose status becomes `done` in merge-base(REF, HEAD)..HEAD (status at the merge-base decides), on CI's own `ci-<verb>.json` evidence (D1); smoke skipped in CI with `SKIP T<n>: smoke (local gate only)` (D2); no GitHub pull. `GATE T<n>: pass|fail`, `GATE: none`; exit 0/1/2.
-- ci_gen renders a PR-only `gate` step after the verb steps; vendor set adds gate.py and ci_gen.py (vendored repos show `CI vendor: drift` until regenerated).
-- Open gap (out of scope in T120): a PR that drops the gate step from ci.yml without marking a ticket done isn't caught; drift runs per gated ticket only.
+- T121 done (feat/T121-pre-push-hook, ships via PR): `tools/prepush.py` is a git pre-push hook running `guard_diff.py --base <remote>/main` and `gate.py --base <remote>/main --local` (D1: local `T<nnn>-<verb>.json` records + smoke); prints `PREPUSH: pass|fail`, exit 1 refuses the push.
+- SKIP (push allowed): no `<remote>/main` (D3), delete push, pushed ref not HEAD. `prepush.py --install` writes `.git/hooks/pre-push` (`installed|current|kept`, foreign hook untouched, D2); /init-project step 6 runs it; prepush.py is in the vendor set.
+- Breaker follow-ups: T140 (re-install leaves a 0644 hook non-executable), T141 (dangling pre-push symlink crashes install).
+- This repo has no pre-push hook installed yet: `python3 tools/prepush.py --install` to dogfood it.
 - Gate gotcha: installed plugin's gate (0.10.51) reports ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes.
-- T139 (two tickets in one PR false-fail the test lock) should land before multi-ticket PRs.
+- T139 (two tickets in one PR false-fail the test lock) should land before multi-ticket PRs/pushes.
 - Still pending from T111 (D1): user makes coffeeloop/workflow public, then `python3 tools/ci_protect.py --apply` and record 0007 E2/E3 live proof.
-- Next: `/clear`, then `/ticket` (T121 pre-push-hook per backlog order).
-- Gotchas: review base-validator tests with `uvx ruff check .` before `ready`; backlog.py has no status command: sed. GitHub issue body has no ticket markers (ghproject --pull WARN), local copy used.
+- Next: `/clear`, then `/ticket` (T122 wf-cli per backlog order).
+- Gotchas: review base-validator tests with `uvx ruff check .` before `ready`; new tools need mode 0755 (ruff EXE001). docs/ledger.jsonl/RETRO.md uncommitted: /ship commits them.
 - Parked: branch `wip/security-baseline` (unreviewed), Phase 2 input via /ticket.
 
 <!-- BOARD:START -->
