@@ -1,11 +1,10 @@
 # Status
 ## Resume note
-- T110 init-project-ci on `feat/T110-init-project-ci`, status `verifying`, stopped on [CLARIFICATION NEEDED]. Builder done (33d7beb): ci_gen.py manifest setup/installs, `--vendor` (.claude/wf/), hand-written refusal + `--force`, env-prefix fix; gate.py runs `ci_gen --check` when ci.yml exists; /init-project step added. T110 tests 11/11 pass, features 274, tests 72.
-- Blocker: `uvx ruff check .` fails, 2 RUF012 in locked features/test_T110_init_project_ci.py:82,:141 (`PLAIN = {...}`). Proposed fix: `PLAIN: ClassVar[dict]`, new TEST SHA + TESTS pair. Hook refuses test edits past `ready`.
-- Next: `/ticket T110` (answer the clarification, apply the test fix with a new TEST SHA pair), then `/build T110` resumes at verify.
-- Not yet run: verifier, breaker, 0007 E5 scratch-repo hand check. Builder unsure: `env -i X` yields `-i` in command_words; stray `.claude/wf/run_verb.py` flips vendored mode; gate counts ci_gen timeout (30s) as drift.
-- After T110: T112 (ci_wait empty sha), then T111 main-protection.
-- Gotchas: ruff via `uvx ruff check .` (review base-validator tests with it before `ready`). Feature suite is `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed. New tools/*.py need the exec bit (ruff EXE001).
+- T110 done (feat/T110-init-project-ci, ships via PR): ci_gen.py detects root manifests (Node lockfiles, Playwright, uv/pip), `--vendor` copies run_verb+wflib+wfcore to `.claude/wf/` (drift fails --check), refuses hand-written ci.yml without `--force`, env-prefix fix; gate.py fails on ci.yml/vendor drift; /init-project runs `ci_gen.py --vendor`. 0007 E5 hand check passed on scratch Python and Node repos.
+- Breaker findings -> backlog T133 (package.json shape traceback), T134 (`FOO="a b"` quoting), T135 (`env -i`/`sudo -E` flags), T136 (`[ project ]` spacing).
+- Next: `/clear`, then `/ticket` (T112 ci_wait empty sha, then T111 main-protection).
+- Consequence: a project with a vendored `.claude/wf/` fails the done gate after a plugin update until `ci_gen.py` is rerun (D4, by design).
+- Gotchas: review base-validator tests with `uvx ruff check .` before `ready` (T110 lost a round to RUF012 in a locked test). Feature suite is `run_verb features`. Regenerate ci.yml with `python3 tools/ci_gen.py` after changing harness verbs. backlog.py has no status command: sed. New tools/*.py need the exec bit (ruff EXE001).
 - Parked: branch `wip/security-baseline` (unreviewed), Phase 2 input via /ticket.
 
 <!-- BOARD:START -->
