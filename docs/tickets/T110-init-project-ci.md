@@ -136,3 +136,5 @@ Least sure about:
 - tools/ci_gen.py:44 command_words: skips flags? `env -i X` yields `-i`; only VAR=x/env/sudo/( handled.
 - tools/ci_gen.py main(): vendored-mode autodetect also triggers on a stray hand-made `.claude/wf/run_verb.py`.
 - tools/gate.py ci_drift: 30s timeout counts as drift.
+
+[CLARIFICATION NEEDED] `uvx ruff check .` (harness `lint`) fails with 2 RUF012 in the locked test features/test_T110_init_project_ci.py:82 and :141 (`PLAIN = {...}` class attributes). Proposed test-only fix, no behaviour change: `from typing import ClassVar` and `PLAIN: ClassVar[dict] = {...}`, committed as a new TEST SHA + TESTS pair. OK to apply?
