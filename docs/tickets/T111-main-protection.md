@@ -1,7 +1,7 @@
 ---
 id: T111
 epic: E01
-status: verifying
+status: done
 depends_on: [T109]
 ui: false
 risk: [io]
@@ -141,3 +141,29 @@ Least sure about:
 - tools/ci_protect.py:build_body: PUT uses `checks` only (no `contexts`) and omits null app_id; real GitHub acceptance is unproven until the live apply (needs public repo, D1).
 - tools/ci_protect.py:main: a 404 on the re-check GET is treated as empty protection (-> error not applied).
 Live apply and 0007 E3 proof: pending the user making the repo public.
+
+## Verify 2026-12-13
+GUARD: 0 fail, 0 warn
+CHANGED: README.md skills/init-project/SKILL.md tools/ci_protect.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+CHECKS: sast/boundaries/dupes/mutate all empty in harness; skipped.
+SECURITY (risk: io): tools/ci_protect.py reviewed; gh called with arg list (no shell), 60s timeout, no secrets, errors truncated. No issues.
+BREAK repo not found or inaccessible reported as missing (every 404 treated as Missing) -> T138
+
+## Review
+- tools/ci_protect.py:94-109 build_body - PUT shape is proven only against the fake gh; first live apply (after the repo goes public, D1) is the real test of `checks` without `contexts`
+- tools/ci_protect.py:35 every 404 is "missing"; a wrong or unreachable repo looks unprotected in check mode -> T138
+- tools/ci_protect.py:37 unavailable relies on GitHub's exact "Upgrade to GitHub Pro" wording; a changed message falls through to error (exit 2, safe)
+- skills/init-project/SKILL.md:18 new step 7 asks before applying; later steps renumbered
+- 0007 E3 (direct `gh pr merge` refused) still unproven: needs the repo public, then `ci_protect.py --apply` here
