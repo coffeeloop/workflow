@@ -1,7 +1,7 @@
 ---
 id: T119
 epic: E01
-status: verifying
+status: done
 depends_on: [T110]
 ui: false
 risk: [io]
@@ -128,3 +128,29 @@ RESULT S8: fail   (base; expected: test-lock step missing, no vendored guard)
 Least sure about:
 - tools/guard_diff.py:run_base: `skipped` rule uses is_ancestor of every baseline SHA; a missing/unreachable SHA falls through to check() and reports `unknown TEST SHA`.
 - tools/ci_gen.py:render: tools dir derived from the runner path's directory.
+
+## Verify 2026-12-13
+GUARD: 0 fail, 0 warn
+CHANGED: .github/workflows/ci.yml README.md tools/ci_gen.py tools/guard_diff.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass (ci_gen.py --check: CI ci.yml: current)
+RESULT S8: pass
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+SMOKE: not configured (exit 2 ok)
+Checks: sast/boundaries/dupes/mutate all empty in harness, none run.
+Security (risk: io): no concrete issue. The only interpolated value in ci.yml is github.event.pull_request.base.sha (a SHA, not attacker-controlled text); guard_diff uses list-form subprocess calls, no shell.
+BREAK two tickets in one PR via real caller .github/workflows/ci.yml:24 (test-lock step -> tools/guard_diff.py run_base): earlier ticket fails on the later ticket's new features/ test (check() at tools/guard_diff.py:77) -> T139
+
+## Review
+- tools/guard_diff.py:173 - run_base reuses check() per ticket; two tickets built in one PR false-fail the earlier one on the later one's features/ test -> T139
+- tools/guard_diff.py:164 - skip rule: all TEST SHAs ancestors of merge-base -> skipped; an unreachable SHA falls through to check(), which reports `unknown TEST SHA` FAIL (fail closed, as intended)
+- tools/guard_diff.py:158 - built ticket without TEST SHA fails only for LOCKED/done; a `ready` ticket with tests edited and no SHA is skipped (D1/A3)
+- tools/ci_gen.py:96 - tools dir derived from the runner path; a custom `--runner` dir must also hold guard_diff.py
+- tools/ci_gen.py:116 - guard_diff.py added to the vendor set: existing vendored repos report `CI vendor: drift` until regenerated
