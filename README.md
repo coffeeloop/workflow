@@ -417,6 +417,7 @@ Run the diff guard with a ticket:
 
 ```bash
 python3 tools/guard_diff.py docs/tickets/T001-x.md
+python3 tools/guard_diff.py --base origin/main   # CI: guard every ticket base-validated in the PR
 ```
 
 The diff guard compares the worktree with the ticket's `TEST SHA`.

@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: "3.x"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: test-lock
+        if: github.event_name == 'pull_request'
+        run: python3 tools/guard_diff.py --base ${{ github.event.pull_request.base.sha }}
       - name: test
         run: python3 tools/run_verb.py test --ticket ci
       - name: lint

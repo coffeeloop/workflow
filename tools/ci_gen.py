@@ -3,7 +3,7 @@
 
 ci_gen.py [--root DIR] [--check] [--runner PATH | --vendor] [--force]
 Prints `CI ci.yml: written|current|drift|missing|hand-written`; in vendored mode (--vendor, or an existing
-.claude/wf/run_verb.py) also `CI vendor: written|current|drift|missing` for the copy of run_verb.py, wflib.py and
+.claude/wf/run_verb.py) also `CI vendor: written|current|drift|missing` for the copy of run_verb.py, wflib.py, guard_diff.py and
 wfcore/ in .claude/wf/. Exit 0 written/current, 1 drift/missing, 2 config error or a hand-written ci.yml (--force replaces).
 Setup and install steps come from root manifests (package.json + lockfile, uv.lock, requirements.txt, pyproject.toml).
 Only .claude/verify-harness.yaml counts: the gitignored .local.yaml never reaches CI.
@@ -92,6 +92,9 @@ def render(verbs, runner, root=None):
     if pw:
         steps.append(("playwright", ["name: playwright", "run: npx playwright install --with-deps"]))
     blocks = [[ln for ln in body] for _, body in steps]
+    tools = runner.rsplit("/", 1)[0] if "/" in runner else "."
+    blocks.append(["name: test-lock", "if: github.event_name == 'pull_request'",
+                   f"run: python3 {tools}/guard_diff.py --base ${{{{ github.event.pull_request.base.sha }}}}"])
     blocks += [[f"name: {v}", f"run: python3 {runner} {v} --ticket ci"] for v in verbs]
     blocks.append(["if: always()", uses(UPLOAD), "with:", "  name: workflow-logs",
                    "  path: .claude/workflow-state/logs/", "  if-no-files-found: ignore"])
@@ -110,7 +113,7 @@ def render(verbs, runner, root=None):
 
 def vendor_files(base):
     """Relative paths of the vendor set under a tools-like directory."""
-    return {"run_verb.py", "wflib.py"} | {f"wfcore/{p.name}" for p in (base / "wfcore").glob("*.py")}
+    return {"run_verb.py", "wflib.py", "guard_diff.py"} | {f"wfcore/{p.name}" for p in (base / "wfcore").glob("*.py")}
 
 
 def vendor_state(root):
@@ -118,7 +121,7 @@ def vendor_state(root):
     dest = root / VENDOR
     want = vendor_files(PLUGIN)
     have = {f"wfcore/{p.name}" for p in (dest / "wfcore").glob("*.py")} if (dest / "wfcore").is_dir() else set()
-    have |= {n for n in ("run_verb.py", "wflib.py") if (dest / n).is_file()}
+    have |= {n for n in ("run_verb.py", "wflib.py", "guard_diff.py") if (dest / n).is_file()}
     if not have:
         return "missing"
     same = have == want and all((dest / n).read_bytes() == (PLUGIN / n).read_bytes() for n in want)

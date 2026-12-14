@@ -1,7 +1,7 @@
 ---
 id: T119
 epic: E01
-status: ready
+status: verifying
 depends_on: [T110]
 ui: false
 risk: [io]
@@ -123,3 +123,8 @@ RESULT S5: fail   (base; expected: no assertions-removed FAIL, --base rejected)
 RESULT S6: fail   (base; expected: no REASON line, argparse error)
 RESULT S7: fail   (base; expected: test-lock step missing)
 RESULT S8: fail   (base; expected: test-lock step missing, no vendored guard)
+
+## Build notes
+Least sure about:
+- tools/guard_diff.py:run_base: `skipped` rule uses is_ancestor of every baseline SHA; a missing/unreachable SHA falls through to check() and reports `unknown TEST SHA`.
+- tools/ci_gen.py:render: tools dir derived from the runner path's directory.
