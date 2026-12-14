@@ -1,7 +1,7 @@
 ---
 id: T110
 epic: E01
-status: draft
+status: ready
 depends_on: [T108]
 ui: false
 risk: [io]
