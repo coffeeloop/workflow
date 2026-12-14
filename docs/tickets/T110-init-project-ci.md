@@ -1,7 +1,7 @@
 ---
 id: T110
 epic: E01
-status: verifying
+status: done
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -148,3 +148,35 @@ Least sure about:
 - tools/gate.py ci_drift: 30s timeout counts as drift.
 
 Clarification (answered: apply fix, user 2026-12-13; done in ce8b798): `uvx ruff check .` (harness `lint`) fails with 2 RUF012 in the locked test features/test_T110_init_project_ci.py:82 and :141 (`PLAIN = {...}` class attributes). Proposed test-only fix, no behaviour change: `from typing import ClassVar` and `PLAIN: ClassVar[dict] = {...}`, committed as a new TEST SHA + TESTS pair. OK to apply?
+
+## Verify 2026-12-13
+GUARD: 0 fail, 1 warn
+WARN .claude/github-project.json: not in ## Files
+CHANGED: .claude/github-project.json skills/init-project/SKILL.md tools/ci_gen.py tools/gate.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+SMOKE T110: not configured (exit 2)
+Checks: sast/boundaries/dupes/mutate not configured (empty).
+Security (risk: io): no issues. gate.py/ci_gen.py use list-arg subprocess with timeout; no shell strings; github-project.json change is issue-id bookkeeping only. No error lines in logs.
+BREAK malformed package.json (A7) via user command tools/ci_gen.py:66 manifests(): `{"dependencies":["a"]}` or `{"devDependencies":"x"}` -> expected REASON, exit 2, nothing written vs actual TypeError traceback, exit 1 -> T133
+BREAK env-prefix skipping (A9) via real caller tools/ci_gen.py:44 command_words: `FOO="a b" npm test` -> expected setup-node vs actual missing (`b"` read as tool word) -> T134
+BREAK env-prefix skipping (A9) via real caller tools/ci_gen.py:44 command_words: `sudo -E npm test`, `env -i npm test` -> expected setup-node vs actual missing (flag taken as tool word) -> T135
+BREAK pyproject detection (A6) via user command tools/ci_gen.py:70 manifests(): `[ project ]` with spaces -> expected `pip install -e .` vs actual no install step -> T136
+E5 hand check 2026-12-13 (scratchpad, not santa-tracker): `ci_gen.py --vendor` on a scratch Python repo (pyproject [project]) and Node repo (package-lock.json) -> `--check` current/current, steps `pip install -e .` and setup-node + `npm ci`, vendored run_verb `RUN test: pass` in both.
+
+## Review
+- tools/ci_gen.py:128 vendor_write - unlinks extra `*.py` in `.claude/wf/wfcore/`; only path that deletes files (risk: io)
+- tools/gate.py:63 ci_drift - subprocess to ci_gen.py, 30s timeout counts as drift; runs on every done-gate in a repo with ci.yml
+- tools/ci_gen.py:139 main - vendored mode autodetected from `.claude/wf/run_verb.py`; a stray file there flips the runner
+- tools/ci_gen.py:55 manifests - package.json shape not validated (T133), strict `[project]` regex (T136)
+- tools/ci_gen.py:43 command_words - quoted env values and flags after env/sudo miss setup (T134, T135)
+- .claude/github-project.json - off-plan but bookkeeping only (issue ids T119-T132 from render_status)
