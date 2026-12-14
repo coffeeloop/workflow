@@ -4,6 +4,7 @@
   gate.py docs/tickets/T006-x.md [--root DIR]
   gate.py --base REF [--root DIR]     CI: gate every ticket the PR marks done, on CI's `ci-<verb>.json` evidence;
                                       smoke is skipped (local gate only)
+  gate.py --base REF --local          pre-push: same range, on the ticket's own `T<nnn>-<verb>.json` and smoke
 
 Refuses (exit 1, one REASON line each) when:
   - the latest `## Verify` has no RESULT lines, or any that isn't pass;
@@ -177,8 +178,8 @@ def newly_done(root, ref):
     return hits
 
 
-def run_base(root, ref):
-    """CI mode: -> exit code."""
+def run_base(root, ref, local=False):
+    """CI mode (ci-<verb>.json, smoke skipped) or, with local, the pre-push mode (T<nnn>-<verb>.json, smoke checked): -> exit code."""
     paths = newly_done(root, ref)
     if paths is None:
         print(f"REASON cannot find a merge-base between `{ref}` and HEAD (unknown ref or no common history)")
@@ -189,10 +190,10 @@ def run_base(root, ref):
     smoke = wf.harness(root).get("smoke") or {}
     code = 0
     for path in sorted(paths):
-        tid, reasons = check(root, path, ci=True)
+        tid, reasons = check(root, path, ci=not local)
         for r in reasons:
             print(f"REASON {r}")
-        if smoke.get("build") and smoke.get("preview"):
+        if not local and smoke.get("build") and smoke.get("preview"):
             print(f"SKIP {tid}: smoke (local gate only)")
         print(f"GATE {tid}: {'fail' if reasons else 'pass'}")
         code = code or (1 if reasons else 0)
@@ -203,11 +204,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ticket", nargs="?")
     ap.add_argument("--base")
+    ap.add_argument("--local", action="store_true")
     ap.add_argument("--root", default=".")
     a = ap.parse_args()
+    if a.local and not a.base:
+        ap.error("--local needs --base REF")
     root = Path(a.root).resolve()
     if a.base:
-        sys.exit(run_base(root, a.base))
+        sys.exit(run_base(root, a.base, a.local))
     if not a.ticket:
         ap.error("a ticket path or --base REF is required")
     path = (root / a.ticket) if not Path(a.ticket).is_absolute() else Path(a.ticket)
