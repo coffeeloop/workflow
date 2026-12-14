@@ -1,12 +1,13 @@
 # Status
 ## Resume note
-- T119 done (feat/T119-ci-test-lock, ships via PR): `guard_diff.py --base REF` runs the full guard (D2) for every ticket base-validated in merge-base(REF, HEAD)..HEAD (D1); tickets locked before the PR are skipped; built/done ticket without TEST SHA fails. `LOCK T<n>: ok|fail|skipped`, `LOCK: none`; exit 0/1/2.
-- ci_gen renders a PR-only `test-lock` step before the verbs; guard_diff.py joins the vendor set (existing vendored repos show `CI vendor: drift` until regenerated).
-- Breaker finding -> T139: two tickets built in one PR false-fail the earlier one on the later one's features/ test (check() features/ rule). Fix before multi-ticket PRs.
-- Gate gotcha: the installed plugin's gate (0.10.51) reports ci.yml drift until the plugin updates after ship; the repo's `python3 tools/gate.py` passes.
+- T120 done (feat/T120-ci-gate, ships via PR): `gate.py --base REF` gates every ticket whose status becomes `done` in merge-base(REF, HEAD)..HEAD (status at the merge-base decides), on CI's own `ci-<verb>.json` evidence (D1); smoke skipped in CI with `SKIP T<n>: smoke (local gate only)` (D2); no GitHub pull. `GATE T<n>: pass|fail`, `GATE: none`; exit 0/1/2.
+- ci_gen renders a PR-only `gate` step after the verb steps; vendor set adds gate.py and ci_gen.py (vendored repos show `CI vendor: drift` until regenerated).
+- Open gap (out of scope in T120): a PR that drops the gate step from ci.yml without marking a ticket done isn't caught; drift runs per gated ticket only.
+- Gate gotcha: installed plugin's gate (0.10.51) reports ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes.
+- T139 (two tickets in one PR false-fail the test lock) should land before multi-ticket PRs.
 - Still pending from T111 (D1): user makes coffeeloop/workflow public, then `python3 tools/ci_protect.py --apply` and record 0007 E2/E3 live proof.
-- Next: `/clear`, then `/ticket` (T120 ci-gate, or T137-T139 break fixes per backlog order).
-- Gotchas: review base-validator tests with `uvx ruff check .` before `ready`; backlog.py has no status command: sed. GitHub issue body had no ticket markers (ghproject --pull WARN), local copy used.
+- Next: `/clear`, then `/ticket` (T121 pre-push-hook per backlog order).
+- Gotchas: review base-validator tests with `uvx ruff check .` before `ready`; backlog.py has no status command: sed. GitHub issue body has no ticket markers (ghproject --pull WARN), local copy used.
 - Parked: branch `wip/security-baseline` (unreviewed), Phase 2 input via /ticket.
 
 <!-- BOARD:START -->
