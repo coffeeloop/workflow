@@ -248,7 +248,7 @@ class Autorun(unittest.TestCase):
         text = auto.read_text()
         fm = text.split("---")[1]
         self.assertRegex(fm, r"(?m)^disable-model-invocation:\s*true\s*$")
-        self.assertIn("${CLAUDE_PLUGIN_ROOT}/tools/autorun.py", text)
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/bin/wf autorun", text)
         for name in ("ticket", "build"):
             body = (ROOT / "skills" / name / "SKILL.md").read_text()
             hits = [m.start() for m in re.finditer("WF_AUTORUN", body)]
