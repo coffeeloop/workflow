@@ -1,7 +1,7 @@
 ---
 id: T120
 epic: E01
-status: verifying
+status: done
 depends_on: [T119]
 ui: false
 risk: [io]
@@ -129,3 +129,29 @@ RESULT S5: fail   (base; expected: --base rejected, no SKIP T900 line)
 RESULT S6: fail   (base; expected: exit 2 from argparse but no REASON line)
 RESULT S7: fail   (base; expected: no gate step in ci.yml)
 RESULT S8: fail   (base; expected: no gate step in vendored ci.yml)
+
+## Verify 2026-12-13
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+GUARD: 0 fail, 0 warn
+CHANGED: .github/workflows/ci.yml README.md tools/ci_gen.py tools/gate.py
+RUN test: pass
+RUN features: pass
+RUN lint: pass
+SMOKE: not configured (exit 2, fine)
+CHECKS: sast/boundaries/dupes/mutate all empty in harness, none run
+SECURITY: risk io; diff of gate.py/ci_gen.py read against checklist; git called with arg lists, no shell, no issues
+HELD 7 (breaker: missing/stale ci evidence, --base HEAD, done at merge-base, CRLF ticket, unknown ref, quoted status)
+
+## Review
+- tools/gate.py:173 - status at the merge-base read by a regex on `git show` frontmatter, while HEAD uses wf.read; the two parsers could disagree on odd frontmatter (quoted value parses as not done on both sides)
+- tools/gate.py:159 - `newly_done` decides which tickets CI gates; a ticket edited to done outside docs/tickets/T*.md is never gated
+- tools/gate.py:103 - `if ci: pass` skips the smoke record check entirely in CI mode (D2); the index.html-without-smoke check still runs
+- tools/ci_gen.py:116 - vendor set now includes gate.py and ci_gen.py; existing vendored repos report `CI vendor: drift` until regenerated
+- tools/ci_gen.py:99 - gate step is PR-only and after the verb steps; a PR that drops it from ci.yml without marking a ticket done isn't caught (out of scope)
