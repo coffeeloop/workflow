@@ -4,7 +4,7 @@ Layers, Invariants and Don't. Record the reasoning behind a rule in docs/decisio
 
 ## Layers
 Who may import whom, top to bottom. A layer may only import layers below it.
-- skills/*/SKILL.md, agents/*.md: prose; call tools by `python3 ${CLAUDE_PLUGIN_ROOT}/tools/<x>.py`, never inline logic
+- skills/*/SKILL.md, agents/*.md: prose; call tools by `${CLAUDE_PLUGIN_ROOT}/bin/wf <verb>`, never inline logic
 - hooks/*.py: may import tools/wflib.py only
 - bin/wf: launcher; runs tools/<verb>.py as subprocesses, imports nothing from tools/
 - tools/*.py: CLI scripts; may import tools/wflib.py, not each other
@@ -24,7 +24,7 @@ tools/*.py -> tools/wflib.py
 - Agents get paths and result lines only, never another agent's reasoning.
 - Hooks must not fail open on parse errors that would unlock acceptance tests.
 - After every Bash call hooks/post_tool.py restores changed or deleted locked acceptance tests from their own TEST SHA (working tree only) and blocks; it never deletes files (except the entry at a locked path itself, replaced by a fresh file; no other path or inode is touched).
-- Plugin paths go through `${CLAUDE_PLUGIN_ROOT}`; nothing hardcodes the cache or repo path.
+- Plugin paths go through `${CLAUDE_PLUGIN_ROOT}`; nothing hardcodes the cache or repo path. Tools are reached only through `${CLAUDE_PLUGIN_ROOT}/bin/wf <verb>`, never by a `tools/` path (hooks may still import tools/wflib.py).
 - Trust boundary: trusted input is arguments from our own skills/tools/hooks, files the pipeline writes, and Claude Code hook JSON (handle missing or empty, don't harden against crafted content); untrusted is what the builder can touch around locked acceptance tests and ticket text edited on GitHub.
 
 ## Don't

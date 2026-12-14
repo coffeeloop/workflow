@@ -20,9 +20,9 @@ def pick(path, keep):
 
 def pull_tickets(root):
     """Pull open tickets from GitHub; returns the lines to show. Never raises."""
-    tool = Path(wf.__file__).with_name("ghproject.py")
+    tool = Path(__file__).resolve().parent.parent / "bin" / "wf"
     try:
-        r = subprocess.run([sys.executable, str(tool), str(root), "--pull", "--active"],
+        r = subprocess.run([sys.executable, str(tool), "ghproject", str(root), "--pull", "--active"],
                            capture_output=True, text=True, timeout=30, check=False)
         lines = r.stdout.strip()
         if r.returncode and "using the local copy" not in lines:

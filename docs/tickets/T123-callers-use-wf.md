@@ -1,7 +1,7 @@
 ---
 id: T123
 epic: E02
-status: ready
+status: verifying
 depends_on: [T122]
 ui: false
 risk: [io]
@@ -115,3 +115,8 @@ RESULT S5: fail   (base; expected: amended T054/T066/T110/T111 assertions fail o
 TEST SHA: 1bebc29a9e51fdf91f1ccf877316ffa7383db508
 TESTS: features/test_T029_roadmap_review.py features/test_T039_pull_before_read.py features/test_T066_audit_skill.py features/test_T104_trust_boundary_breaker_gate.py features/test_T109_ci_wait.py
 RESULT S5: fail   (base; expected: T029, T039, T066:109, T104, T109 amended assertions fail on the old tools/<x>.py skill text)
+
+## Build notes
+Least sure about:
+- hooks/session_start.py:23 bin/wf path now from __file__ (no longer wf.__file__); same root as other hooks.
+- docs/architecture.md:26 invariant wording added to the plugin-path line.

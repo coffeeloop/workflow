@@ -8,5 +8,5 @@ Do in order, tersely:
    On `main`: commit locally, never push and never ask the user to push. Local commits on main ride to GitHub in the next ticket's PR, because /ticket branches from local main. Say that in one line.
 2. Ensure the active ticket's `status:` and any `[CLARIFICATION NEEDED]` are current.
 3. Write the resume note (max ~15 lines) into `docs/STATUS.md` ABOVE the `<!-- BOARD:START -->` marker, replacing the previous note: active ticket + status, what's done, the next exact command, open questions/blockers, gotchas. No history.
-4. Run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/render_status.py` (regenerates the board region and `docs/site/`). Never hand-edit those. It also moves the cards on the repo's GitHub Project, if one is set up. Commit `docs/` and `.claude/github-project.json` (`docs: status`) if they changed.
+4. Run `${CLAUDE_PLUGIN_ROOT}/bin/wf render-status` (regenerates the board region and `docs/site/`). Never hand-edit those. It also moves the cards on the repo's GitHub Project, if one is set up. Commit `docs/` and `.claude/github-project.json` (`docs: status`) if they changed.
 5. Reply with the next command to run, one line.
