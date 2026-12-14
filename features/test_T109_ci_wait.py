@@ -171,8 +171,8 @@ class CiWait(Base):
 
     def test_S9_sha_waits_for_pr_head_before_reading_checks(self):
         """S9 With --sha, checks are only read once the PR head matches."""
-        self.setup_run([resp([chk("ci", "pass")])], view=["aaa111", "bbb222"])
-        code, out = self.wait("--sha", "bbb222", "--interval", "0.05", "--timeout", "5")
+        self.setup_run([resp([chk("ci", "pass")])], view=["aaa111" + "0" * 34, "bbb222" + "0" * 34])
+        code, out = self.wait("--sha", "bbb222" + "0" * 34, "--interval", "0.05", "--timeout", "5")
         self.assertIn("CI pr 12: pass", out)
         self.assertEqual(code, 0, out)
         subs = [c[1] for c in self.calls() if len(c) > 1]
@@ -183,8 +183,8 @@ class CiWait(Base):
         self.assertEqual(subs[:2], ["view", "view"], subs)
         view_call = next(c for c in self.calls() if c[1] == "view")
         self.assertIn("headRefOid", view_call)
-        self.setup_run([resp([chk("ci", "pass")])], view=["aaa111"])
-        code, out = self.wait("--sha", "bbb222", "--interval", "0.05", "--timeout", "0.5")
+        self.setup_run([resp([chk("ci", "pass")])], view=["aaa111" + "0" * 34])
+        code, out = self.wait("--sha", "bbb222" + "0" * 34, "--interval", "0.05", "--timeout", "0.5")
         self.assertIn("CI pr 12: timeout", out)
         self.assertRegex(out, r"(?m)^REASON .*bbb222")
         self.assertNotIn("CI pr 12: pass", out)

@@ -2,10 +2,13 @@
 """Wait for a PR's checks. Exit 0 pass/none, 1 fail, 2 error, 3 timeout (T109)."""
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+SHA_RE = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$")
 
 
 def poll(pr, root):
@@ -35,7 +38,9 @@ def head_oid(pr, root):
         raise RuntimeError(f"gh pr view failed: {e}")
     if p.returncode != 0 or not isinstance(oid, str):
         raise RuntimeError(f"gh pr view failed (exit {p.returncode}): {p.stderr.strip()[:200] or 'no output'}")
-    return oid
+    if not SHA_RE.match(oid):
+        raise RuntimeError(f"PR head {oid!r} is not a commit SHA")
+    return oid.lower()
 
 
 def line(prefix, c):
@@ -51,6 +56,10 @@ def main():
     ap.add_argument("--interval", type=float, default=10)
     ap.add_argument("--sha")
     a = ap.parse_args()
+    if a.sha is not None and not SHA_RE.match(a.sha):
+        print(f"CI pr {a.pr}: error\nREASON --sha {a.sha} is not a full commit SHA")
+        sys.exit(2)
+    sha = a.sha.lower() if a.sha else None
     root = Path(a.root).resolve()
     has_ci = (root / ".github" / "workflows" / "ci.yml").exists()
     start = time.monotonic()
@@ -58,11 +67,11 @@ def main():
     head = f"CI pr {a.pr}:"
     while True:
         try:
-            if a.sha:
+            if sha:
                 oid = head_oid(a.pr, root)
-                if not (oid.startswith(a.sha) or a.sha.startswith(oid)):
+                if oid != sha:
                     if time.monotonic() >= deadline:
-                        print(f"{head} timeout\nREASON PR head {oid} is not {a.sha}")
+                        print(f"{head} timeout\nREASON PR head {oid} is not {sha}")
                         sys.exit(3)
                     time.sleep(max(0, min(a.interval, deadline - time.monotonic())))
                     continue

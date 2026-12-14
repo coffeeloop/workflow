@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-13 T112: `tools/ci_wait.py --sha` refuses an empty, short or non-hex SHA, and refuses an empty or malformed PR `headRefOid`, instead of reporting pass.
 - 2026-12-13 T110: /init-project gives every project a generated `.github/workflows/ci.yml` that runs its harness verbs through a vendored `run_verb.py`, with setup and install steps detected from the repo's manifests (Python, Node).
 - 2026-12-13 T118: the done-gate treats new untracked code as a change since the evidence ran, so evidence goes stale until it is re-run.
 - 2026-12-12 T109: `tools/ci_wait.py <pr>` waits for the PR's checks and reports pass, fail or timeout; /ship step 7 merges only on pass.
