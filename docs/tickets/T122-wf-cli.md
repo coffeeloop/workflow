@@ -94,3 +94,13 @@ Scenario: S6 The installed link runs tools from its clone @E02-S1
   When `wf gate --help` runs by name through PATH
   Then it exits 0 with the same stdout as `python3 <clone>/tools/gate.py --help`
   Fails if: the link resolves tools next to the prefix dir, the launcher is not executable, or it needs CLAUDE_PLUGIN_ROOT
+
+## Base validation
+TEST SHA: 86ba4b2c3861431f6d0519a05398c9ad657ef5c7
+TESTS: features/test_T122_wf_cli.py
+RESULT S1: fail   (base; expected: any tool unreachable; observed: bin/wf missing, all 15 tool subtests differ from the direct call)
+RESULT S2: fail   (base; expected: wf swallows output/ignores cwd; observed: no launcher, prepush and gate outputs/exit differ from direct)
+RESULT S3: fail   (base; expected: underscore form refused; observed: no launcher, exit non-zero)
+RESULT S4: fail   (base; expected: listing/exit codes missing; observed: no VERB listing, exit codes not 2/0)
+RESULT S5: fail   (base; expected: no install; observed: no symlink created, no WF install line, 4 tests fail)
+RESULT S6: fail   (base; expected: launcher not executable/absent; observed: install fails, wf not found on PATH)
