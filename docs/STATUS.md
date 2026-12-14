@@ -1,10 +1,10 @@
 # Status
 ## Resume note
-- T112 done (feat/T112-break-empty-headrefoid-matches, ships via PR): ci_wait.py `--sha` must be full 40/64 hex (D1, user 2026-12-13), checked before any gh call, exit 2 otherwise; `--sha ""` refused; malformed headRefOid is a gh error (exit 2); match is equality on lowercased SHAs.
-- T109's locked S9 fixtures were rewritten to 40-hex SHAs in T112's test commit (first cross-ticket test edit; assertions unchanged).
-- Breaker finding -> backlog T137 (trailing newline passes `SHA_RE` `$`; use fullmatch).
-- Next: `/clear`, then `/ticket` (T111 main-protection).
-- Gotchas: builder skipped lint once (said "no lint config"); verifier caught ruff I001. Review base-validator tests with `uvx ruff check .` before `ready`. Feature suite is `run_verb features`. backlog.py has no status command: sed.
+- T111 done (feat/T111-main-protection, ships via PR): `tools/ci_protect.py [--apply] [--branch]` checks/applies required `ci` check + enforce_admins on main (D2), not strict (D3), keeps existing protection (D4). PROTECT <branch>: ok|missing|applied|unavailable|error; exit 0/1/2/3. /init-project step 7 asks before applying.
+- User action pending (D1): coffeeloop/workflow is private on a free plan -> GitHub 403s branch protection. User makes the repo public (check history for secrets first), then run `python3 tools/ci_protect.py --apply` here and record 0007 E2/E3 live proof (direct `gh pr merge` on a failing PR refused).
+- Breaker finding -> T138 (any 404, incl. wrong/unreachable repo, reads as "missing").
+- Next: `/clear`, then `/ticket` (T119 ci-test-lock, or T137/T138 break fixes per backlog order).
+- Gotchas: review base-validator tests with `uvx ruff check .` before `ready`; fake gh reading stdin needs the tool run with stdin=DEVNULL. backlog.py has no status command: sed. GitHub issue body had no ticket markers (ghproject --pull WARN), local copy used.
 - Parked: branch `wip/security-baseline` (unreviewed), Phase 2 input via /ticket.
 
 <!-- BOARD:START -->
