@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-13 T120: CI runs the done gate: on a pull request, `gate.py --base <PR base sha>` runs gate.py's checks for every ticket the PR marks `done`, using CI's own verb runs as test evidence, and the `ci` check fails when one of those tickets doesn't pass its gate.
 - 2026-12-13 T119: CI runs the test lock: on a pull request, `guard_diff.py --base <PR base sha>` runs the full guard for every ticket built in the PR, and the `ci` check fails when one of them changed a locked acceptance test (or other test theater) since its own TEST SHA.
 - 2026-12-13 T111: `tools/ci_protect.py` checks whether `main` requires the `ci` check and, with `--apply`, turns that on via `gh api`.
 - 2026-12-13 T112: `tools/ci_wait.py --sha` refuses an empty, short or non-hex SHA, and refuses an empty or malformed PR `headRefOid`, instead of reporting pass.

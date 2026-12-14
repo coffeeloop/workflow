@@ -515,6 +515,7 @@ Production-only failures (worker and wasm bundling, dynamic imports, env vars, b
 python3 tools/gate.py docs/tickets/T001-x.md
 ```
 
+In CI, `python3 tools/gate.py --base <PR base sha>` gates every ticket the PR sets to `done`, judged on CI's own `ci-<verb>.json` records. It skips smoke and prints `SKIP T<nnn>: smoke (local gate only)`.
 The gate prints one `REASON` line per problem.
 A Review or Verify line that reports an error must be fixed, or marked `[accepted by user <date>]` by you.
 A line that leaves something to check must end with `-> T<nnn>`, a row in `docs/backlog.md`.
