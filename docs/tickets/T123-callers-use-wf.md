@@ -1,7 +1,7 @@
 ---
 id: T123
 epic: E02
-status: verifying
+status: done
 depends_on: [T122]
 ui: false
 risk: [io]
@@ -120,3 +120,26 @@ RESULT S5: fail   (base; expected: T029, T039, T066:109, T104, T109 amended asse
 Least sure about:
 - hooks/session_start.py:23 bin/wf path now from __file__ (no longer wf.__file__); same root as other hooks.
 - docs/architecture.md:26 invariant wording added to the plugin-path line.
+
+## Verify 2026-12-13
+GUARD: 0 fail, 0 warn
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+SMOKE T123: not configured (exit 2)
+CHECKS: none configured (sast/boundaries/dupes/mutate empty)
+SECURITY: hooks spawn bin/wf with fixed list args, no shell; no issue.
+NOTE: hooks/pre_tool.py deny message still says "tools/ledger.py" (prose only).
+
+## Review
+- hooks/post_tool.py:144 - done gate now runs through bin/wf; a broken launcher would make every `status: done` fail the gate (risk io)
+- hooks/session_start.py:23 - ghproject pull path from `__file__` instead of `wf.__file__`; same clone root, builder least sure
+- hooks/pre_tool.py:246 - ledger spawn via bin/wf; deny text still names "tools/ledger.py" (prose only, verifier NOTE)
+- docs/architecture.md:26 - reworded plugin-path invariant (builder least sure); hooks may still import tools/wflib.py
+- features/test_T029,T039,T066,T104,T109 - done-ticket tests amended under D3 beyond the four named; call text only, no assertion removed
+- skills/*/SKILL.md - 20 calls rewritten; only S2's verb-set check reaches them, nothing runs them end to end
