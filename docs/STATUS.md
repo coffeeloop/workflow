@@ -1,15 +1,15 @@
 # Status
 ## Resume note
-- T121 done (feat/T121-pre-push-hook, ships via PR): `tools/prepush.py` is a git pre-push hook running `guard_diff.py --base <remote>/main` and `gate.py --base <remote>/main --local` (D1: local `T<nnn>-<verb>.json` records + smoke); prints `PREPUSH: pass|fail`, exit 1 refuses the push.
-- SKIP (push allowed): no `<remote>/main` (D3), delete push, pushed ref not HEAD. `prepush.py --install` writes `.git/hooks/pre-push` (`installed|current|kept`, foreign hook untouched, D2); /init-project step 6 runs it; prepush.py is in the vendor set.
-- Breaker follow-ups: T140 (re-install leaves a 0644 hook non-executable), T141 (dangling pre-push symlink crashes install).
+- T122 done (feat/T122-wf-cli, ships via PR): `bin/wf <verb>` runs `tools/<verb>.py` from its own clone (hyphenated verbs, `_` alias), any cwd, no CLAUDE_PLUGIN_ROOT, same interpreter as wf.
+- Bare `wf` / unknown verb: `VERB <name>` lines, exit 2 (`REASON unknown verb: x` first); `wf --help` exit 0. Verbs = tools/*.py minus wflib, plus `install`.
+- `bin/wf install [--prefix DIR]` symlinks to ~/.local/bin/wf: `WF install: installed|current|kept (existing <path>)`; WARN when DIR not on PATH.
+- Breaker: signal-killed tool exits 241 not 143 (bin/wf:66); no backlog row (no real caller).
+- Not yet: skills/agents/hooks/ci.yml/pre-push still call `${CLAUDE_PLUGIN_ROOT}/tools` -> T123.
+- Next: `/clear`, then `/ticket` (T123 callers-use-wf).
+- Gotchas: installed plugin's gate (0.10.51) reports ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Review base-validator tests with `uvx ruff check .`; new tools need mode 0755.
+- Open: T139 (two tickets in one PR false-fail the test lock); T140/T141 prepush install follow-ups; T111 D1 (make repo public, `ci_protect.py --apply`).
 - This repo has no pre-push hook installed yet: `python3 tools/prepush.py --install` to dogfood it.
-- Gate gotcha: installed plugin's gate (0.10.51) reports ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes.
-- T139 (two tickets in one PR false-fail the test lock) should land before multi-ticket PRs/pushes.
-- Still pending from T111 (D1): user makes coffeeloop/workflow public, then `python3 tools/ci_protect.py --apply` and record 0007 E2/E3 live proof.
-- Next: `/clear`, then `/ticket` (T122 wf-cli per backlog order).
-- Gotchas: review base-validator tests with `uvx ruff check .` before `ready`; new tools need mode 0755 (ruff EXE001). docs/ledger.jsonl/RETRO.md uncommitted: /ship commits them.
-- Parked: branch `wip/security-baseline` (unreviewed), Phase 2 input via /ticket.
+- docs/ledger.jsonl/RETRO.md uncommitted: /ship commits them. Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
 Board: 57/57 tickets done, 277/277 scenarios passing.
