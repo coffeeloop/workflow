@@ -1,7 +1,7 @@
 ---
 id: T112
 epic: E01
-status: ready
+status: verifying
 depends_on: [T109]
 ui: false
 risk: [input]
@@ -87,3 +87,7 @@ RESULT S2: fail   (base; expected: any value exits 0/3 or calls gh; all 4 values
 RESULT S3: fail   (base; expected: case decides the match; uppercase SHA does not match)
 RESULT S4: fail   (base; expected: exit 0 or checks read; both "" and short head fail)
 T109 S1-S9: pass on base after the A6 fixture rewrite
+
+## Build notes
+Least sure about:
+- tools/ci_wait.py:main SHA guard placement and lowercase compare; head_oid now validates hex (raises RuntimeError -> exit 2).
