@@ -525,6 +525,8 @@ A line that leaves something to check must end with `-> T<nnn>`, a row in `docs/
 Configure project commands in `.claude/verify-harness.yaml`.
 
 After changing `verbs`, regenerate the CI workflow with `python3 tools/ci_gen.py` (`--check` reports drift).
+
+A pre-push git hook runs the test lock and the done gate (on local `T<nnn>-<verb>.json` records) before CI: `python3 tools/prepush.py --install` (/init-project does it; an existing pre-push hook is kept; `--no-verify` skips it).
 /ship waits for PR checks with `python3 tools/ci_wait.py <pr>` and merges only when it exits 0 (1 fail, 2 error, 3 timeout).
 `python3 tools/ci_protect.py [--branch main] [--apply]` checks that main requires the `ci` check (admins included); `--apply` turns it on, keeping existing settings (exit 0 ok/applied, 1 missing, 2 error, 3 unavailable on a free private repo).
 

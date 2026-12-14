@@ -113,7 +113,7 @@ def render(verbs, runner, root=None):
 
 
 
-VENDOR_TOP = {"run_verb.py", "wflib.py", "guard_diff.py", "gate.py", "ci_gen.py"}
+VENDOR_TOP = {"run_verb.py", "wflib.py", "guard_diff.py", "gate.py", "ci_gen.py", "prepush.py"}
 
 
 def vendor_files(base):

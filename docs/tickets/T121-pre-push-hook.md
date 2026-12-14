@@ -1,7 +1,7 @@
 ---
 id: T121
 epic: E01
-status: ready
+status: verifying
 depends_on: [T120]
 ui: false
 risk: [io, input]
@@ -117,3 +117,8 @@ RESULT S4: fail   (base; expected: push succeeds on CI record; observed: push ex
 RESULT S5: fail   (base; expected: no SKIP pre-push line; observed: pushes succeed, no SKIP lines)
 RESULT S6: fail   (base; expected: install does not work; observed: tools/prepush.py missing, exit 2)
 RESULT S7: fail   (base; expected: vendored copy missing and skill lacks install; observed: .claude/wf/prepush.py missing, SKILL.md has no prepush.py --install)
+
+## Build notes
+Least sure about:
+- tools/prepush.py:61 both guard and gate always run (no short-circuit) so one push shows all failures
+- tools/prepush.py:36 hook text uses a repo-relative tools path (git runs hooks from the work tree root)
