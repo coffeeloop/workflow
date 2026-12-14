@@ -60,6 +60,20 @@ def fresh(root, head):
     return u.returncode == 0 and not u.stdout.strip()
 
 
+def ci_drift(root):
+    """REASON when ci.yml (or its vendored runner) isn't what ci_gen.py writes; a crash or timeout counts as drift."""
+    tool = Path(wf.__file__).with_name("ci_gen.py")
+    try:
+        r = subprocess.run([sys.executable, str(tool), "--check", "--root", str(root)],
+                           capture_output=True, text=True, timeout=30, check=False)
+    except (OSError, subprocess.SubprocessError) as e:
+        return [f"ci.yml check failed to run ({type(e).__name__}); rerun python3 {tool}"]
+    if r.returncode == 0:
+        return []
+    detail = "; ".join(ln.strip() for ln in r.stdout.splitlines() if ln.startswith(("CI ", "REASON "))) or "no output"
+    return [f"ci.yml is not what ci_gen.py generates ({detail}); rerun python3 {tool}"]
+
+
 def check(root, ticket):
     meta, body = wf.read(ticket)
     tid = meta.get("id") or ticket.stem.split("-")[0]
@@ -96,6 +110,9 @@ def check(root, ticket):
                       + wf.git_out(root, "ls-files", "--others", "--exclude-standard")).split()):
         out.append("this ticket adds an app entry (index.html) but the harness has no `smoke:`; configure it "
                    "so the built site gets loaded")
+
+    if (root / ".github" / "workflows" / "ci.yml").exists():
+        out += ci_drift(root)
 
     backlog = (root / "docs" / "backlog.md").read_text() if (root / "docs" / "backlog.md").exists() else ""
     for name, text in (("Review", wf.sections(body).get("review", "")), ("Verify", verify)):
