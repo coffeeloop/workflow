@@ -1,7 +1,7 @@
 ---
 id: T110
 epic: E01
-status: ready
+status: verifying
 depends_on: [T108]
 ui: false
 risk: [io]
@@ -141,7 +141,7 @@ RESULT S8: fail   (base 2d131de)
 
 ## Build notes
 Off-plan edits: none. pnpm/action-setup pinned v6.1.1 -> 73e46992 (gh api). 0007 E5 not run on a scratch repo by hand.
-ruff flags 2 RUF012 in the locked test file only (features/test_T110_init_project_ci.py:141, Node.PLAIN).
+Locked test lint revised (ClassVar, ce8b798); ruff clean, T110 11 pass, full suite 346 pass.
 Least sure about:
 - tools/ci_gen.py:44 command_words: skips flags? `env -i X` yields `-i`; only VAR=x/env/sudo/( handled.
 - tools/ci_gen.py main(): vendored-mode autodetect also triggers on a stray hand-made `.claude/wf/run_verb.py`.
