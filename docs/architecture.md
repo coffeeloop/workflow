@@ -6,6 +6,7 @@ Layers, Invariants and Don't. Record the reasoning behind a rule in docs/decisio
 Who may import whom, top to bottom. A layer may only import layers below it.
 - skills/*/SKILL.md, agents/*.md: prose; call tools by `python3 ${CLAUDE_PLUGIN_ROOT}/tools/<x>.py`, never inline logic
 - hooks/*.py: may import tools/wflib.py only
+- bin/wf: launcher; runs tools/<verb>.py as subprocesses, imports nothing from tools/
 - tools/*.py: CLI scripts; may import tools/wflib.py, not each other
 - tools/wflib.py: facade re-exporting tools/wfcore/*.py (shared parsing: ticket frontmatter, sections, harness, git)
 - tools/wfcore/*.py: the parts of wflib, split by responsibility; import stdlib and each other only

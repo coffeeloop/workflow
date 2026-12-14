@@ -115,6 +115,10 @@ The installer requires `~/.claude/settings.json` to exist.
 Do not run the installer if you use a separate Claude Code configuration.
 Make the configuration changes manually.
 
+### Run tools without Claude Code
+
+`bin/wf install` symlinks the launcher to `~/.local/bin/wf` (`--prefix DIR` for another place). Then `wf <verb> [args]` runs `tools/<verb>.py` from that clone, from any directory; `wf` lists the verbs.
+
 ## Initialize a Project
 
 Open a target repository in Claude Code.

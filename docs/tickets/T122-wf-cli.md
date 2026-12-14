@@ -1,7 +1,7 @@
 ---
 id: T122
 epic: E02
-status: ready
+status: verifying
 depends_on: [T121]
 ui: false
 risk: [io, input]
@@ -104,3 +104,8 @@ RESULT S3: fail   (base; expected: underscore form refused; observed: no launche
 RESULT S4: fail   (base; expected: listing/exit codes missing; observed: no VERB listing, exit codes not 2/0)
 RESULT S5: fail   (base; expected: no install; observed: no symlink created, no WF install line, 4 tests fail)
 RESULT S6: fail   (base; expected: launcher not executable/absent; observed: install fails, wf not found on PATH)
+
+## Build notes
+Least sure about:
+- bin/wf:31 install state strings built with a conditional; check 'kept (existing <t>)' format
+- bin/wf:60 tool lookup after verb normalisation (underscore stems only)
