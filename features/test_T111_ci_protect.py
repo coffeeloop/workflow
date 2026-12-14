@@ -75,7 +75,7 @@ class Base(unittest.TestCase):
 
     def run_tool(self, *args):
         r = subprocess.run([sys.executable, str(TOOL), "--root", str(self.repo), *args], capture_output=True,
-                           text=True, check=False, env=self.env, timeout=30)
+                           stdin=subprocess.DEVNULL, text=True, check=False, env=self.env, timeout=30)
         return r.returncode, r.stdout + r.stderr
 
     def calls(self):
