@@ -1,7 +1,7 @@
 ---
 id: T118
 epic: E00
-status: ready
+status: verifying
 depends_on: []
 ui: false
 risk: []
@@ -78,3 +78,7 @@ TESTS: features/test_T118_gate_fresh_untracked.py
 RESULT S1: fail   (base; expected: gate passes while src/new.py is untracked)
 RESULT S2: fail   (base; expected: no smoke evidence is stale REASON while src/new.py is untracked)
 RESULT S3: fail   (base; expected: gate passes because the untracked file was already there when the evidence ran)
+
+## Build notes
+Least sure about:
+- tools/gate.py:50 untracked check uses text=True stdout; any untracked non-docs/.claude file (incl. tests) marks stale

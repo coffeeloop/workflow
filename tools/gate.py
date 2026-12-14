@@ -53,7 +53,11 @@ def fresh(root, head):
         return False
     r = subprocess.run(["git", "diff", "--quiet", head, "--", ".", ":(exclude)docs", ":(exclude).claude"],
                        cwd=root, capture_output=True, check=False)
-    return r.returncode == 0
+    if r.returncode != 0:
+        return False
+    u = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", ".", ":(exclude)docs", ":(exclude).claude"],
+                       cwd=root, capture_output=True, text=True, check=False)
+    return u.returncode == 0 and not u.stdout.strip()
 
 
 def check(root, ticket):
