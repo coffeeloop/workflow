@@ -1,7 +1,7 @@
 ---
 id: T121
 epic: E01
-status: verifying
+status: done
 depends_on: [T120]
 ui: false
 risk: [io, input]
@@ -122,3 +122,51 @@ RESULT S7: fail   (base; expected: vendored copy missing and skill lacks install
 Least sure about:
 - tools/prepush.py:61 both guard and gate always run (no short-circuit) so one push shows all failures
 - tools/prepush.py:36 hook text uses a repo-relative tools path (git runs hooks from the work tree root)
+
+## Verify 2026-12-13
+GUARD: 0 fail, 0 warn
+CHANGED: README.md skills/init-project/SKILL.md tools/ci_gen.py tools/gate.py tools/prepush.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RUN test: pass
+RUN features: pass
+RUN lint: fail
+ERROR EXE001 Shebang is present but file is not executable --> tools/prepush.py:1:1 (log .claude/workflow-state/logs/T121-lint.log)
+SMOKE: not configured (exit 2)
+CHECKS: sast/boundaries/dupes/mutate all empty, skipped
+SECURITY: no concrete issue (subprocess list args, no shell; hook text static). 
+VERIFY T121: fail (lint: tools/prepush.py has shebang but mode 0644; other tools/*.py are 0755; chmod +x)
+fix round 1
+
+## Verify 2026-12-13
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+GUARD: 0 fail, 0 warn
+CHANGED: README.md skills/init-project/SKILL.md tools/ci_gen.py tools/gate.py tools/prepush.py
+RUN test: pass (72 tests OK)
+RUN lint: pass
+RUN typecheck: not configured
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+CHECKS: sast/boundaries/dupes/mutate all empty, skipped
+SECURITY: no findings (prepush.py subprocess calls use list args, no shell; paths from git rev-parse)
+BREAK idempotent re-install leaves hook non-executable via user command /init-project step 6 (python3 .claude/wf/prepush.py --install) tools/prepush.py:35: pre-push file with identical text but mode 0644 -> expected `installed`/mode 0755 so git runs it (A3 says mode 0755) vs actual `PREPUSH hook: current`, mode stays 0644, git silently skips the hook -> T140
+BREAK install crashes on dangling pre-push symlink via user command tools/prepush.py:35-40: .git/hooks/pre-push is a broken symlink -> expected installed or `kept` with exit 0 (A3) vs actual FileNotFoundError traceback, exit 1 (path.exists() is False, write_text follows the link) -> T141
+HELD 5 (no-remote-main skip, URL remote skip, short/blank stdin lines, empty-repo pass, --root subdir install)
+
+## Review
+- tools/prepush.py:69 - checks only run when the pushed sha is HEAD; any other ref is skipped and left to CI (A4)
+- tools/prepush.py:36 - `current` compares text only, not mode; a 0644 copy is never re-chmodded -> T140; broken symlink crashes -> T141
+- tools/prepush.py:26 - hook calls a repo-relative tools path; relies on git running hooks from the work-tree root
+- tools/gate.py:190 - `--local` flips evidence to `T<nnn>-<verb>.json` and re-enables smoke; CI mode unchanged
+- tools/ci_gen.py:116 - vendor set adds prepush.py; existing vendored repos report `CI vendor: drift` until regenerated
+- tools/prepush.py:62 - malformed stdin lines (<4 fields) are ignored silently, not failed
