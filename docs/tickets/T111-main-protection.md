@@ -1,7 +1,7 @@
 ---
 id: T111
 epic: E01
-status: ready
+status: verifying
 depends_on: [T109]
 ui: false
 risk: [io]
@@ -135,3 +135,9 @@ RESULT S5: fail   (base; tool absent)
 RESULT S6: fail   (base; tool absent)
 RESULT S7: fail   (base; tool absent)
 RESULT S8: fail   (base; no step references ci_protect.py)
+
+## Build notes
+Least sure about:
+- tools/ci_protect.py:build_body: PUT uses `checks` only (no `contexts`) and omits null app_id; real GitHub acceptance is unproven until the live apply (needs public repo, D1).
+- tools/ci_protect.py:main: a 404 on the re-check GET is treated as empty protection (-> error not applied).
+Live apply and 0007 E3 proof: pending the user making the repo public.
