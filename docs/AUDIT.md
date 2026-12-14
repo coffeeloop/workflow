@@ -3,18 +3,17 @@
 ## Metrics
 | Metric | Value | Change |
 |---|---|---|
-| files | 66 | new |
-| lines | 9264 | new |
-| file-size | 2 | new |
-| function-size | 3 | new |
-| duplicate | 132 | new |
-| layer | 0 | new |
-| check failures | 0 | new |
-| test:src | 1.81 | new |
+| files | 85 | +19 |
+| lines | 10762 | +1498 |
+| file-size | 1 | -1 |
+| function-size | 3 | 0 |
+| duplicate | 170 | +38 |
+| layer | 0 | 0 |
+| check failures | 0 | 0 |
+| test:src | 1.98 | +0.17 |
 
 ## Findings
 FINDING file-size tools/ledger.py:1 445
-FINDING file-size tools/wflib.py:1 563
 FINDING function-size tools/guard_diff.py:42 74
 FINDING function-size tools/ledger.py:288 126
 FINDING function-size tools/smoke.py:40 70
@@ -126,6 +125,10 @@ FINDING duplicate features/test_T060_break_empty_string_arg.py:71 features/test_
 FINDING duplicate features/test_T060_break_empty_string_arg.py:72 features/test_T039_pull_before_read.py:74
 FINDING duplicate features/test_T060_break_empty_string_arg.py:78 features/test_T038_issue_pull.py:73
 FINDING duplicate features/test_T060_break_empty_string_arg.py:82 features/test_T039_pull_before_read.py:84
+FINDING duplicate features/test_T061_parse_args_strict.py:2 features/test_T004_post_hoc_lock.py:2
+FINDING duplicate features/test_T061_parse_args_strict.py:3 features/test_T039_pull_before_read.py:3
+FINDING duplicate features/test_T061_parse_args_strict.py:34 features/test_T037_issue_full_body.py:45
+FINDING duplicate features/test_T061_parse_args_strict.py:41 features/test_T037_issue_full_body.py:51
 FINDING duplicate features/test_T066_audit_skill.py:2 features/test_T029_roadmap_review.py:2
 FINDING duplicate features/test_T066_audit_skill.py:18 features/test_T029_roadmap_review.py:17
 FINDING duplicate features/test_T071_design_input.py:3 features/test_T041_no_final_newline.py:2
@@ -134,6 +137,39 @@ FINDING duplicate features/test_T071_design_input.py:14 features/test_T032_ready
 FINDING duplicate features/test_T071_design_input.py:19 features/test_T030_auto_approve.py:14
 FINDING duplicate features/test_T071_design_input.py:21 features/test_T024_not_run_match.py:17
 FINDING duplicate features/test_T071_design_input.py:70 features/test_T032_ready_hook_matched.py:59
+FINDING duplicate features/test_T085_shared_backlog_parser.py:2 features/test_T004_post_hoc_lock.py:2
+FINDING duplicate features/test_T085_shared_backlog_parser.py:3 features/test_T005_ticket_log_split.py:3
+FINDING duplicate features/test_T085_shared_backlog_parser.py:38 features/test_T037_issue_full_body.py:12
+FINDING duplicate features/test_T086_split_wflib.py:4 features/test_T055_autorun_clean_stops.py:4
+FINDING duplicate features/test_T086_split_wflib.py:6 features/test_T029_roadmap_review.py:3
+FINDING duplicate features/test_T087_ghproject_main_args.py:2 features/test_T004_post_hoc_lock.py:2
+FINDING duplicate features/test_T087_ghproject_main_args.py:3 features/test_T039_pull_before_read.py:3
+FINDING duplicate features/test_T087_ghproject_main_args.py:5 features/test_T060_break_empty_string_arg.py:5
+FINDING duplicate features/test_T087_ghproject_main_args.py:11 features/test_T037_issue_full_body.py:10
+FINDING duplicate features/test_T087_ghproject_main_args.py:13 features/test_T038_issue_pull.py:12
+FINDING duplicate features/test_T087_ghproject_main_args.py:16 features/test_T039_pull_before_read.py:18
+FINDING duplicate features/test_T087_ghproject_main_args.py:26 features/test_T038_issue_pull.py:22
+FINDING duplicate features/test_T087_ghproject_main_args.py:46 features/test_T037_issue_full_body.py:25
+FINDING duplicate features/test_T087_ghproject_main_args.py:53 features/test_T038_issue_pull.py:49
+FINDING duplicate features/test_T087_ghproject_main_args.py:54 features/test_T039_pull_before_read.py:56
+FINDING duplicate features/test_T087_ghproject_main_args.py:71 features/test_T037_issue_full_body.py:45
+FINDING duplicate features/test_T087_ghproject_main_args.py:72 features/test_T039_pull_before_read.py:74
+FINDING duplicate features/test_T087_ghproject_main_args.py:78 features/test_T038_issue_pull.py:73
+FINDING duplicate features/test_T087_ghproject_main_args.py:82 features/test_T039_pull_before_read.py:84
+FINDING duplicate features/test_T087_ghproject_main_args.py:87 features/test_T060_break_empty_string_arg.py:87
+FINDING duplicate features/test_T087_ghproject_main_args.py:108 features/test_T060_break_empty_string_arg.py:108
+FINDING duplicate features/test_T088_duplicate_id_rows.py:2 features/test_T004_post_hoc_lock.py:2
+FINDING duplicate features/test_T088_duplicate_id_rows.py:3 features/test_T005_ticket_log_split.py:3
+FINDING duplicate features/test_T088_duplicate_id_rows.py:4 features/test_T054_autorun.py:5
+FINDING duplicate features/test_T088_duplicate_id_rows.py:69 features/test_T054_autorun.py:70
+FINDING duplicate features/test_T088_duplicate_id_rows.py:94 features/test_T054_autorun.py:94
+FINDING duplicate features/test_T104_trust_boundary_breaker_gate.py:2 features/test_T071_design_input.py:5
+FINDING duplicate features/test_T105_break_placeholder_source.py:2 features/test_T104_trust_boundary_breaker_gate.py:3
+FINDING duplicate features/test_T105_break_placeholder_source.py:30 features/test_T104_trust_boundary_breaker_gate.py:47
+FINDING duplicate features/test_T105_break_placeholder_source.py:52 features/test_T104_trust_boundary_breaker_gate.py:73
+FINDING duplicate features/test_T108_ci_gen.py:2 features/test_T071_design_input.py:5
+FINDING duplicate tests/test_backlog.py:12 features/test_T104_trust_boundary_breaker_gate.py:47
+FINDING duplicate tests/test_backlog.py:19 features/test_T104_trust_boundary_breaker_gate.py:55
 FINDING duplicate tests/test_ghproject.py:2 features/test_T004_post_hoc_lock.py:2
 FINDING duplicate tests/test_ghproject.py:3 features/test_T037_issue_full_body.py:3
 FINDING duplicate tests/test_ghproject.py:10 features/test_T037_issue_full_body.py:12
@@ -147,21 +183,22 @@ FINDING duplicate tests/test_runtime.py:7 features/test_T007_frontmatter_comment
 FINDING duplicate tests/test_runtime.py:8 features/test_T010_wf_res_multiline.py:4
 FINDING duplicate tests/test_runtime.py:32 features/test_T010_wf_res_multiline.py:16
 FINDING duplicate tests/test_runtime.py:54 features/test_T010_wf_res_multiline.py:37
+FINDING duplicate tools/ci_gen.py:7 tools/backlog.py:21
 FINDING duplicate tools/gate.py:20 tools/autorun.py:10
 FINDING duplicate tools/ghproject.py:17 tools/autorun.py:9
 FINDING duplicate tools/guard_diff.py:133 tools/gate.py:134
 
 ## Hotspots
-- tools/wflib.py: 11260 (20 commits x 563 lines)
-- tools/ghproject.py: 5625 (15 commits x 375 lines)
+- tools/ghproject.py: 7880 (20 commits x 394 lines)
 - tools/ledger.py: 5340 (12 commits x 445 lines)
 - hooks/post_tool.py: 3225 (15 commits x 215 lines)
 - hooks/pre_tool.py: 1876 (7 commits x 268 lines)
+- tools/wflib.py: 1430 (22 commits x 65 lines)
 - tools/gate.py: 1050 (7 commits x 150 lines)
+- tools/backlog.py: 984 (6 commits x 164 lines)
 - tools/guard_diff.py: 894 (6 commits x 149 lines)
-- tools/backlog.py: 624 (4 commits x 156 lines)
+- tools/autorun.py: 590 (5 commits x 118 lines)
 - tools/replay.py: 444 (3 commits x 148 lines)
-- tools/render_status.py: 416 (4 commits x 104 lines)
 
 ## Checks
 - sast: skipped
