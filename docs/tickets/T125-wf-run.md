@@ -1,7 +1,7 @@
 ---
 id: T125
 epic: E03
-status: verifying
+status: done
 depends_on: [T124]
 ui: false
 risk: [io, input]
@@ -135,3 +135,32 @@ RESULT S7: fail   (base 8b1d94a; same 19 failures as the first pair; change is l
 Least sure about:
 - tools/run.py:118 retry findings = verifier lines minus VERIFY/CHANGED; relies on verifier.md `FAIL` lines.
 - tools/run.py:49 branch switch on main uses `git switch` directly (git_out is read-only).
+
+## Verify 2026-12-14
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+GUARD: 0 fail, 0 warn
+CHANGED: agents/verifier.md tools/run.py
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks: sast, boundaries, dupes, mutate all empty in harness; skipped.
+Security (risk: io, input): tools/run.py reviewed; subprocess argv lists, no shell, ticket id regex-validated, no secrets, no deserialization. No findings.
+BREAK non-numeric max_fix_rounds via user edit of .claude/verify-harness.yaml read at tools/run.py:104: `max_fix_rounds: abc` -> expected clean usage or default vs actual ValueError traceback, exit 1 (no `TICKET` line) -> no backlog
+BREAK verifier STOP after pass lines via real caller tools/run.py:step (host-run output): verifier prints `VERIFY T999: pass` + `CHANGED:` then host-run emits `STOP verifier: exit 3` -> expected (A4, any host-run STOP -> stopped) `TICKET T999: stopped verifier exit 3` vs actual the STOP line is ignored and the run proceeds to the breaker and ends `TICKET T999: pass` -> T144
+BREAK id with trailing newline via user command `wf run $'T999\n'` tools/run.py:TID.match (`$` matches before the newline): -> expected argparse error, exit 2, no TICKET line vs actual exit 2 but stdout is `TICKET T999\n: stopped unknown ticket` (a malformed two-line TICKET output) -> T145
+HELD 4
+
+## Review
+- tools/run.py:116-121 - a verifier/builder STOP after a `pass`/`done` line is ignored (A4 says any host-run STOP -> stopped); breaker T144 -> T144
+- tools/run.py:75-79 - `ensure_branch` ignores a failed `git switch -c` (dirty tree, bad ref), so the run can proceed on main silently
+- tools/run.py:104 - `int(max_fix_rounds)` tracebacks on a non-numeric harness value (breaker, no backlog: user-edit source)
+- tools/run.py:23 - `^T\d+$` accepts a trailing newline (`$`), giving a two-line TICKET output -> T145
+- tools/run.py:61-67 - unmet deps read ticket files only; a dep with a backlog row `done` but no ticket file counts as unmet
+- tools/backlog.py:52 - next id scans goal text: T125's BREAK filing got T1000 (renumbered to T145 by hand) -> T146
