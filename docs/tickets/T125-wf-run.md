@@ -121,6 +121,16 @@ RESULT S5: fail   (base; expected: no backlog row, no WARN)
 RESULT S6: fail   (base; expected: no TICKET refusal lines)
 RESULT S7: fail   (base; expected: verifier not run / no pass line)
 
+TEST SHA: 97cf86f5e3081edc6f81b7178664d9fb86c2e925
+TESTS: features/test_T125_wf_run.py
+RESULT S1: fail   (base 8b1d94a; same 19 failures as the first pair; change is lint-only: FAIL1: ClassVar[dict], user 2026-12-14)
+RESULT S2: fail   (base 8b1d94a; same 19 failures as the first pair; change is lint-only: FAIL1: ClassVar[dict], user 2026-12-14)
+RESULT S3: fail   (base 8b1d94a; same 19 failures as the first pair; change is lint-only: FAIL1: ClassVar[dict], user 2026-12-14)
+RESULT S4: fail   (base 8b1d94a; same 19 failures as the first pair; change is lint-only: FAIL1: ClassVar[dict], user 2026-12-14)
+RESULT S5: fail   (base 8b1d94a; same 19 failures as the first pair; change is lint-only: FAIL1: ClassVar[dict], user 2026-12-14)
+RESULT S6: fail   (base 8b1d94a; same 19 failures as the first pair; change is lint-only: FAIL1: ClassVar[dict], user 2026-12-14)
+RESULT S7: fail   (base 8b1d94a; same 19 failures as the first pair; change is lint-only: FAIL1: ClassVar[dict], user 2026-12-14)
+
 ## Build notes
 Least sure about:
 - tools/run.py:118 retry findings = verifier lines minus VERIFY/CHANGED; relies on verifier.md `FAIL` lines.
