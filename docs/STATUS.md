@@ -1,12 +1,14 @@
 # Status
 ## Resume note
-- T124 done (feat/T124-host-runner, ships via PR): `wf host-run <role> --task TEXT [--host H] [--timeout S] [--root DIR]` runs agents/<role>.md headless via `claude -p` (prompt on stdin, `--model` from frontmatter, WF_AUTORUN=1), prints only ALL-CAPS result lines.
-- Host from harness `host:` (default claude), `--host` wins; codex = unknown host (exit 2) until T127. Default timeout 1800 s, killpg on timeout.
-- STOP lines: `unknown role`/`unknown host` exit 2; `no claude binary`, `exit <n>`, `no result lines`, `timeout (<n>s)` exit 1.
-- Breaker rows: T142 (non-UTF-8 stdout tracebacks), T143 (bad --root reported as no claude binary). Review notes: BrokenPipe path can print `exit None` (tools/host_run.py:75).
-- Next: `/clear`, then `/ticket` (T125 wf-run, builds on host-run).
-- Gotchas: installed plugin's gate may report ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Lint with `uvx ruff check .`; new tools need mode 0755.
-- Open: T139 (two tickets in one PR false-fail the test lock); T140/T141 prepush follow-ups; T111 D1 (make repo public, `ci_protect.py --apply`). No pre-push hook installed here yet (`python3 tools/prepush.py --install`).
+- T125 done (feat/T125-wf-run, ships via PR): `wf run T<nnn> [--root DIR] [--host H] [--timeout S]` runs builder -> verifier -> breaker, each via `wf host-run`; ends `TICKET T<nnn>: pass|fail (<n> rounds)|stopped <reason>` (exit 0/1, 2 unknown ticket).
+- Retries on `VERIFY fail` up to harness `max_fix_rounds` (default 3), writes `fix round <n>`; files BREAK lines via `wf backlog add`; resumes by status (verifying -> verifier, done -> pass). Leaves its ticket/backlog edits uncommitted.
+- agents/verifier.md: failure lines now start with `FAIL` (host-run drops lines without an ALL-CAPS lead word).
+- Locked test revised lint-only (RUF012 ClassVar, user OK 2026-12-14), second TEST SHA pair 97cf86f.
+- Breaker rows: T144 (STOP after a pass/done line is ignored, run reports pass; worth fixing before T126), T145 (`T999\n` id passes regex). T146: backlog.py next id scans goal text (gave T1000, renumbered to T145 by hand).
+- Review notes: tools/run.py:75 ensure_branch ignores a failed `git switch -c`; :104 non-numeric max_fix_rounds tracebacks.
+- Next: `/clear`, then `/ticket` (T126 autorun-on-wf-run, or T127 codex-runner).
+- Gotchas: installed plugin's gate may report ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Lint with `uvx ruff check .` (RUF rules on: annotate mutable class attrs with ClassVar); new tools need mode 0755.
+- Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). No pre-push hook installed here yet.
 - Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
