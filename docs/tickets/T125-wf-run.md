@@ -1,7 +1,7 @@
 ---
 id: T125
 epic: E03
-status: ready
+status: verifying
 depends_on: [T124]
 ui: false
 risk: [io, input]
@@ -120,3 +120,8 @@ RESULT S4: fail   (base; expected: no TICKET stop line)
 RESULT S5: fail   (base; expected: no backlog row, no WARN)
 RESULT S6: fail   (base; expected: no TICKET refusal lines)
 RESULT S7: fail   (base; expected: verifier not run / no pass line)
+
+## Build notes
+Least sure about:
+- tools/run.py:118 retry findings = verifier lines minus VERIFY/CHANGED; relies on verifier.md `FAIL` lines.
+- tools/run.py:49 branch switch on main uses `git switch` directly (git_out is read-only).
