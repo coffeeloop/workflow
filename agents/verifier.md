@@ -19,6 +19,6 @@ Return, at most 15 lines:
 ```
 VERIFY <id>: pass|fail|clarification
 CHANGED: <files>
-<one line per failure: what failed, file:line, evidence>
+FAIL <what failed>, file:line, evidence   (one line per failure)
 ```
 Use `clarification` only when a scenario itself looks wrong or contradicts another.
