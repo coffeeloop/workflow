@@ -1,7 +1,7 @@
 ---
 id: T124
 epic: E03
-status: verifying
+status: done
 depends_on: [T122]
 ui: false
 risk: [io, input]
@@ -112,3 +112,28 @@ RESULT S6: fail   (base; expected: stub spawned, file outside agents/ read, or e
 Least sure about:
 - tools/host_run.py:68 BrokenPipeError on stdin write is swallowed (agent exited early); result then derives from exit code and stdout.
 - tools/host_run.py:60 `wf.read` frontmatter split used for `model:`; body is `.strip()`ed before the task.
+
+## Verify 2026-12-14
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+GUARD: 0 fail, 0 warn
+RUN test: pass
+RUN features: pass
+RUN lint: pass
+typecheck: no `verbs.typecheck` in harness (skipped)
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+checks: sast/boundaries/dupes/mutate all empty, skipped
+Security (risk io,input): no issue. Role validated by regex and agents/ file check, argv list without shell, prompt on stdin, killpg on timeout.
+BREAK non-UTF-8 bytes in agent stdout via user command tools/host_run.py:67: claude stub printing b"RESULT ok \xff\xfe\nHELD 1" -> ticket says failures end in one `STOP builder: <reason>` line vs actual UnicodeDecodeError traceback from communicate(), rc 1, no STOP line, and the valid result lines are lost (fix: Popen errors="replace") -> T142
+BREAK missing --root dir via user command tools/host_run.py:64: `--root /nonexist` -> a clear STOP reason vs actual `STOP builder: no claude binary`, because the cwd FileNotFoundError is caught as OSError (misleading, minor) -> T143
+
+## Review
+- tools/host_run.py:75-76 - BrokenPipeError sets out="" without waiting, so p.returncode can still be None -> `STOP <role>: exit None`; no test reaches this path
+- tools/host_run.py:67 - text-mode communicate() decodes strictly; non-UTF-8 agent output tracebacks (BREAK -> T142)
+- tools/host_run.py:64-65 - any Popen OSError (bad --root cwd, permission) reported as `no claude binary` (BREAK -> T143)
+- tools/host_run.py:73 - after killpg, communicate() waits for pipe EOF; a grandchild that called setsid itself would keep the call hanging past the timeout
+- tools/host_run.py:52 - harness `host:` read from the target repo (`--root`), the role file from the clone (A2); trust boundary per architecture.md
