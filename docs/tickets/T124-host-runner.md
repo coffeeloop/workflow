@@ -1,7 +1,7 @@
 ---
 id: T124
 epic: E03
-status: ready
+status: verifying
 depends_on: [T122]
 ui: false
 risk: [io, input]
@@ -107,3 +107,8 @@ RESULT S3: fail   (base; expected: waits for stub, traceback, exit 0, child left
 RESULT S4: fail   (base; expected: harness host ignored, flag doesn't override, or missing key not defaulting to claude; actual: unknown verb host-run)
 RESULT S5: fail   (base; expected: traceback, exit 0, or STOP line missing/different; actual: unknown verb host-run)
 RESULT S6: fail   (base; expected: stub spawned, file outside agents/ read, or exit other than 2; actual: unknown verb host-run)
+
+## Build notes
+Least sure about:
+- tools/host_run.py:68 BrokenPipeError on stdin write is swallowed (agent exited early); result then derives from exit code and stdout.
+- tools/host_run.py:60 `wf.read` frontmatter split used for `model:`; body is `.strip()`ed before the task.
