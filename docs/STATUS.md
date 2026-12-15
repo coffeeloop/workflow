@@ -1,15 +1,13 @@
 # Status
 ## Resume note
-- T123 done (feat/T123-callers-use-wf, ships via PR): skills call `${CLAUDE_PLUGIN_ROOT}/bin/wf <verb>` (hyphenated verbs); hooks spawn `[sys.executable, <root>/bin/wf, <verb>]` (pre_tool ledger, session_start ghproject, post_tool gate).
-- features/test_T123 is the leftover check: any `CLAUDE_PLUGIN_ROOT}/tools` in skills/agents/hooks fails CI (features verb). architecture.md rule updated.
-- ci.yml and pre-push stay vendored (`.claude/wf/` / `tools/`) by design (T123 D2).
-- D3: done-ticket tests asserting old skill text (T029, T039, T054, T066, T104, T109, T110, T111) were amended in T123's test commits (call text only).
-- Leftover prose: hooks/pre_tool.py:233,248 still say "tools/ledger.py" in docstring/deny text (cosmetic, no row).
-- Next: `/clear`, then `/ticket` (T124 host-runner).
-- Gotchas: installed plugin's gate (0.10.51) reports `ci.yml is not what ci_gen.py generates (CI ci.yml: drift)` until the plugin updates after ship; `python3 tools/gate.py` passes. Review base-validator tests with `uvx ruff check .`; new tools need mode 0755.
-- Open: T139 (two tickets in one PR false-fail the test lock); T140/T141 prepush install follow-ups; T111 D1 (make repo public, `ci_protect.py --apply`).
-- This repo has no pre-push hook installed yet: `python3 tools/prepush.py --install` to dogfood it.
-- docs/ledger.jsonl/RETRO.md uncommitted: /ship commits them. Parked: branch `wip/security-baseline`.
+- T124 done (feat/T124-host-runner, ships via PR): `wf host-run <role> --task TEXT [--host H] [--timeout S] [--root DIR]` runs agents/<role>.md headless via `claude -p` (prompt on stdin, `--model` from frontmatter, WF_AUTORUN=1), prints only ALL-CAPS result lines.
+- Host from harness `host:` (default claude), `--host` wins; codex = unknown host (exit 2) until T127. Default timeout 1800 s, killpg on timeout.
+- STOP lines: `unknown role`/`unknown host` exit 2; `no claude binary`, `exit <n>`, `no result lines`, `timeout (<n>s)` exit 1.
+- Breaker rows: T142 (non-UTF-8 stdout tracebacks), T143 (bad --root reported as no claude binary). Review notes: BrokenPipe path can print `exit None` (tools/host_run.py:75).
+- Next: `/clear`, then `/ticket` (T125 wf-run, builds on host-run).
+- Gotchas: installed plugin's gate may report ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Lint with `uvx ruff check .`; new tools need mode 0755.
+- Open: T139 (two tickets in one PR false-fail the test lock); T140/T141 prepush follow-ups; T111 D1 (make repo public, `ci_protect.py --apply`). No pre-push hook installed here yet (`python3 tools/prepush.py --install`).
+- Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
 Board: 59/59 tickets done, 288/288 scenarios passing.
