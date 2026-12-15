@@ -107,3 +107,14 @@ Scenario: S7 Runs resume by ticket status
   When `bin/wf run T999` runs
   Then (a) the first call is the verifier and the builder is never called; (b) no stub call and `TICKET T999: pass`, exit 0
   Fails if: a verifying ticket is rebuilt, or a done ticket spawns any step
+
+## Base validation
+TEST SHA: 8b1d94a2056ffe269513c514c21a319d0b488961
+TESTS: features/test_T125_wf_run.py
+RESULT S1: fail   (base; expected: wf run unknown verb, no steps run)
+RESULT S2: fail   (base; expected: no prompts reach steps)
+RESULT S3: fail   (base; expected: no builder/verifier calls, no TICKET line)
+RESULT S4: fail   (base; expected: no TICKET stop line)
+RESULT S5: fail   (base; expected: no backlog row, no WARN)
+RESULT S6: fail   (base; expected: no TICKET refusal lines)
+RESULT S7: fail   (base; expected: verifier not run / no pass line)
