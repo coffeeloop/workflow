@@ -1,7 +1,7 @@
 ---
 id: T125
 epic: E03
-status: draft
+status: ready
 depends_on: [T124]
 ui: false
 risk: [io, input]
@@ -32,6 +32,7 @@ DESIGN INPUT: D1, D2 asked
 - [x] A7 Start checks (as /build step 1), nothing spawned on refusal: no `docs/tickets/<id>-*.md` -> `TICKET <id>: stopped unknown ticket`, exit 2; `draft` / `stuck` -> `stopped draft` / `stopped stuck`, exit 1; a `depends_on` ticket not `done` -> `stopped unmet deps (<ids>)`, exit 1. On `main`, switch to `feat/<ticket file stem>` first.
 - [x] A8 Resume by status: `ready`/`building` -> builder first; `verifying` -> verifier first; `done` -> `TICKET <id>: pass` without spawning.
 - [x] A9 Output: every result line a step returns is printed (prefix-free, in order), then exactly one final `TICKET` line. Exit 0 on pass, 1 on fail/stopped, 2 on unknown ticket or bad arguments.
+- [x] A11 host-run keeps only ALL-CAPS-led lines (T124 D2), so the verifier's failure lines must start with a result word: agents/verifier.md's return format becomes `FAIL <what failed>, file:line, evidence` (one line per failure). Without it the retry builder would get no findings.
 - [x] A10 Ticket id must match `^T\d+$`; anything else is an argparse/usage error, exit 2, nothing spawned.
 
 ## Edge cases
@@ -48,6 +49,7 @@ DESIGN INPUT: D1, D2 asked
 ## Files
 budget: 300
 - tools/run.py (new, mode 0755)
+- agents/verifier.md (failure lines start with `FAIL`, A11)
 - features/test_T125_wf_run.py (base-validator)
 
 ## Reuse
@@ -79,7 +81,7 @@ Scenario: S2 Steps get only paths and result lines @E03-S1
   Fails if: any prose line reaches a later step, or a required path/command/CHANGED line is missing
 
 Scenario: S3 Failed verifies retry the builder up to max_fix_rounds
-  Given (a) a verifier that answers `VERIFY T999: fail` + `S1 failed tools/x.py:3` once then `pass`; (b) one that always fails; (c) as (b) with harness `max_fix_rounds: 1`
+  Given (a) a verifier that answers `VERIFY T999: fail` + `FAIL S1 failed tools/x.py:3` once then `pass`; (b) one that always fails; (c) as (b) with harness `max_fix_rounds: 1`
   When `bin/wf run T999` runs in each
   Then (a) the second builder prompt contains `S1 failed tools/x.py:3`, the ticket has `fix round 1` under `## Verify`, last line `TICKET T999: pass`, exit 0; (b) builder called 3 times, last line `TICKET T999: fail (3 rounds)`, exit 1; (c) builder called once, `TICKET T999: fail (1 rounds)`, exit 1; breaker never called in (b)/(c)
   Fails if: failure lines don't reach the retry, rounds exceed or fall short of the limit, the harness value is ignored, or the breaker runs after a fail

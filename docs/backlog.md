@@ -96,7 +96,7 @@ Epics (host-agnostic direction, decision 0008). Rows before T110 predate epics.
 | T122 | wf-cli | `wf <verb>` dispatcher plus standalone install from a clone; resolves its own root, runs every tool without Claude Code or `CLAUDE_PLUGIN_ROOT` (0008) | E02 | T121 | 150 | tools | done |
 | T123 | callers-use-wf | Skills, agents, hooks, ci.yml and pre-push call `wf <verb>`; a check fails on any leftover `${CLAUDE_PLUGIN_ROOT}/tools`; architecture.md invariant updated (0008) | E02 | T122 | 250 | skills, agents, hooks, tools | done |
 | T124 | host-runner | Host runner: one call runs a role prompt headless on a configured host (`claude -p`) with a timeout and returns only its result lines (0008) | E03 | T122 | 150 | tools | done |
-| T125 | wf-run | `wf run T<nnn>`: build -> verify -> break, each its own process with fresh context, paths and result lines only between steps, max 3 fail rounds, stops on BLOCKED/stuck; seeded from autorun.py (0008) | E03 | T124 | 300 | tools | planned |
+| T125 | wf-run | `wf run T<nnn>`: build -> verify -> break, each its own process with fresh context, paths and result lines only between steps, max 3 fail rounds, stops on BLOCKED/stuck; seeded from autorun.py (0008) | E03 | T124 | 300 | tools | ticketed |
 | T126 | autorun-on-wf-run | autorun.py loops backlog rows over `wf run` and drops its own Claude-specific spawning (0008) | E03 | T125 | 120 | tools | planned |
 | T127 | codex-runner | Host runner supports Codex (`codex exec`), proven with a stub binary in tests (0008) | E03 | T124 | 120 | tools | planned |
 | T128 | prompt-source-agents | Prompts written once in a host-neutral source; `wf gen --host claude` renders agents/*.md, `--check` fails on drift (0008) | E04 | T123 | 250 | tools, agents | planned |
