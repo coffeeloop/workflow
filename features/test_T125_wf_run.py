@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 ROOT = Path(__file__).resolve().parent.parent
 WF = ROOT / "bin" / "wf"
@@ -137,7 +138,7 @@ class WfRun(unittest.TestCase):
         self.assertIn("CHANGED: tools/x.py", k["stdin"])
         self.assertNotIn("VERIFY T999: pass", k["stdin"])
 
-    FAIL1 = {"out": ["VERIFY T999: fail", "FAIL S1 failed tools/x.py:3", "CHANGED: tools/x.py"]}
+    FAIL1: ClassVar[dict] = {"out": ["VERIFY T999: fail", "FAIL S1 failed tools/x.py:3", "CHANGED: tools/x.py"]}
 
     def test_s3a_fail_then_pass(self):
         self.script({"verifier": [self.FAIL1, OK["verifier"][0]]})
