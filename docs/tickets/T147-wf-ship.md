@@ -1,7 +1,7 @@
 ---
 id: T147
 epic: E03
-status: draft
+status: ready
 depends_on: [T125]
 ui: false
 risk: [io, input]
@@ -119,3 +119,15 @@ Scenario: S8 Only the ticket's own files ship, and ticket text stays text
   When `wf ship T999` runs
   Then it merges; `docs/private.md` is still untracked locally, absent from origin/main and named in a `WARN` line; the PR title is `T999: ` plus that first sentence verbatim; no `pwned` file exists
   Fails if: the private file is committed, the title is altered, or the command in the text runs
+
+## Base validation
+TEST SHA: 36fb61a7018d0438b00c5cb68494d0e198315ea7
+TESTS: features/test_T147_wf_ship.py
+RESULT S1: fail   (base 0fe4338760155d310422ac7284c3a03bcb04c70e; expected: anything missing on origin/main; `wf ship` is an unknown verb)
+RESULT S2: fail   (base; expected: versions differ)
+RESULT S3: fail   (base; expected: no `SHIP T999: stopped gate` line)
+RESULT S4: fail   (base; expected: no `stopped checks <verb>` line)
+RESULT S5: fail   (base; expected: reasons differ)
+RESULT S6: fail   (base; expected: second run refused)
+RESULT S7: fail   (base; expected: reasons and exit codes differ)
+RESULT S8: fail   (base; expected: does not merge)
