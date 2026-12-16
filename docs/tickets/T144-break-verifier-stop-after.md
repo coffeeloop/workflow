@@ -1,7 +1,7 @@
 ---
 id: T144
 epic: E03
-status: ready
+status: verifying
 depends_on: [T125]
 ui: false
 risk: []
@@ -76,3 +76,7 @@ TESTS: features/test_T144_verifier_stop_after.py
 RESULT S1: fail   (base; expected: run ignores the STOP, spawns breaker, ends TICKET T999: pass exit 0; got 'TICKET T999: pass')
 RESULT S2: fail   (base; expected: verifier spawned after crashed builder; got 'TICKET T999: pass')
 RESULT S3: fail   (base; expected: builder re-run with crashed verifier's lines; got 'TICKET T999: fail (3 rounds)')
+
+## Build notes
+Least sure about:
+- tools/run.py:114-120 STOP check now precedes verdict for builder and verifier
