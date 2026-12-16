@@ -1,13 +1,11 @@
 # Status
 ## Resume note
-- T125 done (feat/T125-wf-run, ships via PR): `wf run T<nnn> [--root DIR] [--host H] [--timeout S]` runs builder -> verifier -> breaker, each via `wf host-run`; ends `TICKET T<nnn>: pass|fail (<n> rounds)|stopped <reason>` (exit 0/1, 2 unknown ticket).
-- Retries on `VERIFY fail` up to harness `max_fix_rounds` (default 3), writes `fix round <n>`; files BREAK lines via `wf backlog add`; resumes by status (verifying -> verifier, done -> pass). Leaves its ticket/backlog edits uncommitted.
-- agents/verifier.md: failure lines now start with `FAIL` (host-run drops lines without an ALL-CAPS lead word).
-- Locked test revised lint-only (RUF012 ClassVar, user OK 2026-12-14), second TEST SHA pair 97cf86f.
-- Breaker rows: T144 (STOP after a pass/done line is ignored, run reports pass; worth fixing before T126), T145 (`T999\n` id passes regex). T146: backlog.py next id scans goal text (gave T1000, renumbered to T145 by hand).
-- Review notes: tools/run.py:75 ensure_branch ignores a failed `git switch -c`; :104 non-numeric max_fix_rounds tracebacks.
+- T144 done (feat/T144-verifier-stop-after, ships via PR): `wf run` now treats any host-run STOP on the builder or verifier as `TICKET T<nnn>: stopped <role> <reason>`, even after a `done`/`pass`/`fail` line; a crashed verifier's `fail` no longer starts a fix round. Breaker STOP stays advisory.
+- Note for T126: STOP also outranks a builder `clarification|blocked|stuck` word (reports `stopped builder exit N`).
+- 1 fix round (lint F541). Breaker: HELD 0, no new rows.
 - Next: `/clear`, then `/ticket` (T126 autorun-on-wf-run, or T127 codex-runner).
-- Gotchas: installed plugin's gate may report ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Lint with `uvx ruff check .` (RUF rules on: annotate mutable class attrs with ClassVar); new tools need mode 0755.
+- Still open from T125: T145 (`T999\n` id passes regex), T146 (backlog next id scans goal text); review notes tools/run.py ensure_branch ignores a failed `git switch -c`; non-numeric max_fix_rounds tracebacks.
+- Gotchas: installed plugin's gate may report ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Lint with `uvx ruff check .` (RUF rules on); new tools need mode 0755. Builder agents lack ruff/pytest locally, so lint is caught by the verifier.
 - Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). No pre-push hook installed here yet.
 - Parked: branch `wip/security-baseline`.
 
