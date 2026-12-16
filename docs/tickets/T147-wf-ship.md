@@ -131,3 +131,7 @@ RESULT S5: fail   (base; expected: reasons differ)
 RESULT S6: fail   (base; expected: second run refused)
 RESULT S7: fail   (base; expected: reasons and exit codes differ)
 RESULT S8: fail   (base; expected: does not merge)
+
+## Build notes
+[CLARIFICATION NEEDED] S1: test line 269 asserts `status.split("<!-- BOARD:END -->", 1)[1] == BELOW`, but the fixture is `STATUS = f"...<!-- BOARD:END -->\n{BELOW}"` and BELOW itself starts with `\n`, so the text after END is `\n\n## Auto-backstop...` on the base commit, and A12 says text below the marker is untouched. The assertion can only pass if one newline is dropped. Should the test compare against `"\n" + BELOW` (fixture bug), or must the ship strip a newline below the board?
+Implementation: tools/ship.py written; 19 of 20 tests pass, the only failure is this assertion.
