@@ -135,7 +135,7 @@ def main(argv=None):
             continue
         if word == "clarification":
             return end(tid, "stopped clarification", 1)
-        return end(tid, f"stopped verifier no result line", 1)
+        return end(tid, "stopped verifier no result line", 1)
     changed = next((ln for ln in lines if ln.startswith("CHANGED:")), "")
     lines, stop = step("breaker", f"{ticket}\n{changed}".strip(), a)
     if stop:
