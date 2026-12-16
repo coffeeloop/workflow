@@ -266,7 +266,7 @@ class S1HappyPath(Ship):
         self.assertIn("T1001", note)
         self.assertIn("/ticket", note)
         self.assertRegex(note, r"(?i)1 fix round|fix rounds?:?\s*1\b")
-        self.assertEqual(status.split("<!-- BOARD:END -->", 1)[1], BELOW)
+        self.assertEqual(status.split("<!-- BOARD:END -->", 1)[1], STATUS.split("<!-- BOARD:END -->", 1)[1])
         self.assertNotIn(".claude-plugin/plugin.json", self.main_files())
         self.assertEqual(self.git("branch", "--show-current").stdout.strip(), "main")
         self.assertEqual(self.git("rev-parse", "HEAD").stdout.strip(), self.remote_ref("main"))
