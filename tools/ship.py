@@ -146,7 +146,7 @@ def run_checks(root, tid, h):
 
 def mark_done(root, tid, ticket):
     wf.set_field(ticket, "status", "done")
-    lines, rows = wf.table(root)
+    _lines, rows = wf.table(root)
     if not rows or tid not in rows:
         print(f"WARN no backlog row for {tid}; status cell not updated")
     else:
@@ -194,7 +194,7 @@ def write_note(root, tid, sentence, url, body):
         print("WARN docs/STATUS.md has no board marker; resume note not written")
         return
     rounds = len(re.findall(r"(?m)^\s*fix round\b", body))
-    lines, rows = wf.table(root)
+    _lines, rows = wf.table(root)
     brk = []
     for fid, src, _ in wf.findings(root):
         if src == tid:

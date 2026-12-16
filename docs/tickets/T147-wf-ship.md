@@ -1,7 +1,7 @@
 ---
 id: T147
 epic: E03
-status: ready
+status: verifying
 depends_on: [T125]
 ui: false
 risk: [io, input]
@@ -145,3 +145,8 @@ RESULT S8: fail   (base; expected: does not merge)
 ## Build notes
 Clarified S1: fixture bug in features/test_T147_wf_ship.py:269; the text below the board stays byte-identical (A12), the test must compare with the original text (user 2026-12-15).
 Implementation: tools/ship.py written; 19 of 20 tests pass, the only failure is this assertion.
+All 20 tests pass; `test` (72), `features` (370) and `uvx ruff check .` are clean.
+Least sure about:
+- tools/ship.py:116 bump_version: compares against origin/main's version and plugin-file diff (S2 b/c edge cases).
+- tools/ship.py:190 write_note: STATUS.md rewrite above the BOARD marker; odd STATUS layouts.
+- tools/ship.py:245 ci-wait exit-code to reason mapping and re-run safety (A13, A15).
