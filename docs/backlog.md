@@ -7,7 +7,7 @@ Epics (host-agnostic direction, decision 0008). Rows before T110 predate epics.
 | --- | --- | --- |
 | [E01 enforce-in-git-ci](epics/E01-enforce-in-git-ci.md) | E01-S1, E01-S2 | T110, T112, T111, T119-T121 |
 | [E02 wf-cli](epics/E02-wf-cli.md) | E02-S1 | T122-T123 |
-| [E03 host-neutral-orchestrator](epics/E03-host-neutral-orchestrator.md) | E03-S1, E03-S2 | T124-T127, T132 |
+| [E03 host-neutral-orchestrator](epics/E03-host-neutral-orchestrator.md) | E03-S1, E03-S2 | T124-T127, T132, T147 |
 | [E04 prompt-adapters](epics/E04-prompt-adapters.md) | E04-S1, E04-S2 | T128-T131 |
 | [E05 more-hosts](epics/E05-more-hosts.md) (Phase B, not broken down) | E05-S1, E05-S2 | - |
 
@@ -97,7 +97,8 @@ Epics (host-agnostic direction, decision 0008). Rows before T110 predate epics.
 | T123 | callers-use-wf | Skills, agents, hooks, ci.yml and pre-push call `wf <verb>`; a check fails on any leftover `${CLAUDE_PLUGIN_ROOT}/tools`; architecture.md invariant updated (0008) | E02 | T122 | 250 | skills, agents, hooks, tools | done |
 | T124 | host-runner | Host runner: one call runs a role prompt headless on a configured host (`claude -p`) with a timeout and returns only its result lines (0008) | E03 | T122 | 150 | tools | done |
 | T125 | wf-run | `wf run T<nnn>`: build -> verify -> break, each its own process with fresh context, paths and result lines only between steps, max 3 fail rounds, stops on BLOCKED/stuck; seeded from autorun.py (0008) | E03 | T124 | 300 | tools | done |
-| T126 | autorun-on-wf-run | autorun.py loops backlog rows over `wf run` and drops its own Claude-specific spawning (0008) | E03 | T125 | 120 | tools | planned |
+| T147 | wf-ship | `wf ship T<nnn>` ships a verified ticket by script, no model: done gate, changelog/version/ledger, status `done`, PR, `wf ci-wait`, merge, back to main; ends with `SHIP T<nnn>: merged (PR #n)` or `stopped <reason>` (split from T126, user 2026-12-15) (0008) | E03 | T125 | 300 | tools | done |
+| T126 | autorun-on-wf-run | autorun.py loops over rows whose ticket is already `ready` (backlog `ticketed`): `wf run` then, on pass, `wf ship`, then the next row; it never writes tickets and drops its own `claude -p` spawning; /ticket gets a way to stop at `ready` without starting /build, so tickets can be queued; with `auto_ship: false` autorun doesn't call `wf ship` (0008; user 2026-12-15) | E03 | T125, T147 | 200 | tools, skills | planned |
 | T127 | codex-runner | Host runner supports Codex (`codex exec`), proven with a stub binary in tests (0008) | E03 | T124 | 120 | tools | planned |
 | T128 | prompt-source-agents | Prompts written once in a host-neutral source; `wf gen --host claude` renders agents/*.md, `--check` fails on drift (0008) | E04 | T123 | 250 | tools, agents | planned |
 | T129 | prompt-source-skills | `wf gen --host claude` also renders skills/*/SKILL.md from the prompt source (0008) | E04 | T128 | 250 | tools, skills | planned |
@@ -145,3 +146,7 @@ Epics (host-agnostic direction, decision 0008). Rows before T110 predate epics.
 | T144 | break-verifier-stop-after | BREAK verifier STOP after pass lines via real caller tools/run.py:step (host-run output): verifier prints `VERIFY T999: pass` + `CHANGED:` then host-run emits `STOP verifier: exit 3` -> expected (A4, any host-run STOP -> stopped) `TICKET T999: stopped verifier exit 3` vs actual the STOP line is ignored and the run proceeds to the breaker and ends `TICKET T999: pass` (from T125) | E03 | T125 | 120 | tools | done |
 | T145 | break-id-with-trailing | BREAK id with trailing newline via user command `wf run $'T999\n'` tools/run.py:TID.match (`$` matches before the newline): -> expected argparse error, exit 2, no TICKET line vs actual exit 2 but stdout is `TICKET T999\n: stopped unknown ticket` (a malformed two-line TICKET output) (from T125) | - | - | - | - | planned |
 | T146 | backlog-next-id-from-text | tools/backlog.py:52 add() takes the next id from every `T<n>` anywhere in backlog.md, goal text included: T144's goal mentions T999, so the next row got T1000 (renumbered to T145 by hand); compute it from the id column and ticket file names only (found during T125 /build) | - | - | 20 | tools | planned |
+| T148 | break-timeout-abc-expected | BREAK `--timeout abc` -> expected usage error exit 2 before any edit or push (A1/A2) vs actual the ship pushes, opens the PR, and only then stops with `stopped ci error` after ci_wait's argparse error (via user command `wf ship T999 --timeout abc`, tools/ship.py:--timeout is a plain string, passed through unvalidated) (from T147) | - | - | - | - | planned |
+| T149 | tools-ship-py-gh | tools/ship.py `gh pr merge --delete-branch`: a non-zero exit after GitHub already merged (local branch cleanup failed) is reported as `stopped merge`; ask `gh pr view --json state` and go on to main when it is MERGED (from T147) | - | - | - | - | planned |
+| T150 | tools-ship-py-write | tools/ship.py write_note counts `fix round` lines in the ticket only; rounds that rotate_verify moved to docs/logs/<id>.md are missed, so the resume note undercounts (from T147) | - | - | - | - | planned |
+| T151 | tools-ship-py-run | tools/ship.py run(): git push, gh pr create and gh pr merge have no timeout, so a hung network call blocks an unattended ship forever; add one and stop with a reason (from T147) | - | - | - | - | planned |

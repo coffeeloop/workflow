@@ -1,21 +1,22 @@
 # Status
 ## Resume note
-- T144 done (feat/T144-verifier-stop-after, ships via PR): `wf run` now treats any host-run STOP on the builder or verifier as `TICKET T<nnn>: stopped <role> <reason>`, even after a `done`/`pass`/`fail` line; a crashed verifier's `fail` no longer starts a fix round. Breaker STOP stays advisory.
-- Note for T126: STOP also outranks a builder `clarification|blocked|stuck` word (reports `stopped builder exit N`).
-- 1 fix round (lint F541). Breaker: HELD 0, no new rows.
-- Next: `/clear`, then `/ticket` (T126 autorun-on-wf-run, or T127 codex-runner).
-- Still open from T125: T145 (`T999\n` id passes regex), T146 (backlog next id scans goal text); review notes tools/run.py ensure_branch ignores a failed `git switch -c`; non-numeric max_fix_rounds tracebacks.
-- Gotchas: installed plugin's gate may report ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Lint with `uvx ruff check .` (RUF rules on); new tools need mode 0755. Builder agents lack ruff/pytest locally, so lint is caught by the verifier.
-- Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). No pre-push hook installed here yet.
+- T147 done (feat/T147-wf-ship, ships via PR): `wf ship T<nnn>` takes a verified ticket from done gate to merged with no model; ends `SHIP T<nnn>: merged (PR #n)|stopped <reason>`. Split from T126 (user 2026-12-15). /ship and /build don't use it until T132.
+- T126 decisions (user 2026-12-15, in its row): autorun runs only rows whose ticket is already `ready`, calls `wf run` then `wf ship`, never writes tickets; /ticket gets a way to queue at `ready`; `auto_ship: false` -> no `wf ship`.
+- 0 fix rounds; one locked-test correction (S1 fixture, user approved). Breaker: HELD 7, 2 BREAK (T148; the nested plugin.json version key has no real caller, no row). Review rows: T149 (merge misreported when only branch cleanup failed), T150, T151 (no timeouts).
+- Worth doing before long unattended runs: T149, T151.
+- Next: `/clear`, then `/ticket` (T126 autorun-on-wf-run).
+- Still open: T145, T146 (backlog next id scans goal text: gave T1001-T1004 today, renumbered by hand to T148-T151); tools/run.py ensure_branch ignores a failed `git switch -c`; non-numeric max_fix_rounds tracebacks.
+- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that merely contains the words "git push". Installed plugin's gate may report ci.yml drift until the plugin updates; `python3 tools/gate.py` passes. Lint with `uvx ruff check .`; new tools need mode 0755.
+- Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). No pre-push hook installed here yet. Headless sign-in may have expired (notes said 2026-12-09 to 12).
 - Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
-Board: 61/61 tickets done, 298/298 scenarios passing.
+Board: 62/62 tickets done, 306/306 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T144
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T144, T147
 - E01: 6/6 tickets, 43/43 scenarios
 - E02: 2/2 tickets, 11/11 scenarios
-- E03: 3/3 tickets, 16/16 scenarios
+- E03: 4/4 tickets, 24/24 scenarios
 - E04: 0/0 tickets, 0/0 scenarios
 - E05: 0/0 tickets, 0/0 scenarios
 <!-- BOARD:END -->
