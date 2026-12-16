@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-15 T144: `wf run` never reports `pass` (or moves on to the next step) when host-run ended the builder or verifier step with a `STOP` line, even if the agent printed `BUILD <id>: done` / `VERIFY <id>: pass` / `VERIFY <id>: fail` before it crashed.
 - 2026-12-14 T125: `wf run T<nnn>` takes a ready ticket through build -> verify -> break, each step its own `wf host-run <role>` process with fresh context that gets only paths and result lines.
 - 2026-12-14 T124: `wf host-run <role> --task TEXT` runs one role prompt (`agents/<role>.md`) headless on the configured host (`claude -p` today) with a timeout, and prints only the agent's result lines.
 - 2026-12-13 T123: Skills, agents and hooks run every workflow tool through the one entry point `bin/wf <verb>` instead of `${CLAUDE_PLUGIN_ROOT}/tools/<x>.py`.
