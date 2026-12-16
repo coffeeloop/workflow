@@ -7,7 +7,7 @@ Epics (host-agnostic direction, decision 0008). Rows before T110 predate epics.
 | --- | --- | --- |
 | [E01 enforce-in-git-ci](epics/E01-enforce-in-git-ci.md) | E01-S1, E01-S2 | T110, T112, T111, T119-T121 |
 | [E02 wf-cli](epics/E02-wf-cli.md) | E02-S1 | T122-T123 |
-| [E03 host-neutral-orchestrator](epics/E03-host-neutral-orchestrator.md) | E03-S1, E03-S2 | T124-T127, T132 |
+| [E03 host-neutral-orchestrator](epics/E03-host-neutral-orchestrator.md) | E03-S1, E03-S2 | T124-T127, T132, T147 |
 | [E04 prompt-adapters](epics/E04-prompt-adapters.md) | E04-S1, E04-S2 | T128-T131 |
 | [E05 more-hosts](epics/E05-more-hosts.md) (Phase B, not broken down) | E05-S1, E05-S2 | - |
 
@@ -97,7 +97,8 @@ Epics (host-agnostic direction, decision 0008). Rows before T110 predate epics.
 | T123 | callers-use-wf | Skills, agents, hooks, ci.yml and pre-push call `wf <verb>`; a check fails on any leftover `${CLAUDE_PLUGIN_ROOT}/tools`; architecture.md invariant updated (0008) | E02 | T122 | 250 | skills, agents, hooks, tools | done |
 | T124 | host-runner | Host runner: one call runs a role prompt headless on a configured host (`claude -p`) with a timeout and returns only its result lines (0008) | E03 | T122 | 150 | tools | done |
 | T125 | wf-run | `wf run T<nnn>`: build -> verify -> break, each its own process with fresh context, paths and result lines only between steps, max 3 fail rounds, stops on BLOCKED/stuck; seeded from autorun.py (0008) | E03 | T124 | 300 | tools | done |
-| T126 | autorun-on-wf-run | autorun.py loops backlog rows over `wf run` and drops its own Claude-specific spawning (0008) | E03 | T125 | 120 | tools | planned |
+| T147 | wf-ship | `wf ship T<nnn>` ships a verified ticket by script, no model: done gate, changelog/version/ledger, status `done`, PR, `wf ci-wait`, merge, back to main; ends with `SHIP T<nnn>: merged (PR #n)` or `stopped <reason>` (split from T126, user 2026-12-15) (0008) | E03 | T125 | 300 | tools | planned |
+| T126 | autorun-on-wf-run | autorun.py loops over rows whose ticket is already `ready` (backlog `ticketed`): `wf run` then, on pass, `wf ship`, then the next row; it never writes tickets and drops its own `claude -p` spawning; /ticket gets a way to stop at `ready` without starting /build, so tickets can be queued; with `auto_ship: false` autorun doesn't call `wf ship` (0008; user 2026-12-15) | E03 | T125, T147 | 200 | tools, skills | planned |
 | T127 | codex-runner | Host runner supports Codex (`codex exec`), proven with a stub binary in tests (0008) | E03 | T124 | 120 | tools | planned |
 | T128 | prompt-source-agents | Prompts written once in a host-neutral source; `wf gen --host claude` renders agents/*.md, `--check` fails on drift (0008) | E04 | T123 | 250 | tools, agents | planned |
 | T129 | prompt-source-skills | `wf gen --host claude` also renders skills/*/SKILL.md from the prompt source (0008) | E04 | T128 | 250 | tools, skills | planned |
