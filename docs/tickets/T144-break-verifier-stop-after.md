@@ -1,7 +1,7 @@
 ---
 id: T144
 epic: E03
-status: verifying
+status: done
 depends_on: [T125]
 ui: false
 risk: []
@@ -80,3 +80,34 @@ RESULT S3: fail   (base; expected: builder re-run with crashed verifier's lines;
 ## Build notes
 Least sure about:
 - tools/run.py:114-120 STOP check now precedes verdict for builder and verifier
+
+## Verify 2026-12-15
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/run.py
+RUN test: pass
+RUN lint: fail
+ERROR F541 [*] f-string without any placeholders --> tools/run.py:138:25 (`return end(tid, f"stopped verifier no result line", 1)`; line added by this diff)
+typecheck: no verbs.typecheck configured
+SMOKE: not configured
+checks: none configured; security: risk empty, skipped
+fix round 1
+
+## Verify 2026-12-15 (round 2)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+GUARD: 0 fail, 0 warn
+CHANGED: tools/run.py
+RUN test: pass
+RUN lint: pass
+typecheck: no verbs.typecheck configured
+SMOKE: not configured
+checks: none configured; security: risk empty, skipped
+Breaker: HELD 0, no BREAK lines
+
+## Review
+- tools/run.py:115 - STOP now outranks a builder `clarification|blocked|stuck` word too (A1): a crashed headless builder that asked a clarification reports `stopped builder exit N`, not `stopped clarification`; autorun (T126) must not rely on that word when a STOP is present
+- tools/run.py:123 - verifier STOP checked before `fail`, so no fix round on a crash (A2); the T125 retry path is otherwise unchanged
