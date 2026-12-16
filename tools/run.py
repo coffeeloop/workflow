@@ -112,12 +112,16 @@ def main(argv=None):
                 task += "\nVerify findings:\n" + "\n".join(findings)
             lines, stop = step("builder", task, a)
             word = verdict_of(lines, "BUILD", tid)
+            if stop:
+                return end(tid, f"stopped builder {stop}", 1)
             if word != "done":
-                return end(tid, f"stopped {word or 'builder ' + (stop or 'no result line')}", 1)
+                return end(tid, f"stopped {word or 'builder no result line'}", 1)
         task = (f"{ticket}\nGuard: {WF} guard-diff {path}\nRun_verb: {WF} run-verb\n"
                 f"Smoke: {WF} smoke --ticket {tid}")
         lines, stop = step("verifier", task, a)
         word = verdict_of(lines, "VERIFY", tid)
+        if stop:
+            return end(tid, f"stopped verifier {stop}", 1)
         if word == "pass":
             break
         if word == "fail":
@@ -131,7 +135,7 @@ def main(argv=None):
             continue
         if word == "clarification":
             return end(tid, "stopped clarification", 1)
-        return end(tid, f"stopped verifier {stop or 'no result line'}", 1)
+        return end(tid, "stopped verifier no result line", 1)
     changed = next((ln for ln in lines if ln.startswith("CHANGED:")), "")
     lines, stop = step("breaker", f"{ticket}\n{changed}".strip(), a)
     if stop:

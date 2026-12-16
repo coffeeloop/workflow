@@ -1,23 +1,21 @@
 # Status
 ## Resume note
-- T125 done (feat/T125-wf-run, ships via PR): `wf run T<nnn> [--root DIR] [--host H] [--timeout S]` runs builder -> verifier -> breaker, each via `wf host-run`; ends `TICKET T<nnn>: pass|fail (<n> rounds)|stopped <reason>` (exit 0/1, 2 unknown ticket).
-- Retries on `VERIFY fail` up to harness `max_fix_rounds` (default 3), writes `fix round <n>`; files BREAK lines via `wf backlog add`; resumes by status (verifying -> verifier, done -> pass). Leaves its ticket/backlog edits uncommitted.
-- agents/verifier.md: failure lines now start with `FAIL` (host-run drops lines without an ALL-CAPS lead word).
-- Locked test revised lint-only (RUF012 ClassVar, user OK 2026-12-14), second TEST SHA pair 97cf86f.
-- Breaker rows: T144 (STOP after a pass/done line is ignored, run reports pass; worth fixing before T126), T145 (`T999\n` id passes regex). T146: backlog.py next id scans goal text (gave T1000, renumbered to T145 by hand).
-- Review notes: tools/run.py:75 ensure_branch ignores a failed `git switch -c`; :104 non-numeric max_fix_rounds tracebacks.
+- T144 done (feat/T144-verifier-stop-after, ships via PR): `wf run` now treats any host-run STOP on the builder or verifier as `TICKET T<nnn>: stopped <role> <reason>`, even after a `done`/`pass`/`fail` line; a crashed verifier's `fail` no longer starts a fix round. Breaker STOP stays advisory.
+- Note for T126: STOP also outranks a builder `clarification|blocked|stuck` word (reports `stopped builder exit N`).
+- 1 fix round (lint F541). Breaker: HELD 0, no new rows.
 - Next: `/clear`, then `/ticket` (T126 autorun-on-wf-run, or T127 codex-runner).
-- Gotchas: installed plugin's gate may report ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Lint with `uvx ruff check .` (RUF rules on: annotate mutable class attrs with ClassVar); new tools need mode 0755.
+- Still open from T125: T145 (`T999\n` id passes regex), T146 (backlog next id scans goal text); review notes tools/run.py ensure_branch ignores a failed `git switch -c`; non-numeric max_fix_rounds tracebacks.
+- Gotchas: installed plugin's gate may report ci.yml drift until the plugin updates after ship; `python3 tools/gate.py` passes. Lint with `uvx ruff check .` (RUF rules on); new tools need mode 0755. Builder agents lack ruff/pytest locally, so lint is caught by the verifier.
 - Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). No pre-push hook installed here yet.
 - Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
-Board: 60/60 tickets done, 295/295 scenarios passing.
+Board: 61/61 tickets done, 298/298 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T144
 - E01: 6/6 tickets, 43/43 scenarios
 - E02: 2/2 tickets, 11/11 scenarios
-- E03: 2/2 tickets, 13/13 scenarios
+- E03: 3/3 tickets, 16/16 scenarios
 - E04: 0/0 tickets, 0/0 scenarios
 - E05: 0/0 tickets, 0/0 scenarios
 <!-- BOARD:END -->
@@ -65,3 +63,16 @@ Nothing is in flight. You haven't sent a new request since the Factory decision,
   2. `/clear`, then `/ticket`. T110 goes first, then T111.
 - **Stale notes:** `docs/STATUS.md` still says T110 is next, and its auto-backstop entries mention a theme change and CRT mod work that don't belong to this repo. `/wrap` should fix both. I haven't edited it.
 - **Deadline:** headless sign-in expires 2026-12-09 to 12. Renew it with `claude auth login` or `claude setup-token` before any unattended run.
+
+<!-- auto-backstop 2026-12-15 20:54 -->
+T125 (`wf run`) is merged as PR #204, according to the notes. I haven't re-checked git or the board from here.
+
+Three things need attention before the next run:
+
+- **Headless sign-in has expired.** The notes gave a deadline of 2026-12-09, and today is 2026-12-15. Renew it with `claude auth login` or `claude setup-token` before any unattended run.
+- **`docs/STATUS.md` has stale lines.** The auto-backstop entries at the bottom mention a theme change and CRT mod work that don't belong to this repo. `/wrap` owns that file, so I haven't edited it.
+- **T145 was renumbered by hand.** The backlog tool picked the wrong id (T1000) because it scans goal text, which is the T146 bug. Check that T145 appears correctly in `docs/backlog.md`.
+
+My recommendation is to fix T144 before T126. T144 lets a run report `pass` after an agent crashes, and T126 would start autorun on top of `wf run`. Should T144 go first?
+
+Next step is `/clear`, then `/ticket`.
