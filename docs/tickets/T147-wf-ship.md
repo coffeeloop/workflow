@@ -1,7 +1,7 @@
 ---
 id: T147
 epic: E03
-status: verifying
+status: done
 depends_on: [T125]
 ui: false
 risk: [io, input]
@@ -150,3 +150,32 @@ Least sure about:
 - tools/ship.py:116 bump_version: compares against origin/main's version and plugin-file diff (S2 b/c edge cases).
 - tools/ship.py:190 write_note: STATUS.md rewrite above the BOARD marker; odd STATUS layouts.
 - tools/ship.py:245 ci-wait exit-code to reason mapping and re-run safety (A13, A15).
+
+## Verify 2026-12-15
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+(features/test_T147_wf_ship.py passes inside the `features` run: 370 tests OK)
+WARN .claude/github-project.json: not in ## Files
+GUARD: 0 fail, 1 warn
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks: sast, boundaries, dupes, mutate all empty in harness, none run.
+Security (risk io, input): no shell use, argument lists only, ticket id fullmatch. NOTE tools/ship.py:41 git/gh subprocess calls (push, pr, merge) have no timeout; ci-wait has its own. Suspicion only, not a failure.
+HELD 7
+BREAK plugin.json with an earlier nested "version" key: {"engines":{"version":"1.0.0"},"version":"0.2.9"} -> expected top-level 0.2.9 bumped to 0.2.10 vs actual engines.version bumped to 1.0.1, top-level left at 0.2.9 (VERSION.search takes the first match, tools/ship.py:~110; no real caller found, so no `via`) -> no backlog
+BREAK `--timeout abc` -> expected usage error exit 2 before any edit or push (A1/A2) vs actual the ship pushes, opens the PR, and only then stops with `stopped ci error` after ci_wait's argparse error (via user command `wf ship T999 --timeout abc`, tools/ship.py:--timeout is a plain string, passed through unvalidated) -> T148
+
+## Review
+tools/ship.py:251 - merge step: a non-zero `gh pr merge` after GitHub merged is reported as `stopped merge` -> T149
+tools/ship.py:41 - git/gh calls have no timeout; a hung network call blocks an unattended ship -> T151
+tools/ship.py:190 - resume note counts fix rounds from the ticket only, not docs/logs -> T150
+tools/ship.py:119 - version bump edits the first `"version"` in plugin.json; right for this repo's file
+tools/ship.py:239 - both pushes are plain `git push` of the ticket branch, never forced (read by hand; no test asserts it)
