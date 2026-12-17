@@ -43,7 +43,7 @@ def main(argv=None):
     files = sorted((root / "docs/tickets").glob(f"{tid}-*.md"))
     if not files:
         return end(tid, "refused unknown ticket", 1)
-    if wf.read(files[0])[0].get("status") not in ("ready", "verifying", "building"):
+    if wf.read(files[0])[0].get("status") != "ready":
         return end(tid, "refused not ready", 1)
     if git(root, "status", "--porcelain").stdout.strip():
         return end(tid, "refused dirty tree", 1)

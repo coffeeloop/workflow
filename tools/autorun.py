@@ -10,6 +10,7 @@ import argparse
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -51,12 +52,10 @@ def ticket_on(root, tid, branch):
     code, text = git(root, "show", f"{branch}:{name}") if name else (1, "")
     if code:
         return None
-    tmp = Path(root) / ".git" / f"autorun-{tid}.md"
-    tmp.write_text(text)
-    try:
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d) / f"{tid}.md"
+        tmp.write_text(text)
         return wf.read(tmp)
-    finally:
-        tmp.unlink()
 
 
 def last_verify(body):
@@ -167,7 +166,8 @@ def main(argv=None):
         if dirty(root):
             return finish("dirty tree")
         started += 1
-        git(root, "switch", "-q", branch)
+        if git(root, "switch", "-q", branch)[0]:
+            return finish(f"can't check out {branch}", tid)
         if git(root, "merge", "--no-edit", "-q", "main")[0]:
             git(root, "merge", "--abort")
             git(root, "switch", "-q", "main")
