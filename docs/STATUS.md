@@ -11,12 +11,13 @@
 - Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
-Board: 62/62 tickets done, 306/306 scenarios passing.
+Board: 62/63 tickets done, 306/314 scenarios passing.
 
+- **ready**: T126
 - **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T144, T147
 - E01: 6/6 tickets, 43/43 scenarios
 - E02: 2/2 tickets, 11/11 scenarios
-- E03: 4/4 tickets, 24/24 scenarios
+- E03: 4/5 tickets, 24/32 scenarios
 - E04: 0/0 tickets, 0/0 scenarios
 - E05: 0/0 tickets, 0/0 scenarios
 <!-- BOARD:END -->

@@ -40,7 +40,27 @@ def planned(body):
     return files, budget
 
 
-def check(root, ticket):
+def from_main(root, ref, fork, base, p):
+    """True when `p` is what main (`ref`) has and the ticket's TEST SHA did not itself change it since `fork`."""
+    shown = subprocess.run(["git", "show", f"{ref}:{p}"], cwd=root, capture_output=True, check=False)
+    f = root / p
+    if shown.returncode:
+        same = not f.exists()
+    else:
+        same = f.is_file() and f.read_bytes() == shown.stdout
+    return same and not git(root, "diff", "--name-only", "--no-renames", fork, base, "--", p).strip()
+
+
+def main_ref(root):
+    for ref in ("origin/main", "main"):
+        if subprocess.run(["git", "rev-parse", "--verify", "-q", f"{ref}^{{commit}}"], cwd=root,
+                          capture_output=True, check=False).returncode == 0:
+            return ref
+    return None
+
+
+def check(root, ticket, ref=None):
+    """ref: the main to compare against (what was merged in from it is not the builder's change)."""
     _meta, body = wf.read(ticket)
     base = wf.test_sha(body)
     if not base:
@@ -61,11 +81,16 @@ def check(root, ticket):
     for p in baselines:  # added after the first SHA, then deleted: absent from the diff above
         if p not in status and not (root / p).exists():
             status[p] = "D"
+    acceptance = set(wf.test_paths(body))
+    if ref and subprocess.run(["git", "merge-base", base, ref], cwd=root, capture_output=True, check=False).returncode == 0:
+        fork = git(root, "merge-base", base, ref).strip()
+        for p in [p for p in status if p not in acceptance and p not in baselines]:
+            if from_main(root, ref, fork, base, p):
+                del status[p]
     tests = {p for p in status if IS_TEST.search(p)}
     src = sorted(set(status) - tests)
     out = []
 
-    acceptance = set(wf.test_paths(body))
     own_changed = {}
     for sha in set(baselines.values()) - {base}:
         own_changed[sha] = set(git(root, "diff", "--name-only", "--no-renames", sha).splitlines())
@@ -164,7 +189,7 @@ def run_base(root, ref):
         if all(is_ancestor(root, x, mb) for x in shas):
             lines += [f"LOCK {tid}: skipped", "REASON tests locked before this PR (TEST SHA is in the base)"]
             continue
-        findings, _ = check(root, path)
+        findings, _ = check(root, path, mb)
         bad = [m for lvl, m in findings if lvl == "FAIL"]
         lines.append(f"LOCK {tid}: {'fail' if bad else 'ok'}")
         if bad:
@@ -192,7 +217,8 @@ def main():
         sys.exit(code)
     if not a.ticket:
         ap.error("a ticket path or --base REF is required")
-    findings, changed = check(root, (root / a.ticket) if not Path(a.ticket).is_absolute() else Path(a.ticket))
+    findings, changed = check(root, (root / a.ticket) if not Path(a.ticket).is_absolute() else Path(a.ticket),
+                              main_ref(root))
     for level, msg in findings:
         print(f"{level} {msg}")
     fails = sum(lvl == "FAIL" for lvl, _ in findings)
