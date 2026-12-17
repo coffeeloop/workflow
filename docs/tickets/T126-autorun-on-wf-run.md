@@ -1,7 +1,7 @@
 ---
 id: T126
 epic: E03
-status: ready
+status: verifying
 depends_on: [T125, T147]
 ui: false
 risk: [io]
@@ -134,3 +134,10 @@ RESULT S5: fail   (base; expected: dirty/not-on-main/diverged/merge-conflict sto
 RESULT S6: fail   (base; expected: unknown verb enqueue, no QUEUE line)
 RESULT S7: fail   (base; expected: merged-in tests reported as tampering: FAIL features/test_old_b.py acceptance test changed since TEST SHA)
 RESULT S8: fail   (base; expected: skills lack --queue, wf enqueue, branch switch; autorun skill still describes planned rows and removed options)
+
+## Build notes
+Off-plan edits: tools/wfcore/edit.py (new `set_cell`), tools/wflib.py (re-export), tools/ship.py (`mark_done` uses `set_cell`): the cell rewrite was needed twice (enqueue, ship).
+Least sure about:
+- tools/autorun.py:48 `ticket_on` writes a temp file under .git to reuse `wf.read` on a `git show` blob.
+- tools/guard_diff.py:62 `from_main` exemption: compares content to origin/main (else main), so a stale origin/main would flag merged-in files.
+- tools/enqueue.py:52 accepts building/verifying tickets as queueable, not only `ready`.
