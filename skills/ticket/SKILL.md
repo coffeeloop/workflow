@@ -3,13 +3,17 @@ name: ticket
 description: Write a ticket whose acceptance tests prove it is complete. Interviews, writes docs/tickets/T<nnn>-*.md, has the base-validator commit failing tests, then reviews them (run on Opus). Also resolves [CLARIFICATION NEEDED] and [BLOCKED]. Use for /ticket.
 model: opus
 disable-model-invocation: true
-argument-hint: "[ticket id]"
+argument-hint: "[--queue] [ticket id]"
 ---
 # /ticket $ARGUMENTS
 
 Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/backlog.md`, its epic's `## Journeys` in `docs/epics/` (if any), relevant `docs/decisions/`. The breakdown comes from /roadmap.
 
 **Start clean**: if this session already shipped or worked a different ticket, tell the user to run `/clear` and then `/ticket` again (STATUS.md reloads on its own), and stop. Skills can't clear context themselves. Before a new ticket: `git switch main && git pull --ff-only` (local commits ahead of `origin/main` are expected and fine; they go out in this ticket's PR), then `git switch -c feat/T<nnn>-<slug>` so the base-validator's test commit lands on the ticket's branch.
+
+**Existing branch**: if a `feat/T<nnn>-*` branch for this ticket already exists (queued or parked tickets live only there), switch to it first (`git switch feat/T<nnn>-*`) instead of creating one.
+
+**Queue mode (`--queue`)**: write the ticket as below, but stop once it is `ready`: leave the backlog row alone on the ticket branch, run `${CLAUDE_PLUGIN_ROOT}/bin/wf enqueue T<nnn>` (it puts the row on main as `ticketed` and leaves you on `main`), and do not start /build. Say in one line that `/autorun` will ship it. Plain `/ticket` still builds and merges straight away.
 
 **Which ticket**: `/ticket` alone takes the first `planned` backlog row whose `depends_on` are all done; `/ticket T<nnn>` takes that row, or revises the ticket if its file exists. No backlog (one-off change): interview from scratch and suggest /roadmap if it grows past one ticket.
 
@@ -31,8 +35,8 @@ Read only `docs/product.md`, `docs/architecture.md`, the ticket's row in `docs/b
    - `## Scenarios`: `Scenario: S<n> <title>`, Given/When/Then as observable behavior, plus a `Fails if:` line. Tag epic journeys `@E01-S2` (reference, don't copy). More than ~8 scenarios, or independent outcomes: split.
 4. **Base validation**: spawn `base-validator` with the ticket path and `.claude/verify-harness.yaml`.
 5. **Review** its tests: each fails on base *exactly* on its `Fails if:`, asserts behavior not construction, covers every scenario. Reject tests that pass on base or fail for another reason. Browser specs import `test` from the console guard (the ready check refuses otherwise); any `expectConsole` opt-in must match a scenario about error handling.
-6. Every scenario has `RESULT S<n>: fail` on base and all assumptions are ticked -> `status: ready`, no question. (A hook resets it to draft if any `- [ ]` remains, `## Base validation` lacks `TEST SHA:`/`TESTS:`, or a scenario's last RESULT is not `fail`; on that mismatch stop and ask the user.) Set the backlog row's status to `ticketed`. Commit the ticket.
-7. Say in one line that build -> verify -> ship starts on its own, without asking (and merges to main when `auto_ship` is on), then invoke `/build T<nnn>` in this session. No /clear, no model switch.
+6. Every scenario has `RESULT S<n>: fail` on base and all assumptions are ticked -> `status: ready`, no question. (A hook resets it to draft if any `- [ ]` remains, `## Base validation` lacks `TEST SHA:`/`TESTS:`, or a scenario's last RESULT is not `fail`; on that mismatch stop and ask the user.) Set the backlog row's status to `ticketed` (not in queue mode: `wf enqueue` does it on main). Commit the ticket.
+7. Queue mode: run `wf enqueue` and stop here. Otherwise say in one line that build -> verify -> ship starts on its own, without asking (and merges to main when `auto_ship` is on), then invoke `/build T<nnn>` in this session. No /clear, no model switch.
 
 ## Revising (`/ticket T<nnn>`)
 First run `${CLAUDE_PLUGIN_ROOT}/bin/wf ghproject . --pull T<nnn>` before reading the ticket (a `WARN` line: tell the user in one line, go on with the local copy). A new ticket has nothing to pull.

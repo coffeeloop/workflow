@@ -222,7 +222,7 @@ Run:
 /ticket
 ```
 
-Without an argument, the command takes the first `planned` backlog row with completed dependencies.
+Without an argument, the command takes the first `planned` backlog row with completed dependencies. `/ticket --queue` stops once the ticket is ready and queues it (`wf enqueue`); `/autorun` then ships queued tickets with `wf run` and `wf ship`, parking any that need you.
 Run `/ticket T003` to choose a row.
 The command does these actions:
 

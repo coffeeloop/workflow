@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from wfcore.edit import VERIFY_HEAD, append_section, rotate_verify, set_field  # noqa: F401
+from wfcore.edit import VERIFY_HEAD, append_section, rotate_verify, set_cell, set_field  # noqa: F401
 from wfcore.gitio import git_out, missing_at_sha  # noqa: F401
 from wfcore.hookio import (  # noqa: F401
                            actor,

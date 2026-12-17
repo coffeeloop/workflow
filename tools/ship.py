@@ -146,16 +146,8 @@ def run_checks(root, tid, h):
 
 def mark_done(root, tid, ticket):
     wf.set_field(ticket, "status", "done")
-    _lines, rows = wf.table(root)
-    if not rows or tid not in rows:
+    if not wf.set_cell(root, tid, "status", "done"):
         print(f"WARN no backlog row for {tid}; status cell not updated")
-    else:
-        i, _, cols = rows[tid]
-        text = (root / "docs/backlog.md").read_text().splitlines(keepends=True)
-        parts = wf.CELL_SPLIT.split(text[i].rstrip("\r\n"))
-        parts[1 + cols.index("status")] = " done "
-        text[i] = "|".join(parts) + text[i][len(text[i].rstrip("\r\n")):]
-        (root / "docs/backlog.md").write_text("".join(text))
     wfv(root, "render-status", root)
 
 

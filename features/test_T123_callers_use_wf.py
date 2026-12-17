@@ -19,7 +19,7 @@ EXPECTED = {
     "retro": {"ledger", "replay"},
     "roadmap": {"backlog"},
     "ship": {"ci-wait", "ghproject", "ledger"},
-    "ticket": {"ghproject"},
+    "ticket": {"enqueue", "ghproject"},
     "wrap": {"render-status"},
 }
 
