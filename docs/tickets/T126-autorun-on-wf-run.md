@@ -1,7 +1,7 @@
 ---
 id: T126
 epic: E03
-status: verifying
+status: done
 depends_on: [T125, T147]
 ui: false
 risk: [io]
@@ -165,3 +165,35 @@ Security (risk: io): subprocess calls use arg lists, no shell; enqueue validates
 BREAK CRLF backlog via user command `wf enqueue` tools/enqueue.py:62 (set_cell in tools/wfcore/edit.py): a docs/backlog.md with CRLF line endings -> only the status cell changes (per A3) vs actual every line is rewritten with LF -> T152
 HELD 4
 fix round 1: orchestrator probes after the pass found three defects (A2, A7, A8)
+
+## Verify 2026-12-16 (round 2, after fix round 1)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+(S1-S8 covered by features/test_T126_autorun_on_wf_run.py, inside the features run)
+GUARD: 0 fail, 4 warn
+WARN .claude/github-project.json: not in ## Files
+WARN tools/ship.py: not in ## Files
+WARN tools/wfcore/edit.py: not in ## Files
+WARN tools/wflib.py: not in ## Files
+RUN test: pass (75 tests OK)
+RUN lint: pass
+RUN features: pass (395 tests OK)
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks: sast/boundaries/dupes/mutate all empty in harness, skipped.
+Security (risk: io): no shell=True/os.system/eval in changed tools; ticket ids validated with fullmatch T\d+ and regex-escaped-by-construction patterns. No findings.
+BREAK local-main commits merged into the ticket branch count as builder changes via real caller tools/autorun.py:171 + tools/guard_diff.py:217: an unpushed main commit that adds a features/ test makes a queued ticket fail the guard vs ignored -> T153
+HELD 11
+
+## Review
+- tools/guard_diff.py:43 - the test lock now exempts paths whose content equals main's; own TESTS and tests the TEST SHA commit changed stay locked
+- tools/autorun.py:160 - switch, merge, run, ship loop; every non-`merged` ending has to stop the run
+- tools/autorun.py:84 - decides park or merge; a wrong answer here merges a ticket the user wanted to see first
+- tools/wfcore/edit.py:25 - off-plan shared cell writer, now also used by `wf ship` to set `done`
+- tools/enqueue.py:33 - the only code that commits on local main
+- tools/autorun.py:163 - a ticket whose branch can't be switched to still counts towards `--max`; harmless, the run stops there anyway
