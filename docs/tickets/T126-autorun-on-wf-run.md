@@ -1,7 +1,7 @@
 ---
 id: T126
 epic: E03
-status: verifying
+status: building
 depends_on: [T125, T147]
 ui: false
 risk: [io]
@@ -141,3 +141,27 @@ Least sure about:
 - tools/autorun.py:48 `ticket_on` writes a temp file under .git to reuse `wf.read` on a `git show` blob.
 - tools/guard_diff.py:62 `from_main` exemption: compares content to origin/main (else main), so a stale origin/main would flag merged-in files.
 - tools/enqueue.py:52 accepts building/verifying tickets as queueable, not only `ready`.
+
+## Verify 2026-12-16
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RESULT S6: pass
+RESULT S7: pass
+RESULT S8: pass
+(S1-S8 covered by features/test_T126_autorun_on_wf_run.py, inside the features run below)
+GUARD: 0 fail, 3 warn
+WARN tools/ship.py: not in ## Files
+WARN tools/wfcore/edit.py: not in ## Files
+WARN tools/wflib.py: not in ## Files
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+SMOKE: not configured (add `smoke:` to .claude/verify-harness.yaml)
+Checks: sast/boundaries/dupes/mutate all empty in harness, skipped.
+Security (risk: io): subprocess calls use arg lists, no shell; enqueue validates ticket id with fullmatch T\d+ and branch prefix. No findings.
+BREAK CRLF backlog via user command `wf enqueue` tools/enqueue.py:62 (set_cell in tools/wfcore/edit.py): a docs/backlog.md with CRLF line endings -> only the status cell changes (per A3) vs actual every line is rewritten with LF -> T152
+HELD 4
+fix round 1: orchestrator probes after the pass found three defects (A2, A7, A8)
