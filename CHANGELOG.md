@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-18 T127: `wf host-run <role> --host codex` (or `host: codex` in the harness) runs the role prompt headless through `codex exec` and prints only the result lines of the agent's last message.
 - 2026-12-16 T126: `/autorun` ships queued tickets unattended: for each one it runs `wf run`, then `wf ship`, with no `claude -p` session of its own.
 - 2026-12-15 T147: `wf ship T<nnn>` takes a verified ticket from the done gate to merged on main by script, with no model, so any host (and autorun, T126) can ship unattended.
 - 2026-12-15 T144: `wf run` never reports `pass` (or moves on to the next step) when host-run ended the builder or verifier step with a `STOP` line, even if the agent printed `BUILD <id>: done` / `VERIFY <id>: pass` / `VERIFY <id>: fail` before it crashed.

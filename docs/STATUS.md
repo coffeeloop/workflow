@@ -1,23 +1,21 @@
 # Status
 ## Resume note
-- T126 done (feat/T126-autorun-on-wf-run, ships via PR): `/autorun` ships queued tickets with `wf run` then `wf ship`; `/ticket --queue` stops at `ready` and `wf enqueue` sets the row `ticketed` on local main. Queued tickets live only on their `feat/` branch.
-- User decisions (2026-12-16): queue by flag, plain /ticket unchanged; a passed ticket that needs the user (`auto_ship: false`, ui look) is parked as `PASSED` and the run goes on; a failure stops it.
-- guard_diff now ignores paths that equal main's version (never the ticket's own TESTS). `--max-budget-usd` and `--permission-mode` are gone: autorun has no cost cap.
-- 1 fix round (enqueue took unready tickets, crash in a linked worktree, ignored failed branch switch). Breaker rows: T152 (CRLF backlog), T153 (unpushed main commit adding a features/ test fails the guard).
-- Before long unattended runs: T149 (merge misreported), T151 (no timeouts in ship). Autorun has only run against stubs so far, never live.
-- Next: `/clear`, then `/ticket` (T127 codex-runner).
-- Still open: T145, T146 (next id scans goal text: gave T1001 twice today, renumbered by hand to T152, T153); tools/run.py ensure_branch ignores a failed `git switch -c`; non-numeric max_fix_rounds tracebacks.
-- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that merely mentions a push. Lint with `uvx ruff check .`; new tools need mode 0755.
-- Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). No pre-push hook installed here yet. Headless sign-in may have expired (notes said 2026-12-09 to 12).
-- Parked: branch `wip/security-baseline`.
+- T127 done (feat/T127-codex-runner, ships via PR): `wf host-run <role> --host codex` (or harness `host: codex`) runs `codex exec --dangerously-bypass-approvals-and-sandbox -o <tmp> -`, prompt on stdin, results from the last-message file only; no `-m` (Codex default model).
+- User decisions (2026-12-18): T127-T132 proceed per 0008; the hand-written plugin in ~/Projects/workflow/codex is a separate experiment. Codex gets full access (no sandbox) and no model flag until T128.
+- T124's test now uses `gemini` as the unknown host. Not yet run against a live `codex`; argv checked against codex-cli 0.177.4 `--help`. T131 does the live run.
+- Breaker: U+2028 in a last message can forge a result line (splitlines); no backlog row (no concrete caller).
+- Next: `/clear`, then `/ticket` (T128 prompt-source-agents).
+- Still open: T145, T146 (next id scans goal text); T149, T151 before long unattended runs; tools/run.py ensure_branch ignores a failed `git switch -c`.
+- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that merely mentions a push. Lint with `uvx ruff check .`; new tools need mode 0755. Repo now lives at ~/Projects/workflow/claude (parent is not a git repo).
+- Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
-Board: 63/63 tickets done, 314/314 scenarios passing.
+Board: 64/64 tickets done, 319/319 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T126, T144, T147
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T126, T127, T144, T147
 - E01: 6/6 tickets, 43/43 scenarios
 - E02: 2/2 tickets, 11/11 scenarios
-- E03: 5/5 tickets, 32/32 scenarios
+- E03: 6/6 tickets, 37/37 scenarios
 - E04: 0/0 tickets, 0/0 scenarios
 - E05: 0/0 tickets, 0/0 scenarios
 <!-- BOARD:END -->
