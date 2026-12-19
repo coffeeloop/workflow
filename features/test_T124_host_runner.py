@@ -124,9 +124,9 @@ class HostRun(unittest.TestCase):
 
     def test_s4_host_from_harness_flag_wins(self):
         hy = self.repo / ".claude" / "verify-harness.yaml"
-        hy.write_text("host: codex\n")
+        hy.write_text("host: gemini\n")
         r = self.run_wf("builder", "--root", str(self.repo))
-        self.assertEqual(r.stdout.strip(), "STOP builder: unknown host codex")
+        self.assertEqual(r.stdout.strip(), "STOP builder: unknown host gemini")
         self.assertEqual(r.returncode, 2)
         self.assertEqual(self.calls(), [])
         r = self.run_wf("builder", "--root", str(self.repo), "--host", "claude")
