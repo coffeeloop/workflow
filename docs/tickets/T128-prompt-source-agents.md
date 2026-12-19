@@ -1,7 +1,7 @@
 ---
 id: T128
 epic: E04
-status: verifying
+status: done
 depends_on: [T123]
 ui: false
 risk: [io]
@@ -120,3 +120,33 @@ Least sure about:
 - tools/gen.py:25 claude_lines copies raw child lines of `claude:` (keeps source text); assumes flat children.
 - tools/gen.py:78 exit codes for hand-written (1 check / 2 write) and orphans.
 - ruff reports 3 errors in the locked features/test_T128 file (unused import, line length); not editable by builder.
+
+## Verify 2026-12-19
+GUARD: 0 fail, 14 warn
+WARN (not in ## Files): .claude/verify-harness.yaml .github/workflows/ci.yml (A8, covered by Assumptions), agents/{base-validator,breaker,builder,explore,retro,verifier}.md (regenerated), prompts/roles/{...}.md (sources, covered by Files glob)
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RUN test: pass
+RUN lint: pass
+RUN gen: pass
+RUN features: pass (405 tests)
+typecheck: not defined in harness
+SMOKE: not configured (exit 2)
+CI ci.yml: current
+checks.*: all empty, skipped
+Security (risk io): tools/gen.py reads/writes only under --root; role name must equal file stem so no path traversal; unlink only for marker-bearing files in agents/. No issues.
+BREAK hand-written agent file deleted via user command `wf gen --host claude` (write mode) tools/gen.py:93: agents/notes.md has no frontmatter and mentions the marker text in its body -> expected `GEN agents/notes.md: hand-written`, file untouched (A4) vs actual `removed` -> T100
+BREAK settings silently dropped via builder editing prompts/roles/<role>.md tools/gen.py:26: `claude: # comment` followed by `  model: haiku` -> expected `model: haiku` rendered, or a REASON (A2) vs actual a generated file with no model, exit 0 -> T100
+BREAK invalid YAML emitted via builder editing prompts/roles/<role>.md tools/gen.py:56: `description: "Do X: then Y"` -> expected a value that stays valid YAML vs actual `description: Do X: then Y` (unquoted colon), exit 0 -> T100
+BREAK folded description corrupted via builder editing prompts/roles/<role>.md tools/gen.py:56: `description: >` with indented continuation lines -> expected a REASON or the full text vs actual `description: >` with the text lost, exit 0 -> T100
+BREAK nested claude values flattened via builder editing prompts/roles/<role>.md tools/gen.py:26: `claude:` child `x:` with nested `y: 1` -> expected a REASON or nesting preserved vs actual flat `x:` and `y: 1` at top level, exit 0 -> T100
+
+## Review
+- tools/gen.py:89-94 - only write-mode delete (risk io); the marker test reads a file with no frontmatter as all frontmatter, so a hand file that quotes the marker gets removed -> T1001
+- tools/gen.py:28 - claude_lines copies raw child lines; misses `claude: # comment` and flattens nested children -> T1002, T1005
+- tools/gen.py:57 - name/description come from parsed values, so a quoted colon or a folded `>` value renders wrong -> T1003, T1004
+- .claude/verify-harness.yaml, .github/workflows/ci.yml - new `gen` CI step; ci-gen --check current
+- agents/*.md - regenerated; each differs from base only by the marker line (S2)

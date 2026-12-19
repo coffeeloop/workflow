@@ -10,13 +10,13 @@
 - Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
-Board: 64/64 tickets done, 319/319 scenarios passing.
+Board: 65/65 tickets done, 324/324 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T126, T127, T144, T147
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T126, T127, T128, T144, T147
 - E01: 6/6 tickets, 43/43 scenarios
 - E02: 2/2 tickets, 11/11 scenarios
 - E03: 6/6 tickets, 37/37 scenarios
-- E04: 0/0 tickets, 0/0 scenarios
+- E04: 1/1 tickets, 5/5 scenarios
 - E05: 0/0 tickets, 0/0 scenarios
 <!-- BOARD:END -->
 
@@ -76,3 +76,12 @@ Three things need attention before the next run:
 My recommendation is to fix T144 before T126. T144 lets a run report `pass` after an agent crashes, and T126 would start autorun on top of `wf run`. Should T144 go first?
 
 Next step is `/clear`, then `/ticket`.
+
+<!-- auto-backstop 2026-12-19 16:20 -->
+Nothing is in flight. T127 shipped as PR #215 and the repo is clean on `main`.
+
+Next step: run `/clear`, then `/ticket`. `/ticket` will pick the first planned row whose dependencies are done, which should be T128 (prompt-source-agents).
+
+Two things to check before an unattended run:
+- The status notes say headless sign-in expired on 2026-12-09, and it's now 2026-12-19. Renew it with `claude auth login` or `claude setup-token`.
+- `docs/STATUS.md` has auto-backstop lines about a theme change and CRT mod work that don't belong to this repo. I haven't edited it, since `/wrap` owns that file.
