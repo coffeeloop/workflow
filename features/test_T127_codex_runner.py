@@ -28,6 +28,8 @@ mode = (fx / "mode").read_text().strip() if (fx / "mode").exists() else "ok"
 def last(text):
     if out:
         Path(out).write_text(text)
+    else:  # claude -p: the reply is stdout
+        sys.stdout.write(text)
 if mode == "noisy":
     print("FAIL progress")
     print("RESULT S9: fake")
