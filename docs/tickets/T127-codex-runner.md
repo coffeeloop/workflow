@@ -1,7 +1,7 @@
 ---
 id: T127
 epic: E03
-status: ready
+status: verifying
 depends_on: [T124]
 ui: false
 risk: [io, input]
@@ -106,3 +106,7 @@ RESULT S2: fail   (base; stdout is "STOP builder: unknown host codex", not the l
 RESULT S3: fail   (base; (a) "unknown host codex" instead of "no codex binary")
 RESULT S4: fail   (base; "unknown host codex" instead of "timeout (1s)")
 RESULT S5: fail   (base; codex refused as unknown host, exit 2)
+
+## Build notes
+Least sure about:
+- tools/host_run.py:60-88 claude and codex share one Popen path; codex result text is read from the temp file after the with-block start, inside it, so cleanup covers every return.

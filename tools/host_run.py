@@ -11,6 +11,7 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -19,7 +20,7 @@ import wflib as wf
 CLONE = Path(__file__).resolve().parent.parent
 ROLE = re.compile(r"[a-z][a-z0-9-]*$")
 RESULT = re.compile(r"^[A-Z][A-Z_]+(?=[\s:]|$)")
-HOSTS = ("claude",)
+HOSTS = ("claude", "codex")
 DEFAULT_TIMEOUT = 1800
 
 
@@ -54,26 +55,33 @@ def main(argv=None):
         return stop(role, f"unknown host {host}", 2)
     meta, body = wf.read(path)
     prompt = f"{body.strip()}\n\n{a.task}"
-    cmd = ["claude", "-p", "--permission-mode", a.permission_mode]
-    if meta.get("model"):
-        cmd += ["--model", meta["model"]]
     env = {**os.environ, "WF_AUTORUN": "1"}
-    try:
-        p = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                             stderr=subprocess.DEVNULL, text=True, start_new_session=True)
-    except OSError:
-        return stop(role, "no claude binary", 1)
-    try:
-        out, _ = p.communicate(prompt, timeout=a.timeout)
-    except subprocess.TimeoutExpired:
+    with tempfile.TemporaryDirectory() as tmp:
+        last = Path(tmp) / "last-message.txt"
+        if host == "codex":
+            cmd = ["codex", "exec", "--dangerously-bypass-approvals-and-sandbox", "-o", str(last), "-"]
+        else:
+            cmd = ["claude", "-p", "--permission-mode", a.permission_mode]
+            if meta.get("model"):
+                cmd += ["--model", meta["model"]]
         try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        p.communicate()
-        return stop(role, f"timeout ({a.timeout}s)", 1)
-    except BrokenPipeError:
-        out = ""
+            p = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, text=True, start_new_session=True)
+        except OSError:
+            return stop(role, f"no {host} binary", 1)
+        try:
+            out, _ = p.communicate(prompt, timeout=a.timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            p.communicate()
+            return stop(role, f"timeout ({a.timeout}s)", 1)
+        except BrokenPipeError:
+            out = ""
+        if host == "codex":
+            out = last.read_text(errors="replace") if last.is_file() else ""
     lines = [ln.rstrip() for ln in (out or "").splitlines() if RESULT.match(ln)]
     for ln in lines:
         print(ln)
