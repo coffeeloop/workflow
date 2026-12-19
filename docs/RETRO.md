@@ -50,7 +50,7 @@ Sampled real re-runs (`/retro` replay):
 | --- | --- | --- |
 | Tried to edit a locked acceptance test | 24 | 1 |
 | Test theater caught by guard_diff | 0 | 0 |
-| Edge-case bugs caught by the breaker before merge | 191 | 23 |
+| Edge-case bugs caught by the breaker before merge | 192 | 23 |
 | Loops stopped ([BLOCKED]) | 1 | 0 |
 | Tickets parked as stuck for you | 0 | 0 |
 | Hallucinated or unjustified packages refused | 1 | 0 |
