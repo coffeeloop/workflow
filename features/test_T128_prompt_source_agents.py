@@ -1,5 +1,4 @@
 """T128 S1-S5: wf gen renders agents/*.md from prompts/roles/*.md; drift fails check and CI."""
-import os
 import re
 import subprocess
 import tempfile
@@ -48,7 +47,7 @@ class Base(unittest.TestCase):
 
 
 def split_fm(text):
-    m = re.match(r"---\n(.*?)\n---\n(.*)\Z", text, re.S)
+    m = re.match(r"---\n(.*?)\n---\n(.*)\Z", text, re.DOTALL)
     assert m, "no frontmatter"
     fm = {}
     for line in m.group(1).splitlines():
@@ -80,7 +79,7 @@ class Gen(Base):
     def test_S2_repo_agents_come_from_source(self):
         """S2 This repo's agents come from the source."""
         code, out = wf("gen", "--host", "claude", "--check", cwd=REPO)
-        lines = re.findall(r"^GEN agents/(\S+)\.md: (\w+)", out, re.M)
+        lines = re.findall(r"^GEN agents/(\S+)\.md: (\w+)", out, re.MULTILINE)
         self.assertEqual(sorted(lines), sorted((r, "current") for r in ROLES), out)
         self.assertEqual(code, 0, out)
         for role in ROLES:
