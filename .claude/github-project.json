@@ -570,6 +570,26 @@
     "T153": {
       "issue": 213,
       "item": "PVTI_lAHOCP1S2s4BuWw8zhSScvQ"
+    },
+    "T1001": {
+      "issue": 216,
+      "item": "PVTI_lAHOCP1S2s4BuWw8zhTGuVE"
+    },
+    "T1002": {
+      "issue": 217,
+      "item": "PVTI_lAHOCP1S2s4BuWw8zhTGuWc"
+    },
+    "T1003": {
+      "issue": 218,
+      "item": "PVTI_lAHOCP1S2s4BuWw8zhTGuYI"
+    },
+    "T1004": {
+      "issue": 219,
+      "item": "PVTI_lAHOCP1S2s4BuWw8zhTGuZs"
+    },
+    "T1005": {
+      "issue": 220,
+      "item": "PVTI_lAHOCP1S2s4BuWw8zhTGubo"
     }
   }
 }

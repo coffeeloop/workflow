@@ -1,22 +1,22 @@
 # Status
 ## Resume note
-- T127 done (feat/T127-codex-runner, ships via PR): `wf host-run <role> --host codex` (or harness `host: codex`) runs `codex exec --dangerously-bypass-approvals-and-sandbox -o <tmp> -`, prompt on stdin, results from the last-message file only; no `-m` (Codex default model).
-- User decisions (2026-12-18): T127-T132 proceed per 0008; the hand-written plugin in ~/Projects/workflow/codex is a separate experiment. Codex gets full access (no sandbox) and no model flag until T128.
-- T124's test now uses `gemini` as the unknown host. Not yet run against a live `codex`; argv checked against codex-cli 0.177.4 `--help`. T131 does the live run.
-- Breaker: U+2028 in a last message can forge a result line (splitlines); no backlog row (no concrete caller).
-- Next: `/clear`, then `/ticket` (T128 prompt-source-agents).
-- Still open: T145, T146 (next id scans goal text); T149, T151 before long unattended runs; tools/run.py ensure_branch ignores a failed `git switch -c`.
-- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that merely mentions a push. Lint with `uvx ruff check .`; new tools need mode 0755. Repo now lives at ~/Projects/workflow/claude (parent is not a git repo).
+- T128 done (feat/T128-prompt-source-agents, ships via PR): role prompts live in prompts/roles/<role>.md (neutral name/description, nested `claude:`/`codex:` blocks); `wf gen --host claude [--check]` renders agents/*.md with a frontmatter marker comment. Edit prompts/roles, never agents/.
+- CI: harness verb `gen` (`wf gen --host claude --check`) runs as its own ci.yml step. Pre-push does NOT run it (prepush.py runs guard_diff + gate only); the D3 question wrongly implied it would.
+- User decisions (2026-12-19): codex: block accepted but unused; Codex keeps its default model (no `-m`) until T130 or a new row.
+- Breaker findings got ids T1001-T1005 (next-id bug T145/T146 reads ids from goal text); gen.py parsing gaps (marker test without frontmatter, `claude: # comment`, quoted/folded description, nested children).
+- Next: `/clear`, then `/ticket` (T129 prompt-source-skills).
+- Still open: T145, T146; T149, T151 before long unattended runs; tools/run.py ensure_branch ignores a failed `git switch -c`. Headless sign-in likely expired (noted 2026-12-09).
+- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that mentions a push. Lint with `uvx ruff check .` (base-validator tests must be lint-clean too). Repo lives at ~/Projects/workflow/claude (parent is not a git repo).
 - Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
-Board: 64/64 tickets done, 319/319 scenarios passing.
+Board: 65/65 tickets done, 324/324 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T126, T127, T144, T147
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T126, T127, T128, T144, T147
 - E01: 6/6 tickets, 43/43 scenarios
 - E02: 2/2 tickets, 11/11 scenarios
 - E03: 6/6 tickets, 37/37 scenarios
-- E04: 0/0 tickets, 0/0 scenarios
+- E04: 1/1 tickets, 5/5 scenarios
 - E05: 0/0 tickets, 0/0 scenarios
 <!-- BOARD:END -->
 
@@ -76,3 +76,12 @@ Three things need attention before the next run:
 My recommendation is to fix T144 before T126. T144 lets a run report `pass` after an agent crashes, and T126 would start autorun on top of `wf run`. Should T144 go first?
 
 Next step is `/clear`, then `/ticket`.
+
+<!-- auto-backstop 2026-12-19 16:20 -->
+Nothing is in flight. T127 shipped as PR #215 and the repo is clean on `main`.
+
+Next step: run `/clear`, then `/ticket`. `/ticket` will pick the first planned row whose dependencies are done, which should be T128 (prompt-source-agents).
+
+Two things to check before an unattended run:
+- The status notes say headless sign-in expired on 2026-12-09, and it's now 2026-12-19. Renew it with `claude auth login` or `claude setup-token`.
+- `docs/STATUS.md` has auto-backstop lines about a theme change and CRT mod work that don't belong to this repo. I haven't edited it, since `/wrap` owns that file.

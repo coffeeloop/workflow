@@ -2,6 +2,7 @@
 verbs:
   test: python3 -m unittest discover tests
   lint: uvx ruff check .
+  gen: python3 bin/wf gen --host claude --check
   features: python3 -m unittest discover -s features -p "test_*.py"
 fixtures: {}
 cleanup: []
