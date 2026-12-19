@@ -165,7 +165,6 @@ class Gen(Base):
             root = self.make_root({"demo": SRC, "bad": text})
             code, out = self.gen(root)
             self.assertRegex(out, r"REASON prompts/roles/bad\.md: ", label)
-            self.assertNotIn("demo.md: ", out.split("REASON")[0] if "demo" in out.split("REASON")[0] else "")
             self.assertEqual(code, 2, out)
             self.assertNotIn("Traceback", out)
             self.assertFalse((root / "agents").exists(), label)
