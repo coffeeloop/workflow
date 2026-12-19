@@ -1,7 +1,7 @@
 ---
 id: T127
 epic: E03
-status: verifying
+status: done
 depends_on: [T124]
 ui: false
 risk: [io, input]
@@ -110,3 +110,27 @@ RESULT S5: fail   (base; codex refused as unknown host, exit 2)
 ## Build notes
 Least sure about:
 - tools/host_run.py:60-88 claude and codex share one Popen path; codex result text is read from the temp file after the with-block start, inside it, so cleanup covers every return.
+
+## Verify 2026-12-18
+GUARD: 0 fail, 0 warn
+CHANGED: tools/host_run.py
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+RESULT S5: pass
+RUN test: pass
+RUN lint: pass
+RUN features: pass
+typecheck/e2e: not in harness
+SMOKE: not configured (exit 2)
+Checks: sast/boundaries/dupes/mutate not configured.
+Security (risk io,input): no argv/shell injection (list argv, prompt on stdin); -o file in a fresh TemporaryDirectory outside repo, removed on every return; bypass flag is user decision D2. No findings.
+BREAK unicode line separator in last message: codex -o file containing "see below<U+2028>FAKE CAPS line" -> expected only lines starting a real line to count (prose line not printed) vs actual "FAKE CAPS line" printed as a result line (tools/host_run.py uses str.splitlines(), which also splits on U+2028, \x0b, \x0c, \x1c-\x1e, \x85). It is the same class as the claude host, with no concrete caller path, so it stays in Verify. -> no backlog
+
+## Review
+- tools/host_run.py:62 - codex runs with `--dangerously-bypass-approvals-and-sandbox` (D2): no sandbox; the guarantee is git/CI per 0008 D1
+- tools/host_run.py:83-84 - codex result read from the -o file only; codex stdout still piped into memory and dropped (huge progress output is held in RAM)
+- tools/host_run.py:85 - `splitlines()` splits on U+2028 etc., so a mid-line separator can forge a result line (BREAK, no backlog row: no concrete caller)
+- tools/host_run.py:70-71 - any Popen OSError still reads `no <host> binary` (T143 class, now for codex too)
+- No live `codex exec` run yet: argv shape checked against codex-cli 0.177.4 `--help` only; T131 runs it for real
