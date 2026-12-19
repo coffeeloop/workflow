@@ -1,7 +1,7 @@
 ---
 id: T128
 epic: E04
-status: ready
+status: verifying
 depends_on: [T123]
 ui: false
 risk: [io]
@@ -106,3 +106,9 @@ RESULT S2: fail   (base; expected: prompts/roles missing, gen unknown)
 RESULT S3: fail   (base; expected: wf gen is unknown)
 RESULT S4: fail   (base; expected: wf gen is unknown, no REASON unknown host)
 RESULT S5: fail   (base; expected: gen verb missing from harness)
+
+## Build notes
+Least sure about:
+- tools/gen.py:25 claude_lines copies raw child lines of `claude:` (keeps source text); assumes flat children.
+- tools/gen.py:78 exit codes for hand-written (1 check / 2 write) and orphans.
+- ruff reports 3 errors in the locked features/test_T128 file (unused import, line length); not editable by builder.
