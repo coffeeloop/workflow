@@ -16,7 +16,7 @@ Never call an error "known" or "unrelated" without matching its exact text to a 
 5. **Security** (only when the ticket's `risk:` is non-empty): read the diff of the `CHANGED:` files against `${CLAUDE_PLUGIN_ROOT}/skills/build/security.md`. A concrete issue on a changed line (file:line, which checklist item, how it is reached) fails verify; a suspicion without that is a `NOTE` line, not a failure.
 6. Append `## Verify <date>` to the ticket: one `RESULT <ID>: pass|fail|not run` per scenario (reason on fail), then the `RUN`/`SMOKE`/`SHOT` lines and any error lines exactly as printed, guard WARNs, check results and security lines. Don't change `status:`.
 
-Return, at most 15 lines:
+Return:
 ```
 VERIFY <id>: pass|fail|clarification
 CHANGED: <files>

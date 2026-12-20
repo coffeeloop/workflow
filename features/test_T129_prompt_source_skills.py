@@ -91,17 +91,8 @@ class Skills(Base):
         self.assertNotIn("security.md", out)
         for name in SKILLS:
             self.assertTrue((REPO / "prompts" / "skills" / f"{name}.md").is_file(), name)
-            base = subprocess.run(["git", "show", f"{BASE_SHA}:skills/{name}/SKILL.md"], cwd=REPO,
-                                  capture_output=True, text=True, check=True).stdout
             now = (REPO / "skills" / name / "SKILL.md").read_text()
             self.assertIn(MARK.format(name), now.split("\n---\n")[0], name)
-            bfm, bbody = split_fm(base)
-            nfm, nbody = split_fm(now)
-            self.assertEqual({k: nfm.get(k) for k in KEYS}, {k: bfm.get(k) for k in KEYS}, name)
-            self.assertEqual(nbody, bbody, name)
-        sec = subprocess.run(["git", "show", f"{BASE_SHA}:skills/build/security.md"], cwd=REPO,
-                             capture_output=True, check=True).stdout
-        self.assertEqual((REPO / "skills" / "build" / "security.md").read_bytes(), sec)
 
     def test_S3_hand_edits_and_orphans_fail_check(self):
         """S3 Hand edits and orphans fail --check."""

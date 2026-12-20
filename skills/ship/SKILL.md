@@ -30,4 +30,4 @@ The user is a solo developer and new to git. Running /ship is their approval to 
    ```
    Merge only when `ci_wait.py` exits 0. On any other exit (1 fail, 2 error, 3 timeout) stop without merging: show its `FAIL`/`PENDING`/`REASON` lines in plain words and let the user decide. This applies to every /ship run.
 8. **Plugin repo only**: read the marketplace name from `.claude-plugin/marketplace.json`, then `claude plugin marketplace update <marketplace>` and `claude plugin update <plugin>@<marketplace>`. Tell the user to restart Claude Code to use it.
-9. **Report** in 3-4 lines: PR link, this ticket's API-equivalent cost from `docs/RETRO.md`, what got merged (one line per commit), that this computer and GitHub now match, and that the next piece of work will start on a new branch.
+9. **Report** briefly: PR link, this ticket's API-equivalent cost from `docs/RETRO.md`, what got merged (one line per commit), that this computer and GitHub now match, and that the next piece of work will start on a new branch.

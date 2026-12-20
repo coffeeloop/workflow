@@ -17,4 +17,4 @@ Rules:
 - "What problems did the workflow control?": also relay `## Removal candidates` (controls with 0 fires in the last N done tickets; flag only, the user decides), or "not enough data" if it says so.
 - Where tokens went: name the top 2 steps and one concrete change that would cut them (e.g. the main Opus session dominating -> clear between tickets; repeated fix rounds -> scenario gaps in /ticket).
 
-Return under 25 lines, plain language.
+Return a plain-language answer sized to the questions.

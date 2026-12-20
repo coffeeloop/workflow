@@ -3,7 +3,7 @@
 
 ## Project memory
 - Start every session from `docs/STATUS.md`. Don't re-explore the repo to rebuild context.
-- Source of truth: `docs/backlog.md`, `docs/epics/*.md`, `features/*.feature`.
+- Source of truth: `docs/backlog.md`, `docs/epics/*.md`.
   Tickets: the record is the ticket's GitHub issue; `docs/tickets/*.md` is the local copy.
   Planner context: `docs/product.md`, `docs/design.md` and `docs/decisions/`.
 - Never edit STATUS.md or `docs/site/` by hand; /wrap and render_status.py own them (and the repo's GitHub Project board).
@@ -28,7 +28,7 @@
 - Done = ticket scenarios pass + existing tests pass + lint/typecheck clean + no error lines in test or built-site logs, with evidence shown.
 - An error line is a failure until proven otherwise. Never call one "the known issue" without matching its exact text to a recorded line.
 - Small diffs; match existing patterns. Never claim something works without running it.
-- Ask before anything hard to reverse.
+- Ask before force-pushes, `reset --hard`, deleting branches or files you didn't create, pushing to main, or anything that publishes outside the repo. Routine local, reversible work needs no confirmation.
 
 ## Style and git
 - Terse. No preamble or recap. Diffs and file:line, not whole files. One question at a time.
