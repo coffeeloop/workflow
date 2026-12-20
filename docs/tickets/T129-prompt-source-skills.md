@@ -1,7 +1,7 @@
 ---
 id: T129
 epic: E04
-status: ready
+status: verifying
 depends_on: [T128]
 ui: false
 risk: [io]
@@ -97,3 +97,8 @@ RESULT S1: fail   (base; expected: skills not rendered / skills-only root refuse
 RESULT S2: fail   (base; expected: prompts/skills missing, no skill GEN lines)
 RESULT S3: fail   (base; expected: generation of skills not supported, state words absent)
 RESULT S4: fail   (base; expected: no REASON prompts/skills/bad.md, role written)
+
+## Build notes
+Least sure about:
+- tools/gen.py:orphans - FM-based marker test now also applies to agents (stricter than the old split on `---`); T128 tests pass.
+- tools/gen.py:render_skill - raw top-level lines kept for name/description/argument-hint; relies on one-line values.

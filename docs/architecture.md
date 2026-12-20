@@ -30,7 +30,7 @@ tools/*.py -> tools/wflib.py
 ## Don't
 - Don't add rules as more prompt text when a hook or tool check can enforce them.
 - Don't hand-edit docs/STATUS.md or docs/site/ (owned by /wrap and render_status.py).
-- Don't hand-edit agents/*.md; edit prompts/roles/ and run `wf gen --host claude`.
+- Don't hand-edit agents/*.md or skills/*/SKILL.md; edit prompts/ and run `wf gen --host claude`.
 
 ## Boundary check
 Optional command that enforces Layers (e.g. `lint-imports`, `npx depcruise src`). Put it in
