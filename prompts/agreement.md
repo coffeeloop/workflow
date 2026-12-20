@@ -7,7 +7,8 @@ Rules that apply every session. Procedures live in skills and role prompts; stac
 
 ## Project memory
 - Start from `docs/STATUS.md`. Don't re-explore the repo to rebuild context.
-- Source of truth: `docs/backlog.md`, `docs/epics/*.md`, and each ticket's GitHub issue (`docs/tickets/*.md` is the local copy).
+- Source of truth: `docs/backlog.md`, `docs/epics/*.md`.
+  Tickets: the record is the ticket's GitHub issue; `docs/tickets/*.md` is the local copy.
 - Never edit `docs/STATUS.md` or `docs/site/` by hand; the wrap step and `render_status.py` own them.
 
 ## Phases
