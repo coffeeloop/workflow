@@ -1,7 +1,7 @@
 ---
 id: T129
 epic: E04
-status: verifying
+status: done
 depends_on: [T128]
 ui: false
 risk: [io]
@@ -102,3 +102,26 @@ RESULT S4: fail   (base; expected: no REASON prompts/skills/bad.md, role written
 Least sure about:
 - tools/gen.py:orphans - FM-based marker test now also applies to agents (stricter than the old split on `---`); T128 tests pass.
 - tools/gen.py:render_skill - raw top-level lines kept for name/description/argument-hint; relies on one-line values.
+
+## Verify 2026-12-20
+RESULT S1: pass
+RESULT S2: pass
+RESULT S3: pass
+RESULT S4: pass
+GUARD: 0 fail, 18 warn (WARN prompts/skills/*.md and skills/*/SKILL.md for the nine skills: not in ## Files; the migration is in scope per A7)
+RUN test: pass
+RUN gen: pass
+RUN lint: pass
+RUN features: pass (409 tests)
+typecheck, e2e: not in harness
+SMOKE T129: not configured (exit 2)
+checks.*: all empty, skipped
+SECURITY (risk io): no concrete issue. Names come from glob stems validated against `name`; delete path limited to marked skills/<x>/SKILL.md plus rmdir of an empty dir.
+BREAK folded/multi-line description: prompts/skills/c.md with `description: >` plus indented lines -> expected full description vs actual `description: >` only, exit 0 (tools/gen.py top_line) -> no backlog (same class as T1004)
+BREAK `claude: # comment`: prompts/skills/a.md with `claude: # c` then `  model: opus` -> expected model rendered vs actual child keys dropped, exit 0 (tools/gen.py claude_lines) -> no backlog (same as T1002)
+
+## Review
+- tools/gen.py orphans - agents now use the FM-based marker test (stricter than T128); orphan unlink/rmdir is the only delete path (risk io)
+- tools/gen.py render_skill - keeps raw one-line name/description/argument-hint text; folded or commented forms drop silently (breaks above, no current source hits them)
+- prompts/skills/*.md, skills/*/SKILL.md - 9 migrated skills; S2 test compares each to base, security.md untouched
+- docs/architecture.md - Don't line now covers skills/*/SKILL.md
