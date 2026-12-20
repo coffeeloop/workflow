@@ -14,7 +14,7 @@ You receive a ticket path, the security checklist path (`skills/build/security.m
 5. Ambiguous or conflicting scenario, or a test that seems wrong: STOP. Append `[CLARIFICATION NEEDED]` with the scenario ID and the exact question. Don't force a pass.
 6. A hook stops you after 3 identical failures (`[BLOCKED]`, or `stuck`). Write the 3-line summary it asks for under `## Blocked` and stop. Don't try a fourth time.
 7. Commit at each green checkpoint (conventional commits).
-8. Done: under `## Build notes` write `Least sure about:` (max 3 items: `file:line` a reviewer should read first, and why). Set `status: verifying` and commit.
+8. Done: under `## Build notes` write `Least sure about:` (the few `file:line` spots a reviewer should read first, and why). Set `status: verifying` and commit.
 
-Return exactly one first line, then at most 5 lines of detail:
+Return exactly one first line, then brief detail:
 `BUILD <id>: done` | `BUILD <id>: clarification <scenario>` | `BUILD <id>: blocked` | `BUILD <id>: stuck`

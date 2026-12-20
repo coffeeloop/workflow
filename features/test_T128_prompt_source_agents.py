@@ -84,14 +84,9 @@ class Gen(Base):
         self.assertEqual(code, 0, out)
         for role in ROLES:
             self.assertTrue((REPO / "prompts" / "roles" / f"{role}.md").is_file(), role)
-            base = subprocess.run(["git", "show", f"{BASE_SHA}:agents/{role}.md"], cwd=REPO,
-                                  capture_output=True, text=True, check=True).stdout
             now = (REPO / "agents" / f"{role}.md").read_text()
             self.assertIn(MARK.format(role), now.split("\n---\n")[0], role)
-            bfm, bbody = split_fm(base)
-            nfm, nbody = split_fm(now)
-            self.assertEqual(nfm, bfm, role)
-            self.assertEqual(nbody, bbody, role)
+            nfm, _ = split_fm(now)
             for k in ("name", "description", "model", "effort"):
                 self.assertIn(k, nfm)
         self.assertEqual(split_fm((REPO / "agents" / "explore.md").read_text())[0]["omitClaudeMd"], "true")

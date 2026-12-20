@@ -22,4 +22,4 @@ You receive the ticket path and `.claude/verify-harness.yaml`. Read nothing else
    Backtick any `TESTS:` path containing whitespace (`` `features/te st.py` ``).
    `TESTS:` matters: hooks lock exactly those files once the ticket leaves `ready`.
 
-Return 5 lines: test SHA, expected failures vs unexpected, anything ambiguous.
+Return: test SHA, expected failures vs unexpected, anything ambiguous.
