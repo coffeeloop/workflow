@@ -1,12 +1,11 @@
 # Status
 ## Resume note
-- T128 done (feat/T128-prompt-source-agents, ships via PR): role prompts live in prompts/roles/<role>.md (neutral name/description, nested `claude:`/`codex:` blocks); `wf gen --host claude [--check]` renders agents/*.md with a frontmatter marker comment. Edit prompts/roles, never agents/.
-- CI: harness verb `gen` (`wf gen --host claude --check`) runs as its own ci.yml step. Pre-push does NOT run it (prepush.py runs guard_diff + gate only); the D3 question wrongly implied it would.
-- User decisions (2026-12-19): codex: block accepted but unused; Codex keeps its default model (no `-m`) until T130 or a new row.
-- Breaker findings got ids T1001-T1005 (next-id bug T145/T146 reads ids from goal text); gen.py parsing gaps (marker test without frontmatter, `claude: # comment`, quoted/folded description, nested children).
-- Next: `/clear`, then `/ticket` (T129 prompt-source-skills).
+- T129 done (feat/T129-prompt-source-skills, ships via PR): skill procedures live in prompts/skills/<name>.md (neutral name/description/argument-hint; `claude:` holds model, disable-model-invocation); `wf gen --host claude` renders skills/<name>/SKILL.md next to agents/*.md. Edit prompts/, never skills/*/SKILL.md or agents/*.md. skills/build/security.md stays hand-written.
+- Bodies keep literal `${CLAUDE_PLUGIN_ROOT}/bin/wf` (user 2026-12-20); a placeholder only when a non-Claude host renders skill bodies (T130).
+- Breaker findings (not filed, backlog refused: no `via`): folded `description: >` and `claude: # comment` drop silently in gen.py; same classes as T1002/T1004, no current source hits them.
+- Next: `/clear`, then `/ticket` (T130 agents-md-codex).
 - Still open: T145, T146; T149, T151 before long unattended runs; tools/run.py ensure_branch ignores a failed `git switch -c`. Headless sign-in likely expired (noted 2026-12-09).
-- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that mentions a push. Lint with `uvx ruff check .` (base-validator tests must be lint-clean too). Repo lives at ~/Projects/workflow/claude (parent is not a git repo).
+- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that mentions a push. Lint with `uvx ruff check .`. Repo lives at ~/Projects/workflow/claude (parent is not a git repo).
 - Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
