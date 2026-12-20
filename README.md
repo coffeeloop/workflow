@@ -12,6 +12,7 @@ It also detects test changes, unsafe actions, missing dependencies, and repeated
 - [Install](#install)
 - [Initialize a Project](#initialize-a-project)
 - [Workflow](#workflow)
+- [Model Tiers](#model-tiers)
 - [Ticket Format](#ticket-format)
 - [Status and Handoffs](#status-and-handoffs)
 - [Ledger and Retro](#ledger-and-retro)
@@ -318,6 +319,23 @@ It commits uncommitted work.
 It merges the branch into `main` through a pull request.
 It pulls `main` back to the local repository.
 In a plugin repository, it increases the patch version and updates the installed plugin.
+
+## Model Tiers
+
+Prompts never name a model. A role or skill source in `prompts/` sets `tier: deep | standard | fast` (and optionally
+`effort: low | medium | high`); `.workflow/models.yaml` maps each tier to a model per host:
+
+```yaml
+claude:
+  deep: opus
+  standard: sonnet
+  fast: haiku
+```
+
+`wf gen --host <h>` writes the mapped model into the generated agent and skill files, and `wf host-run` passes it to the
+host (`--model` for Claude, `-m` for Codex). A project can add its own `.workflow/models.yaml`; its entries win. A host
+or tier with no entry runs on the host's default model. `wf gen` refuses any vendor model name inside `prompts/`, so
+moving to another vendor means editing one file. Decision 0009 D1.
 
 ## Ticket Format
 

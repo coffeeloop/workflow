@@ -1,9 +1,9 @@
 ---
 name: explore
 description: Read-only broad search across many files. Returns conclusions with file:line, not file dumps.
+tier: fast
+effort: low
 claude:
-  model: haiku
-  effort: low
   disallowedTools: Write, Edit, NotebookEdit
   omitClaudeMd: true
 ---

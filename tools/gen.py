@@ -2,7 +2,9 @@
 """Render agents/<role>.md from prompts/roles/<role>.md and skills/<name>/SKILL.md from prompts/skills/<name>.md (decision 0008 D4).
 
 gen.py --host claude [--check] [--root DIR]
-Source: neutral `name`/`description`, a nested `claude:` block (flattened into the agent file), other host blocks ignored.
+Source: neutral `name`/`description`/`tier`/`effort`, a nested `claude:` block (flattened into the agent file), other
+host blocks ignored. `tier` (deep|standard|fast) becomes `model:` through `.workflow/models.yaml`; a vendor model name
+anywhere in prompts/ is an error (decision 0009 D1).
 Prints `GEN agents/<role>.md: written|current|removed|drift|missing|orphan|hand-written`.
 Exit 0 all current/written, 1 drift/missing/orphan (--check) or hand-written (--check), 2 bad input or hand-written (write mode).
 """
@@ -23,6 +25,31 @@ HOSTS = ("claude",)
 def die(reason):
     print(f"REASON {reason}")
     sys.exit(2)
+
+
+def tier_lines(fm, models, host, rel):
+    """`model:` (from tier + models.yaml) and `effort:` lines for the host's frontmatter."""
+    out = []
+    if (tier := fm.get("tier")) is not None:
+        if tier not in wf.TIERS:
+            die(f"{rel}: unknown tier {tier} (use {', '.join(wf.TIERS)})")
+        model = wf.model_for(models, host, tier)
+        if model:
+            out.append(f"model: {model}")
+    if (effort := fm.get("effort")) is not None:
+        if effort not in wf.EFFORTS:
+            die(f"{rel}: unknown effort {effort} (use {', '.join(wf.EFFORTS)})")
+        out.append(f"effort: {effort}")
+    return out
+
+
+def vendor_names(root):
+    """Every vendor model name under prompts/, as `path:line name`."""
+    hits = []
+    for f in sorted((root / "prompts").rglob("*.md")):
+        for n, ln in enumerate(f.read_text().splitlines(), 1):
+            hits += [f"{f.relative_to(root)}:{n} {m.group(0)}" for m in wf.VENDOR.finditer(ln)]
+    return hits
 
 
 def claude_lines(fm_text):
@@ -62,18 +89,20 @@ def top_line(fm_text, key):
     return next((ln for ln in fm_text.splitlines() if ln.startswith(key + ":")), None)
 
 
-def render_role(path):
+def render_role(path, models, host):
     fm_text, fm, body = parse_source(path, "roles")
     head = [f"name: {fm['name']}", f"description: {fm['description']}", MARKS["roles"].format(path.stem)]
-    return "---\n" + "\n".join(head + claude_lines(fm_text)) + "\n---\n" + body
+    extra = tier_lines(fm, models, host, f"prompts/roles/{path.name}")
+    return "---\n" + "\n".join(head + extra + claude_lines(fm_text)) + "\n---\n" + body
 
 
-def render_skill(path):
+def render_skill(path, models, host):
     """Neutral lines keep their source text (a quoted argument-hint stays valid YAML)."""
-    fm_text, _, body = parse_source(path, "skills")
+    fm_text, fm, body = parse_source(path, "skills")
     head = [top_line(fm_text, k) for k in ("name", "description", "argument-hint")]
     head = [h for h in head if h] + [MARKS["skills"].format(path.stem)]
-    return "---\n" + "\n".join(head + claude_lines(fm_text)) + "\n---\n" + body
+    extra = tier_lines(fm, models, host, f"prompts/skills/{path.name}")
+    return "---\n" + "\n".join(head + extra + claude_lines(fm_text)) + "\n---\n" + body
 
 
 def sync(files, want, check, label):
@@ -127,8 +156,16 @@ def main():
     skill_src = sorted((root / "prompts" / "skills").glob("*.md"))
     if not role_src and not skill_src:
         die(f"no prompts/roles/*.md under {root}")
-    roles = {p.stem: render_role(p) for p in role_src}
-    skills = {p.stem: render_skill(p) for p in skill_src}
+    try:
+        models = wf.load_models(root)
+    except ValueError as e:
+        die(str(e))
+    if hits := vendor_names(root):
+        for h in hits:
+            print(f"VENDOR {h}")
+        die("vendor model name in prompts/; name a tier and map it in .workflow/models.yaml")
+    roles = {p.stem: render_role(p, models, a.host) for p in role_src}
+    skills = {p.stem: render_skill(p, models, a.host) for p in skill_src}
     agents, sdir = root / "agents", root / "skills"
     bad = hand = False
     flags = []

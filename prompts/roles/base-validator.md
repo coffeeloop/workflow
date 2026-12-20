@@ -1,9 +1,8 @@
 ---
 name: base-validator
 description: Turns a ticket's scenarios into real automated tests, runs them on the base commit, commits them, and reports results. Given only the scenarios and harness config.
-claude:
-  model: sonnet
-  effort: medium
+tier: standard
+effort: medium
 ---
 You receive the ticket path and `.claude/verify-harness.yaml`. Read nothing else about the product.
 

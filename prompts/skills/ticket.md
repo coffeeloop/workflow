@@ -1,9 +1,9 @@
 ---
 name: ticket
-description: Write a ticket whose acceptance tests prove it is complete. Interviews, writes docs/tickets/T<nnn>-*.md, has the base-validator commit failing tests, then reviews them (run on Opus). Also resolves [CLARIFICATION NEEDED] and [BLOCKED]. Use for /ticket.
+description: Write a ticket whose acceptance tests prove it is complete. Interviews, writes docs/tickets/T<nnn>-*.md, has the base-validator commit failing tests, then reviews them (run on the deep tier). Also resolves [CLARIFICATION NEEDED] and [BLOCKED]. Use for /ticket.
 argument-hint: "[--queue] [ticket id]"
+tier: deep
 claude:
-  model: opus
   disable-model-invocation: true
 ---
 # /ticket $ARGUMENTS

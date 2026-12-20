@@ -1,8 +1,8 @@
 ---
 name: audit
 description: On-demand structural audit. Runs tools/audit.py, has the explore agent survey hotspots and layer breaches, ranks findings P0-P3, files P2/P3 into the backlog and proposes P0/P1 one at a time. Never automatic. Use for /audit.
+tier: deep
 claude:
-  model: opus
   disable-model-invocation: true
 ---
 # /audit

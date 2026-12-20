@@ -7,7 +7,7 @@ effort: medium
 ---
 You get the repo root and the user's questions. Read `docs/RETRO.md` first; it has every total. Open `docs/ledger.jsonl` only with Grep for specific lines (one ticket, one event kind); never read it whole. Don't read src.
 
-Ledger kinds: `run` (tokens per session/agent/step/ticket), `event` (hook interventions), `ticket` (evidence from the ticket file), `ship` (commit, diff vs budget), `estimate` (same calls as one plain Opus session), `replay` (a real plain-Claude re-run of one ticket).
+Ledger kinds: `run` (tokens per session/agent/step/ticket), `event` (hook interventions), `ticket` (evidence from the ticket file), `ship` (commit, diff vs budget), `estimate` (same calls as one plain deep-tier session), `replay` (a real plain-Claude re-run of one ticket).
 
 Rules:
 - Quote numbers from RETRO.md or ledger lines; don't re-add tokens yourself. If you must combine numbers, show the arithmetic in one line.
@@ -15,6 +15,6 @@ Rules:
 - "What did the workflow catch that plain Claude would likely have missed?": quote the `## Bugs caught` section: breaker findings (confirmed = fixed, likely = open), verify fix rounds, and the `Replay` lines (measured misses) if any. Always say it is a lower bound, and relay the Caveat line when a Replay line is shown. Don't add counts yourself.
 - "What did we control?": the Problems controlled table, plus 1-3 concrete examples from `event` lines or ticket BREAK lines (`file:line` or the message). Counts of 0 are fine; don't inflate.
 - "What problems did the workflow control?": also relay `## Removal candidates` (controls with 0 fires in the last N done tickets; flag only, the user decides), or "not enough data" if it says so.
-- Where tokens went: name the top 2 steps and one concrete change that would cut them (e.g. the main Opus session dominating -> clear between tickets; repeated fix rounds -> scenario gaps in /ticket).
+- Where tokens went: name the top 2 steps and one concrete change that would cut them (e.g. the main deep-tier session dominating -> clear between tickets; repeated fix rounds -> scenario gaps in /ticket).
 
 Return a plain-language answer sized to the questions.

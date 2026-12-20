@@ -55,15 +55,24 @@ def main(argv=None):
         return stop(role, f"unknown host {host}", 2)
     meta, body = wf.read(path)
     prompt = f"{body.strip()}\n\n{a.task}"
+    try:
+        models = wf.load_models(CLONE, root)
+    except ValueError as e:
+        return stop(role, f"models.yaml: {e}", 2)
+    src = CLONE / "prompts" / "roles" / f"{role}.md"
+    tier = wf.read(src)[0].get("tier") if src.is_file() else None
+    model = wf.model_for(models, host, tier) or (meta.get("model") if host == "claude" else None)
     env = {**os.environ, "WF_AUTORUN": "1"}
     with tempfile.TemporaryDirectory() as tmp:
         last = Path(tmp) / "last-message.txt"
         if host == "codex":
             cmd = ["codex", "exec", "--dangerously-bypass-approvals-and-sandbox", "-o", str(last), "-"]
+            if model:
+                cmd[2:2] = ["-m", model]
         else:
             cmd = ["claude", "-p", "--permission-mode", a.permission_mode]
-            if meta.get("model"):
-                cmd += ["--model", meta["model"]]
+            if model:
+                cmd += ["--model", model]
         try:
             p = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.DEVNULL, text=True, start_new_session=True)

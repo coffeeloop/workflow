@@ -1,0 +1,8 @@
+# Tier -> model, per host (decision 0009 D1). Prompts name a tier (deep | standard | fast), never a model.
+# deep: judgment-heavy work (spec, design review). standard: building and checking. fast: search and summaries.
+# A project may add its own .workflow/models.yaml; its entries override these. A host with no entry for a tier runs
+# that role on the host's default model.
+claude:
+  deep: opus
+  standard: sonnet
+  fast: haiku

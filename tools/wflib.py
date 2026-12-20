@@ -62,4 +62,5 @@ from wfcore.ticket import (  # noqa: F401
                            test_sha,
                            tickets,
 )
+from wfcore.tiers import EFFORTS, TIERS, VENDOR, load_models, model_for  # noqa: F401
 from wfcore.yamlish import console_allow, harness, parse_yaml  # noqa: F401
