@@ -1,7 +1,7 @@
 ---
 id: T129
 epic: E04
-status: draft
+status: ready
 depends_on: [T128]
 ui: false
 risk: [io]
@@ -89,3 +89,11 @@ Scenario: S4 Bad skill source or host writes nothing
   When gen runs with (a) a second source `prompts/skills/bad.md` whose `name` is `other`, (b) `prompts/skills/bad.md` without `description`, (c) `prompts/skills/bad.md` whose `claude:` is a scalar, (d) `--host codex`
   Then (a)-(c) print a `REASON prompts/skills/bad.md: ...` line, (d) `REASON unknown host codex`; each exit 2, no traceback, neither agents/ nor skills/ created
   Fails if: anything is written (also the valid role or skill), exit is not 2, a traceback appears, or the REASON names the wrong file
+
+## Base validation
+TEST SHA: c41b4a443f912a0e61b6b01342d3d5d3c5607efc
+TESTS: features/test_T129_prompt_source_skills.py
+RESULT S1: fail   (base; expected: skills not rendered / skills-only root refused)
+RESULT S2: fail   (base; expected: prompts/skills missing, no skill GEN lines)
+RESULT S3: fail   (base; expected: generation of skills not supported, state words absent)
+RESULT S4: fail   (base; expected: no REASON prompts/skills/bad.md, role written)
