@@ -12,3 +12,5 @@ Scenario: E05-S2 Cursor and Gemini each take a ready ticket to merged through `w
 
 ## Tickets
 None yet (Phase B). See `docs/backlog.md` once broken down.
+
+Dropped 2026-12-20: superseded by decision 0009. Usage per host is E06 (T156); hosts are E09.
