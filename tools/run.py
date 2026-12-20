@@ -73,10 +73,15 @@ def verify_head(path):
 
 
 def ensure_branch(root, stem):
-    if wf.git_out(root, "branch", "--show-current") in ("main", "master"):
-        want = f"feat/{stem}"
-        if subprocess.run(["git", "switch", want], cwd=root, capture_output=True, check=False).returncode:
-            subprocess.run(["git", "switch", "-c", want], cwd=root, capture_output=True, check=False)
+    """Leave main for feat/<stem> (existing or new). -> None, or the git error when no switch worked."""
+    if wf.git_out(root, "branch", "--show-current") not in ("main", "master"):
+        return None
+    want = f"feat/{stem}"
+    for cmd in (["git", "switch", want], ["git", "switch", "-c", want]):
+        r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+        if r.returncode == 0:
+            return None
+    return (r.stderr.strip().splitlines() or ["git switch failed"])[-1]
 
 
 def main(argv=None):
@@ -100,7 +105,9 @@ def main(argv=None):
         return end(tid, f"stopped {status}", 1)
     if dep := unmet(root, meta):
         return end(tid, f"stopped unmet deps ({', '.join(dep)})", 1)
-    ensure_branch(root, path.stem)
+    if err := ensure_branch(root, path.stem):
+        print(f"REASON branch feat/{path.stem}: {err}")
+        return end(tid, "stopped branch", 1)
     limit = int(wf.harness(root).get("max_fix_rounds") or 3)
     ticket = f"Ticket: {path}"
     findings, fails = [], 0

@@ -3,32 +3,54 @@ status: approved
 mockup: none
 ---
 # Design
-Written by /roadmap from the architecture session of 2026-12-03. Revised 2026-12-04 for decision 0002. Full reasoning: `docs/decisions/0001-convergent-review-and-growth-caps.md`, `docs/decisions/0002-single-verify-gate.md`.
+Rewritten by /roadmap on 2026-12-20 for decision 0009 (lean, model- and harness-agnostic pipeline). Earlier design
+(0001, 0002, 0008) is history in `docs/decisions/`; what still holds is restated here.
 
 ## Users and needs
-- Solo developer (the author): a ticket that passes its scenarios ships, without open-ended fix rounds; watches the board, doesn't babysit.
-- Claude (builder, verifier, breaker): one verdict with a clear stop rule, and a ticket file short enough to re-read every round.
+- Solo developer (the author): hands a ticket to any agent harness (Claude Code, Codex, OpenCode) on any vendor's
+  models and gets a merged, verified change, at the lowest spend that keeps the quality of one strong model working alone.
+- The agents: a role prompt that names a capability tier, never a model; a short ticket; inputs as paths and result lines.
 
 ## Screens
 None. No UI; nothing for `ui: true` tickets to match.
 
 ## Flows
-- Verify: one verifier verdict on hard checks only (V1) -> fail loops to build, max 3 rounds, then stop for the user (V4) -> breaker findings become backlog rows, never block (V2) -> ship appends a changelog entry (V5).
-- Test lock: any tool call -> hook compares locked tests with their baseline -> restore + report on change (D2). guard_diff stays the guarantee at verify.
-- Ticket file: holds only the latest `## Verify`; older rounds go to a per-ticket log (D5).
-- Retro: controls that never fired across N tickets are flagged as removal candidates; the user decides (D4).
-- Hosts (0008): any host's work -> pre-push hook (test lock, gate) -> PR -> `ci` (same checks) -> branch protection -> merge. Host hooks are a fast path only.
-- Pipeline (0008): `wf run T<nnn> --host <h>` -> build, verify, break as separate headless processes -> one verdict.
+- Interactive (any harness): design -> roadmap -> ticket, on the deep tier, with the user. The session ends when the
+  ticket is `ready` and hands off to `wf run T<nnn>` in the background; the user can start the next ticket at once.
+- Lane S (<=50 source lines, no `risk:`, no UI): one standard-tier agent writes test + code -> `wf check` -> `wf ship`.
+- Lane M (default): standard-tier tests (locked) -> standard-tier build -> `wf check` -> deep-tier diff review -> `wf ship`.
+  Fix rounds resume the same builder with the failure lines; max 3 rounds, then stop for the user.
+- Lane L (exploratory): deep-tier spike on a throwaway branch -> findings into the ticket -> branch deleted -> lane M.
+- Check: `wf check` is a script, no model: test lock, every harness check verb (in parallel), smoke, gate, duplicate and
+  function-size ratchet on changed lines. A model reads the diff for security only on `risk:` tickets.
+- Review: a fresh deep-tier agent reads only the ticket and the diff (plus breaker output when the breaker ran) and returns
+  approve | rework <file:line why> . It is the only path from findings to the backlog, at most 2 rows per ticket.
+- Breaker: standard tier, only on `risk:` or lane L tickets; advisory input to review.
+- Sweep: at each epic end (or every 8 done tickets) a deep-tier pass over `wf audit` proposes at most 3 refactor rows.
+- Wrap and ship: scripts. Resume note rendered from ticket and backlog state; board/issue sync once, at ship.
+- Hosts: a host is one adapter file behind one contract (run a role prompt headless on a tier, in a directory, with a
+  timeout; return result lines and a usage record) plus generated instruction files. Enforcement stays in git and CI
+  (pre-push + `ci` check + branch protection); host hooks are a fast path only.
 
 ## Decisions
-- V1-V5 (0002, supersedes D1): single verify gate failing only on ticket tests, lint, the repo's own suite, or a security issue on a `risk:` ticket; breaker advisory; reviewer fan-out removed; fail loop capped at 3. Shipped in 0.10.1.
-- D2 Post-hoc test lock (hash/compare + restore); beat predicting writes from Bash text (unbounded bypasses). The Bash parser was already removed in 0.10.1.
-- D5 Ticket is the handoff, not the log; budget excludes docs/ churn.
-- D4 Retro flags never-fired controls; flag only.
-- Threat model: a sloppy builder, not a malicious one.
-- 0008 D1-D5 (2026-12-13): host-agnostic, Codex first; enforcement in git/CI; one `wf` entry point; host-neutral orchestrator (Claude /build included); prompts written once with generated adapters; Phase B (ledger per host, Cursor, Gemini) later.
+- 0009 D1 Prompts name a tier (deep | standard | fast); `.workflow/models.yaml` maps tier -> model per host. Beat:
+  model names in prompts (vendor lock-in, edits on every model release).
+- 0009 D2 Deterministic steps are scripts (check, wrap, ship, status, orchestration). Beat: a model running commands.
+- 0009 D3 Interactive session ends at `ready`; `wf run` orchestrates. Beat: the deep-tier session orchestrating build
+  (52% of spend in RETRO.md was the ticket step).
+- 0009 D4 Lanes by size and risk. Beat: one fixed pipeline per ticket (fixed cost of $1.30+ even for a 15-line change).
+- 0009 D5 Deep-tier diff review owns design quality and gates findings into the backlog. Beat: breaker rows straight
+  into the backlog (199 findings, 24 fixed) and no reviewer of whole-system design.
+- 0009 D6 Builder gets a context pack (neighbors, call sites, helpers, fixtures); tests use shared fixtures; a ratchet
+  refuses new duplication. Beat: builder reading only `## Files` (duplicates 132 -> 170).
+- 0009 D7 Usage is recorded by `wf run` per step, on every host. Beat: ledger.py reading Claude session files.
+- Kept: locked acceptance tests (D2 of 0002), enforcement in git/CI (0008 D1), one `wf` entry point (0008 D2), prompts
+  written once with generated adapters (0008 D4), design input always goes to the user (0005), threat model is a sloppy
+  builder, not a malicious one.
 
 ## Out of scope
-- D3 limits on accumulation (number of hooks, checks, agents, skills): deferred by the user, solved later.
-- Size caps per file or area: dropped.
+- Mid-request model failover between vendors (opencode/PORTING.md lists the open problems); a run stops at a step
+  boundary instead.
 - Sandboxing against a deliberately adversarial builder.
+- Cursor and Gemini adapters (any host fits the contract later; not planned now).
+- An A/B benchmark against a single strong model (after this roadmap ships).
