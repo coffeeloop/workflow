@@ -6,9 +6,11 @@ Order: gate -> changelog, version, ledger -> checks again -> gate -> done -> pus
 -> ci-wait -> merge -> main. Other tools run as `bin/wf <verb>`; gh and git get argument lists, never a shell.
 Ends with one line: `SHIP T<nnn>: merged (PR #<n>)` | `SHIP T<nnn>: stopped <reason>`.
 Exit 0 merged, 1 stopped, 2 unknown ticket or bad arguments. Safe to run again after a stop.
+Every git/gh call is killed after WF_CMD_TIMEOUT seconds (default 300), so a hung network call stops the ship.
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -38,16 +40,37 @@ def tid_arg(v):
     return v
 
 
-def run(cmd, root):
+def cmd_timeout():
     try:
-        return subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+        return max(1.0, float(os.environ.get("WF_CMD_TIMEOUT") or 300))
+    except ValueError:
+        return 300.0
+
+
+def run(cmd, root, bounded=True):
+    """Run a command. git/gh calls are bounded: a hang past WF_CMD_TIMEOUT becomes exit 124 `timed out`.
+    Local `wf` verbs (test suites, ci-wait with its own --timeout) run unbounded."""
+    limit = cmd_timeout() if bounded else None
+    try:
+        return subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False, timeout=limit)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, "", f"timed out after {limit:g}s")
     except OSError as e:
         return subprocess.CompletedProcess(cmd, 127, "", str(e))
 
 
+def merged(root, pr):
+    """True when GitHub reports the PR merged (a failed local cleanup after the merge is not a failed merge)."""
+    r = run(["gh", "pr", "view", str(pr), "--json", "state"], root)
+    try:
+        return r.returncode == 0 and json.loads(r.stdout).get("state") == "MERGED"
+    except (ValueError, AttributeError):
+        return False
+
+
 def wfv(root, *args):
     """Run `bin/wf <verb>`, print its lines -> exit code."""
-    r = run([sys.executable, str(WF), *map(str, args)], root)
+    r = run([sys.executable, str(WF), *map(str, args)], root, bounded=False)
     for ln in (r.stdout + r.stderr).splitlines():
         print(ln)
     return r.returncode
@@ -240,7 +263,11 @@ def ship(a, root, tid, ticket):
     code = wfv(root, *cmd)
     if code:
         raise Stop({1: "ci fail", 3: "ci timeout"}.get(code, "ci error"))
-    need(run(["gh", "pr", "merge", str(pr), "--merge", "--delete-branch"], root), "merge", "gh pr merge")
+    r = run(["gh", "pr", "merge", str(pr), "--merge", "--delete-branch"], root)
+    if r.returncode and merged(root, pr):
+        print(f"WARN gh pr merge exited {r.returncode} after PR #{pr} merged: {(r.stderr.strip() or 'no message')}")
+    else:
+        need(r, "merge", "gh pr merge")
     for step in (["git", "switch", "main"], ["git", "pull", "--ff-only", "origin", "main"]):
         r = run(step, root)
         if r.returncode:

@@ -37,6 +37,14 @@ def slug(text):
     return "-".join(words) or "finding"
 
 
+def next_id(lines, rows, root, tid):
+    """Next free number from the Id column, ticket file names and the source ticket; never from goal text."""
+    ids = [re.match(r"^\|\s*T(\d+)", lines[i]).group(1) for i in rows]
+    ids += [m.group(1) for p in (root / "docs/tickets").glob("T*.md") if (m := re.match(r"T(\d+)", p.name))]
+    ids += TID.findall(tid)
+    return max(int(n) for n in ids) + 1
+
+
 def add(root, tid, text, source=None, first=False):
     f = root / "docs/backlog.md"
     lines = f.read_text(encoding="utf-8").splitlines() if f.is_file() else []
@@ -48,8 +56,7 @@ def add(root, tid, text, source=None, first=False):
     for i in rows:
         if f"| {goal} |" in lines[i]:
             return re.match(r"^\|\s*(T\d+)", lines[i]).group(1), None
-    names = " ".join(p.name for p in (root / "docs/tickets").glob("T*.md"))
-    nxt = max(int(n) for n in TID.findall("\n".join(lines) + " " + names + " " + tid)) + 1
+    nxt = next_id(lines, rows, root, tid)
     new = f"T{nxt:03d}"
     at = rows[-1] + 1
     if first:

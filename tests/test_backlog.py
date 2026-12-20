@@ -35,6 +35,11 @@ class Backlog(unittest.TestCase):
         self.assertEqual(rows[-1], r"| T010 | empty-name-crashes | empty name \| crashes (from T009) | - | - | - | - | planned |")
         self.assertTrue(self.bl.read_text().rstrip().endswith("Notes after the table."))
 
+    def test_next_id_ignores_ids_in_goal_text(self):
+        self.bl.write_text(HEAD + "| T004 | a | mentions T999 and T1000 in its goal | - | - | 1 | x | planned |\n")
+        r = self.add("new finding")
+        self.assertEqual(r.stdout.strip(), "BACKLOG T010: new finding", r.stdout + r.stderr)
+
     def test_same_finding_twice_reuses_row(self):
         self.bl.write_text(HEAD + "| T001 | a | b | - | - | 1 | x | done |\n")
         r1, r2 = self.add("off by one"), self.add("off  by one")
