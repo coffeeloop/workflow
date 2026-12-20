@@ -1,22 +1,21 @@
 # Status
 ## Resume note
-- T128 done (feat/T128-prompt-source-agents, ships via PR): role prompts live in prompts/roles/<role>.md (neutral name/description, nested `claude:`/`codex:` blocks); `wf gen --host claude [--check]` renders agents/*.md with a frontmatter marker comment. Edit prompts/roles, never agents/.
-- CI: harness verb `gen` (`wf gen --host claude --check`) runs as its own ci.yml step. Pre-push does NOT run it (prepush.py runs guard_diff + gate only); the D3 question wrongly implied it would.
-- User decisions (2026-12-19): codex: block accepted but unused; Codex keeps its default model (no `-m`) until T130 or a new row.
-- Breaker findings got ids T1001-T1005 (next-id bug T145/T146 reads ids from goal text); gen.py parsing gaps (marker test without frontmatter, `claude: # comment`, quoted/folded description, nested children).
-- Next: `/clear`, then `/ticket` (T129 prompt-source-skills).
+- T129 done (feat/T129-prompt-source-skills, ships via PR): skill procedures live in prompts/skills/<name>.md (neutral name/description/argument-hint; `claude:` holds model, disable-model-invocation); `wf gen --host claude` renders skills/<name>/SKILL.md next to agents/*.md. Edit prompts/, never skills/*/SKILL.md or agents/*.md. skills/build/security.md stays hand-written.
+- Bodies keep literal `${CLAUDE_PLUGIN_ROOT}/bin/wf` (user 2026-12-20); a placeholder only when a non-Claude host renders skill bodies (T130).
+- Breaker findings (not filed, backlog refused: no `via`): folded `description: >` and `claude: # comment` drop silently in gen.py; same classes as T1002/T1004, no current source hits them.
+- Next: `/clear`, then `/ticket` (T130 agents-md-codex).
 - Still open: T145, T146; T149, T151 before long unattended runs; tools/run.py ensure_branch ignores a failed `git switch -c`. Headless sign-in likely expired (noted 2026-12-09).
-- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that mentions a push. Lint with `uvx ruff check .` (base-validator tests must be lint-clean too). Repo lives at ~/Projects/workflow/claude (parent is not a git repo).
+- Gotchas: guard_ledger (hooks/pre_tool.py) fires on any Bash command that mentions a push. Lint with `uvx ruff check .`. Repo lives at ~/Projects/workflow/claude (parent is not a git repo).
 - Open: T139, T140/T141, T142/T143; T111 D1 (make repo public, `ci_protect.py --apply`). Parked: branch `wip/security-baseline`.
 
 <!-- BOARD:START -->
-Board: 65/65 tickets done, 324/324 scenarios passing.
+Board: 66/66 tickets done, 328/328 scenarios passing.
 
-- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T126, T127, T128, T144, T147
+- **done**: T001, T002, T004 ⚠, T005, T006, T007, T008, T010, T011, T012, T013, T014, T019, T021, T022, T023, T024, T025, T026, T029, T030 ⚠, T032, T037, T038, T039, T040, T041, T042, T046, T049, T051, T052, T054 ⚠, T055, T057, T059, T060, T061, T065, T066, T071 ⚠, T085, T086, T087, T088, T104, T105, T108, T109, T110, T111, T112, T118, T119, T120, T121, T122, T123, T124 ⚠, T125, T126, T127, T128, T129, T144, T147
 - E01: 6/6 tickets, 43/43 scenarios
 - E02: 2/2 tickets, 11/11 scenarios
 - E03: 6/6 tickets, 37/37 scenarios
-- E04: 1/1 tickets, 5/5 scenarios
+- E04: 2/2 tickets, 9/9 scenarios
 - E05: 0/0 tickets, 0/0 scenarios
 <!-- BOARD:END -->
 

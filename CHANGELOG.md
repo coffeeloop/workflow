@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-20 T129: Skill procedures are written once in `prompts/skills/<name>.md`; `wf gen --host claude` renders skills/<name>/SKILL.md from them, and `--check` (the `gen` CI step) fails on a hand edit, a missing file or an orphan.
 - 2026-12-19 T128: Role prompts are written once in `prompts/roles/<role>.md`; `wf gen --host claude` renders agents/*.md from them, and `wf gen --host claude --check` plus a `gen` CI step fail on a hand edit.
 - 2026-12-18 T127: `wf host-run <role> --host codex` (or `host: codex` in the harness) runs the role prompt headless through `codex exec` and prints only the result lines of the agent's last message.
 - 2026-12-16 T126: `/autorun` ships queued tickets unattended: for each one it runs `wf run`, then `wf ship`, with no `claude -p` session of its own.
