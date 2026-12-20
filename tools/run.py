@@ -7,9 +7,13 @@ Breaker `BREAK` lines are filed with `wf backlog add`. Ends with one line:
 `TICKET T<nnn>: pass|fail (<n> rounds)|stopped <reason>`. Exit 0 pass, 1 fail/stopped, 2 unknown ticket or bad args.
 """
 import argparse
+import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,14 +40,37 @@ def wf_run(*args):
     return r.stdout.splitlines()
 
 
+STEP_OF = {"builder": "build", "verifier": "verify", "breaker": "break"}
+
+
+def record_step(a, role, usage):
+    """Append one `step` line (host, model, tier, seconds, tokens) to .claude/workflow-state/steps.jsonl (ledger.py folds it into docs/ledger.jsonl); no usage file, no line."""
+    try:
+        u = json.loads(usage.read_text())
+        usage.unlink()
+    except (OSError, ValueError):
+        return
+    ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    rec = {"key": f"step:{a.ticket}:{role}:{ts}", "kind": "step", "ticket": a.ticket, "step": STEP_OF.get(role, role),
+           "agent": role, "ts": ts, **u}
+    try:
+        with open(wf.state_dir(a.root) / "steps.jsonl", "a") as f:
+            f.write(json.dumps(rec, sort_keys=True) + "\n")
+    except OSError:
+        pass
+
+
 def step(role, task, a):
     """-> (result lines, stop reason or None); prints the lines."""
-    cmd = ["host-run", role, "--root", a.root, "--task", task]
+    usage = Path(tempfile.mkdtemp()) / "usage.json"
+    cmd = ["host-run", role, "--root", a.root, "--task", task, "--usage", str(usage)]
     if a.host:
         cmd += ["--host", a.host]
     if a.timeout:
         cmd += ["--timeout", a.timeout]
     lines = wf_run(*cmd)
+    record_step(a, role, usage)
+    shutil.rmtree(usage.parent, ignore_errors=True)
     for ln in lines:
         print(ln)
     stop = next((ln.split(": ", 1)[-1] for ln in lines if ln.startswith("STOP ")), None)

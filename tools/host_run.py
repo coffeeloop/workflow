@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Run one role prompt (agents/<role>.md) headless on the configured host and print only its result lines.
 
-Usage: host_run.py <role> [--task TEXT] [--host H] [--timeout SECONDS] [--permission-mode M] [--root DIR]
+Usage: host_run.py <role> [--task TEXT] [--host H] [--timeout SECONDS] [--permission-mode M] [--root DIR] [--usage FILE]
 Result lines start with an ALL-CAPS word (RESULT, HELD, REASON...). Failures end in one `STOP <role>: <reason>` line.
 Exit 0 ok, 1 agent/host failure or timeout, 2 unknown role or host. Stdlib only.
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -41,6 +42,7 @@ def main(argv=None):
     ap.add_argument("--timeout", type=positive, default=DEFAULT_TIMEOUT, help=f"seconds (default {DEFAULT_TIMEOUT})")
     ap.add_argument("--permission-mode", default="auto")
     ap.add_argument("--root", default=".")
+    ap.add_argument("--usage", help="write the run's usage record (JSON) to this file")
     a = ap.parse_args(argv)
     role = a.role
     path = CLONE / "agents" / f"{role}.md"
@@ -61,6 +63,8 @@ def main(argv=None):
     model = wf.model_for(models, host, tier) or (meta.get("model") if host == "claude" else None)
     r = hosts.run(host, prompt, model=model, tier=tier, cwd=root, timeout=a.timeout,
                   env={**os.environ, "WF_AUTORUN": "1"}, opts={"permission_mode": a.permission_mode})
+    if a.usage:
+        Path(a.usage).write_text(json.dumps(r.usage))
     if r.missing:
         return stop(role, f"no {host} binary", 1)
     if r.timed_out:

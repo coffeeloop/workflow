@@ -7,10 +7,12 @@ Sources
   ~/.claude/projects/<encoded root>/<session>.jsonl              main sessions (per-message token usage)
   ~/.claude/projects/<encoded root>/<session>/subagents/agent-*.jsonl + .meta.json   subagent runs
   .claude/workflow-state/events.jsonl                            hook interventions (written by the hooks)
+  .claude/workflow-state/steps.jsonl                             `wf run` step usage: host, model, tier, seconds, tokens
   docs/tickets/*.md                                              verify/break/fix-round evidence (--ship)
 
 Ledger line kinds (one JSON object per line, `key` is unique; lines are recomputed while their transcript
 exists and kept as-is after Claude Code deletes old transcripts):
+  step      one `wf run` step on any host (host, model, tier, seconds, tokens when reported)
   run       tokens/calls for one (session or subagent, step, ticket)
   event     a hook intervention (deny, ask, blocked, stuck, reset)
   ship      per-ticket outcome at /ship: commit, diff vs budget, scenarios, fix rounds, breaks
@@ -410,6 +412,15 @@ def report(root, rows, table, window=5):
         ln = f"+{s['diff']['added']}/-{s['diff']['removed']} vs {s['diff']['budget']}" if s else "-"
         L.append(f"| {t} | {len(rs)} | {k['fix_rounds'] if k else '-'} | {sc} | {ln} | {money(usd(rs))} | "
                  f"{money(est[t]['cost_usd']) if t in est else '-'} |")
+    steps = [r for r in rows if r["kind"] == "step"]
+    if steps:
+        L += ["", "## Steps run by `wf run`", "",
+              "| Ticket | Step | Host | Model | Tier | Seconds | Tokens in/out |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        for r in sorted(steps, key=lambda r: r["ts"]):
+            tin = r.get("input_tokens")
+            tok = f"{fmt(tin)}/{fmt(r.get('output_tokens', 0))}" if tin is not None else "-"
+            L.append(f"| {r['ticket']} | {r['step']} | {r.get('host', '-')} | {r.get('model') or '-'} | "
+                     f"{r.get('tier') or '-'} | {r.get('seconds', '-')} | {tok} |")
     (root / "docs" / "RETRO.md").write_text("\n".join(L) + "\n")
 
 
@@ -431,7 +442,7 @@ def main():
         sys.exit("no docs/tickets; run /init-project")
     table = prices(root)
     runs, by_ticket = scan(root)
-    fresh = runs + events(root)
+    fresh = runs + events(root) + list(entries(wf.state_dir(root) / "steps.jsonl"))
     fresh += [estimate(t, cs, table) for t, cs in by_ticket.items() if t != "-" and cs]
     fresh += [ticket_record(p) for p in wf.tickets(root)]
     if a.ship and (s := ship_record(root)):

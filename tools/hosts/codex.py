@@ -11,3 +11,7 @@ def command(model, last, opts):
 
 def output(stdout, last):
     return last.read_text(errors="replace") if last.is_file() else ""
+
+
+def tokens(stdout, last):
+    return {}

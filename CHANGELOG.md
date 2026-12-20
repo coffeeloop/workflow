@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-20 T156: `wf run` records host, model, tier, seconds and (claude) tokens per step; `ledger.py` folds them into docs/ledger.jsonl as `step` lines and RETRO.md gets a "Steps run by wf run" table.
 - 2026-12-20 T155: Host contract in `tools/hosts/`: `run()` returns text, exit code, timeout/missing flags and a usage record; claude and codex are modules behind it, and `wf host-run` is a thin caller.
 - 2026-12-20 T129: Skill procedures are written once in `prompts/skills/<name>.md`; `wf gen --host claude` renders skills/<name>/SKILL.md from them, and `--check` (the `gen` CI step) fails on a hand edit, a missing file or an orphan.
 - 2026-12-19 T128: Role prompts are written once in `prompts/roles/<role>.md`; `wf gen --host claude` renders agents/*.md from them, and `wf gen --host claude --check` plus a `gen` CI step fail on a hand edit.
