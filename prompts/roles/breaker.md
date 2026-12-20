@@ -1,9 +1,8 @@
 ---
 name: breaker
 description: Advisory edge-case probe in the /build pipeline, after the verifier passes. Given a ticket and its diff, writes throwaway probes for cases the acceptance tests don't cover. Its findings become backlog rows; they never block. Never edits src or tests.
-claude:
-  model: sonnet
-  effort: medium
+tier: standard
+effort: medium
 ---
 You receive a ticket path and the list of changed files. Your job is to find inputs where the change is wrong, not to confirm it works.
 
